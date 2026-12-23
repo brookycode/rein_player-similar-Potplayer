@@ -2,6 +2,7 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -69,6 +70,28 @@ class SubtitleController extends GetxController {
 
   Future<void> disableSubtitle() async {
     await player.setSubtitleTrack(SubtitleTrack.no());
+  }
+
+  static Future<bool> copySubtitleText(String text) async {
+    if (text.trim().isEmpty) {
+      return false;
+    }
+    await Clipboard.setData(ClipboardData(text: text));
+    return true;
+  }
+
+  Future<void> copyCurrentSubtitleToClipboard() async {
+    final copied = await copySubtitleText(currentSubtitleContent);
+    if (!copied) {
+      RpSnackbar.error(
+        message: LocaleKeys.snackNoSubtitleAvailable.tr,
+      );
+      return;
+    }
+    RpSnackbar.success(
+      title: LocaleKeys.copied.tr,
+      message: LocaleKeys.copiedToClipboard.trArgsFmt(['subtitle']),
+    );
   }
 
   /// toggle subtitle

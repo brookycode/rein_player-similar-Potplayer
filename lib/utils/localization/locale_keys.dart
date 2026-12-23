@@ -47,6 +47,7 @@ class LocaleKeys {
   static const menuPlaybackSystemInfo = 'menu.playbackSystemInfo';
   static const menuSubtitles = 'menu.subtitles';
   static const menuAddSubtitle = 'menu.addSubtitle';
+  static const menuCopySubtitle = 'menu.copySubtitle';
   static const menuDisableSubtitle = 'menu.disableSubtitle';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';
@@ -158,6 +159,7 @@ class LocaleKeys {
   static const snackSubtitleLoaded = 'snack.subtitleLoaded';
   static const snackSubtitleLoadedMsg = 'snack.subtitleLoadedMsg';
   static const snackSubtitleFormatError = 'snack.subtitleFormatError';
+  static const snackNoSubtitleAvailable = 'snack.noSubtitleAvailable';
   static const snackFillAllFields = 'snack.fillAllFields';
   static const snackAlreadyAdded = 'snack.alreadyAdded';
   static const snackAlreadyAddedMsg = 'snack.alreadyAddedMsg';

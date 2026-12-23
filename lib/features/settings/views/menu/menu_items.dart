@@ -196,6 +196,11 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.loadSubtitle,
         ),
         RpMenuItem(
+          icon: Icons.copy,
+          text: LocaleKeys.menuCopySubtitle.tr,
+          onTap: SubtitleController.to.copyCurrentSubtitleToClipboard,
+        ),
+        RpMenuItem(
           icon: Icons.remove,
           text: LocaleKeys.menuDisableSubtitle.tr,
           onTap: SubtitleController.to.disableSubtitle,

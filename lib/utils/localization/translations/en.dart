@@ -50,6 +50,7 @@ class EnTranslations {
     LocaleKeys.menuPlaybackSystemInfo: 'Playback/System Info',
     LocaleKeys.menuSubtitles: 'Subtitles',
     LocaleKeys.menuAddSubtitle: 'Add Subtitle',
+    LocaleKeys.menuCopySubtitle: 'Copy Current Subtitle',
     LocaleKeys.menuDisableSubtitle: 'Disable Subtitle',
     LocaleKeys.menuSubtitleSettings: 'Subtitle Settings',
     LocaleKeys.menuAudio: 'Audio',
@@ -168,6 +169,7 @@ class EnTranslations {
     LocaleKeys.snackSubtitleLoadedMsg: 'Subtitle file loaded successfully',
     LocaleKeys.snackSubtitleFormatError:
         'Only SRT, VTT, ASS and SSA subtitle formats are supported',
+    LocaleKeys.snackNoSubtitleAvailable: 'No subtitle is currently available',
     LocaleKeys.snackFillAllFields: 'Please fill in all fields',
     LocaleKeys.snackAlreadyAdded: 'Already Added',
     LocaleKeys.snackAlreadyAddedMsg: 'This album is already in your playlist',
