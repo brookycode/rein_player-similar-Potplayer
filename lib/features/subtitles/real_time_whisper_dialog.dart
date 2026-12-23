@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/subtitles/real_time_whisper_service.dart';
 import 'package:rein_player/features/subtitles/whisper_subtitle_service.dart';
 
@@ -25,11 +28,72 @@ class _RealTimeWhisperDialogState extends State<RealTimeWhisperDialog> {
   bool running = false;
   String status = '';
   String error = '';
+  bool liveMode = false;
+  Timer? liveTimer;
+  String accumulatedSubtitle = '';
 
   @override
   void dispose() {
+    liveTimer?.cancel();
     languageController.dispose();
     super.dispose();
+  }
+
+  Future<void> _processLiveChunk() async {
+    final position =
+        ControlsController.to.videoPosition.value ?? const Duration();
+    final subtitle = await RealTimeWhisperService().transcribeLiveChunk(
+      mediaLocation: widget.mediaLocation,
+      start: position,
+      duration: Duration(seconds: chunkSeconds),
+      model: model,
+      language: languageController.text.trim(),
+      backend: backend,
+    );
+    if (subtitle.trim().isEmpty) return;
+    accumulatedSubtitle = '$accumulatedSubtitle\n$subtitle'.trim();
+    if (!mounted) return;
+    widget.onGenerated(accumulatedSubtitle);
+  }
+
+  void _toggleLiveMode() {
+    if (liveMode) {
+      liveTimer?.cancel();
+      liveTimer = null;
+      setState(() {
+        liveMode = false;
+        running = false;
+        status = 'Live chunk transcription stopped';
+      });
+      return;
+    }
+
+    setState(() {
+      liveMode = true;
+      running = true;
+      accumulatedSubtitle = '';
+      status = 'Live chunk transcription started';
+      error = '';
+    });
+    liveTimer = Timer.periodic(
+      Duration(seconds: chunkSeconds),
+      (_) async {
+        try {
+          await _processLiveChunk();
+          if (!mounted) return;
+          setState(() {
+            status =
+                'Live chunk transcribed at ${ControlsController.to.videoPosition.value?.inSeconds ?? 0}s';
+          });
+        } catch (e) {
+          if (!mounted) return;
+          setState(() {
+            error = e.toString();
+          });
+        }
+      },
+    );
+    unawaited(_processLiveChunk());
   }
 
   Future<void> _generate() async {
@@ -132,6 +196,15 @@ class _RealTimeWhisperDialogState extends State<RealTimeWhisperDialog> {
                       setState(() => chunkSeconds = value.round());
                     },
             ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Live chunk mode'),
+              subtitle: const Text(
+                'Transcribe audio from the current playback position',
+              ),
+              value: liveMode,
+              onChanged: running && !liveMode ? null : (_) => _toggleLiveMode(),
+            ),
             if (running) ...[
               const SizedBox(height: 12),
               const CircularProgressIndicator(),
@@ -150,6 +223,11 @@ class _RealTimeWhisperDialogState extends State<RealTimeWhisperDialog> {
           onPressed: running ? null : () => Get.back(),
           child: const Text('Close'),
         ),
+        if (liveMode)
+          OutlinedButton(
+            onPressed: _toggleLiveMode,
+            child: const Text('Stop live'),
+          ),
         ElevatedButton(
           onPressed: running ? null : _generate,
           child: const Text('Generate'),

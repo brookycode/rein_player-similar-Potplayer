@@ -17,6 +17,7 @@ import 'package:rein_player/features/subtitles/subtitle_fade_3d_dialog.dart';
 import 'package:rein_player/features/subtitles/subtitle_processing_dialog.dart';
 import 'package:rein_player/features/subtitles/subtitle_url_download_dialog.dart';
 import 'package:rein_player/features/subtitles/real_time_whisper_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_provider_api_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -285,6 +286,23 @@ class SubtitleController extends GetxController {
               'sub-fadeout',
               fadeEnabled ? (fadeOutPercent / 100).toString() : '0',
             );
+            switch (mode) {
+              case Subtitle3DMode.sbs:
+                await platform.setProperty(
+                  'vf',
+                  'lavfi=[stereo3d=sbsl:ml]',
+                );
+                break;
+              case Subtitle3DMode.tab:
+                await platform.setProperty(
+                  'vf',
+                  'lavfi=[stereo3d=tbl:ml]',
+                );
+                break;
+              case Subtitle3DMode.disabled:
+                await platform.setProperty('vf', '');
+                break;
+            }
           }
           Get.back();
         },
@@ -442,6 +460,39 @@ class SubtitleController extends GetxController {
           RpSnackbar.success(
             title: 'Real-time Whisper',
             message: 'Subtitle chunks generated successfully',
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> openProviderApiDialog() async {
+    final mediaLocation = VideoAndControlController.to.currentVideoUrl.value;
+    var title = mediaLocation;
+    final slash = title.lastIndexOf('/');
+    final backslash = title.lastIndexOf('\\');
+    final separator = slash > backslash ? slash : backslash;
+    if (separator >= 0) {
+      title = title.substring(separator + 1);
+    }
+    final dot = title.lastIndexOf('.');
+    if (dot > 0) {
+      title = title.substring(0, dot);
+    }
+
+    Get.dialog(
+      SubtitleProviderApiDialog(
+        title: title,
+        mediaLocation: mediaLocation,
+        onDownloaded: (content) async {
+          currentSubtitleContent = content;
+          isSubtitleEnabled.value = true;
+          await player.setSubtitleTrack(
+            SubtitleTrack.data(content),
+          );
+          RpSnackbar.success(
+            title: 'Subtitle Downloaded',
+            message: 'OpenSubtitles subtitle loaded',
           );
         },
       ),

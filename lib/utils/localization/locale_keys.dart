@@ -59,6 +59,7 @@ class LocaleKeys {
   static const menuDownloadSubtitleUrl = 'menu.downloadSubtitleUrl';
   static const menuUploadSubtitle = 'menu.uploadSubtitle';
   static const menuRealTimeWhisper = 'menu.realTimeWhisper';
+  static const menuSubtitleProviderApi = 'menu.subtitleProviderApi';
   static const menuDisableSubtitle = 'menu.disableSubtitle';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';

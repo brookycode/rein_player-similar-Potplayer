@@ -216,6 +216,11 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.openRealTimeWhisper,
         ),
         RpMenuItem(
+          icon: Icons.cloud_sync,
+          text: LocaleKeys.menuSubtitleProviderApi.tr,
+          onTap: SubtitleController.to.openProviderApiDialog,
+        ),
+        RpMenuItem(
           icon: Icons.travel_explore,
           text: LocaleKeys.menuSearchSubtitles.tr,
           onTap: SubtitleController.to.searchSubtitleProviders,

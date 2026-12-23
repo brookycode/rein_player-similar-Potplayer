@@ -35,6 +35,8 @@ class RpKeysConstants {
   static const String subtitleSecondTrackPositionKey =
       "subtitleSecondTrackPosition";
   static const String subtitleSyncOffsetKey = "subtitleSyncOffset";
+  static const String subtitleProviderApiKey = "subtitleProviderApiKey";
+  static const String subtitleProviderEndpointKey = "subtitleProviderEndpoint";
 
   /// playlist
   static const String playlistTypeStorageKey = "playlistTypeStorageKey";

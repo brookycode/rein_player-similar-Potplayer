@@ -64,6 +64,8 @@ class EnTranslations {
     LocaleKeys.menuUploadSubtitle: 'Upload Subtitle (Provider Website)',
     LocaleKeys.menuRealTimeWhisper:
         'Create subtitles from audio (Real-time chunks)',
+    LocaleKeys.menuSubtitleProviderApi:
+        'OpenSubtitles API (Search / Download / Upload)',
     LocaleKeys.menuDisableSubtitle: 'Disable Subtitle',
     LocaleKeys.menuSubtitleSettings: 'Subtitle Settings',
     LocaleKeys.menuAudio: 'Audio',
