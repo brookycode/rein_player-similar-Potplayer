@@ -32,3 +32,23 @@
 | Penyimpanan subtitle dan metadata | Subtitles.pdf 42, 95 | Ada/sebagian | Save SRT, Save next to video, browser save | Metadata episode/video belum lengkap di semua format | Sedang | P1 |
 | Subtitle ASS/libass dan rendering lanjutan | Subtitles.pdf 85-91 | Ada/sebagian | `SubtitleProcessingDialog` mengatur libass, override style, margin, dan HTML state | HTML tags, border, smoothing, dan rendering bitmap perlu verifikasi MPV/libass | Sedang | P1 |
 | Whisper real-time chunk | Subtitles.pdf 72-83 | Ada untuk chunk sinkron | Dialog dan service mengekstrak chunk dari posisi pemutaran dan menggabungkan cue | Live mode menggunakan interval FFmpeg/Whisper; bukan streaming WebSocket, tetapi kompatibel Debian/Ubuntu | Tinggi | P2 |
+
+## Video
+
+| Fitur | PDF dan halaman | Ada/sebagian/belum/tidak bisa di Linux | Bukti di kode | Cara implementasi | Kesulitan | Prioritas |
+|---|---:|---|---|---|---|---|
+| Transformasi/flip/rotate | Video.pdf 62 | Ada | `VideoProcessingController.applyTransform` | MPV `vf=hflip,vflip,transpose` | Rendah | P1 |
+| Warna | Video.pdf 1, 62 | Ada | `VideoProcessingController.applyColor` | MPV brightness/contrast/saturation/hue | Rendah | P1 |
+| Resize | Video.pdf 38-43 | Ada | `applyResize` | MPV FFmpeg `scale` filter | Rendah | P1 |
+| Deinterlace | Video.pdf 45-54 | Ada | `applyDeinterlace` | MPV `deinterlace` dan libavfilter yadif | Rendah | P1 |
+| Crop/extend | Video.pdf 56-58 | Ada/sebagian | `applyCrop` | libavfilter crop; extend border memerlukan pad | Sedang | P1 |
+| Effects/deband/denoise/sharpen | Video.pdf 62 | Ada/sebagian | `applyEffect` | MPV/libavfilter deband/hqdn3d/unsharp/yadif | Sedang | P1 |
+| Pixel shader GLSL | Video.pdf 3-21 | Ada | `loadPixelShader`/`clearPixelShader` | File .glsl/.hook diterapkan melalui MPV `glsl-shaders` | Sedang | P2 |
+| VapourSynth script | Video.pdf 93-94 | Ada/sebagian | `loadVapourSynthScript` | MPV `vapoursynth=` jika build MPV menyediakan plugin; paket opsi vapoursynth | Sedang | P2 |
+| Frame capture | Video.pdf 69-72 | Ada | `VideoCaptureService.captureFrame` | FFmpeg frame extraction pada posisi pemutaran | Rendah | P1 |
+| Consecutive capture | Video.pdf 69-72 | Ada | `captureConsecutive` | FFmpeg berulang pada interval waktu | Rendah | P1 |
+| Thumbnail sheet | Video.pdf 66-67 | Ada | `createThumbnail` | FFmpeg fps/scale/tile | Rendah | P1 |
+| Video recorder | Video.pdf 75-84 | Ada | `startRecording`/`stopRecording` | FFmpeg libx264/AAC ke MKV | Sedang | P1 |
+| 3D MVC | Video.pdf 22-35 | Tidak bisa langsung | Tidak ada decoder MVC native Linux | Codec/decoder MPV spesifik; tidak wajib untuk lane pertama | Tinggi | P3 |
+| AviSynth | Video.pdf 89-90 | Tidak bisa di Linux | Tidak ada integrasi AviSynth | AviSynth Windows-only; tidak ditambahkan | Tinggi | P3 |
+| Direct3D processing | Video.pdf 97-105 | Tidak bisa di Linux | Tidak ada renderer Direct3D Linux | Abaikan D3D; gunakan MPV/libavfilter Linux | Tinggi | P3 |

@@ -13,6 +13,9 @@ import 'package:rein_player/features/playback/controller/native_playback_backend
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/controls_controller.dart';
+import 'package:rein_player/features/video/video_processing_dialog.dart';
+import 'package:rein_player/features/video/video_capture_dialog.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -270,6 +273,37 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuSubtitleSettings.tr,
           onTap: () {
             Get.dialog(const SubtitleSettingsModal());
+          },
+        ),
+      ],
+    ),
+
+    /// Video
+    RpMenuItem(
+      text: LocaleKeys.menuVideo.tr,
+      icon: Icons.videocam,
+      subMenuItems: [
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuVideoProcessing.tr,
+          onTap: () {
+            Get.dialog(const VideoProcessingDialog());
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.video_camera_back,
+          text: LocaleKeys.menuVideoCapture.tr,
+          onTap: () {
+            final mediaLocation =
+                VideoAndControlController.to.currentVideoUrl.value;
+            if (mediaLocation.isEmpty) return;
+            Get.dialog(
+              VideoCaptureDialog(
+                mediaLocation: mediaLocation,
+                position:
+                    ControlsController.to.videoPosition.value ?? Duration.zero,
+              ),
+            );
           },
         ),
       ],
