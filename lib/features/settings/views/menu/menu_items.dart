@@ -201,6 +201,21 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.copyCurrentSubtitleToClipboard,
         ),
         RpMenuItem(
+          icon: Icons.translate,
+          text: LocaleKeys.menuTranslateSubtitle.tr,
+          onTap: SubtitleController.to.translateCurrentSubtitle,
+        ),
+        RpMenuItem(
+          icon: Icons.record_voice_over,
+          text: LocaleKeys.menuCreateSubtitlesWhisper.tr,
+          onTap: SubtitleController.to.createSubtitlesFromAudioWithWhisper,
+        ),
+        RpMenuItem(
+          icon: Icons.travel_explore,
+          text: LocaleKeys.menuSearchSubtitles.tr,
+          onTap: SubtitleController.to.searchSubtitleProviders,
+        ),
+        RpMenuItem(
           icon: Icons.remove,
           text: LocaleKeys.menuDisableSubtitle.tr,
           onTap: SubtitleController.to.disableSubtitle,

@@ -7,6 +7,9 @@ import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/subtitles/subtitle_translation_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_search_dialog.dart';
+import 'package:rein_player/features/subtitles/whisper_subtitle_dialog.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
@@ -92,6 +95,78 @@ class SubtitleController extends GetxController {
     RpSnackbar.success(
       title: LocaleKeys.copied.tr,
       message: LocaleKeys.copiedToClipboard.trArgsFmt(['subtitle']),
+    );
+  }
+
+  Future<void> translateCurrentSubtitle() async {
+    if (currentSubtitleContent.trim().isEmpty) {
+      RpSnackbar.error(
+        message: LocaleKeys.snackNoSubtitleAvailable.tr,
+      );
+      return;
+    }
+
+    Get.dialog(
+      SubtitleTranslationDialog(
+        sourceText: currentSubtitleContent,
+        onTranslated: (translatedText) async {
+          currentSubtitleContent = translatedText;
+          isSubtitleEnabled.value = true;
+          await player.setSubtitleTrack(
+            SubtitleTrack.data(translatedText),
+          );
+          RpSnackbar.success(
+            title: LocaleKeys.copied.tr,
+            message: 'Subtitle translation applied',
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> createSubtitlesFromAudioWithWhisper() async {
+    final mediaLocation = VideoAndControlController.to.currentVideoUrl.value;
+    if (mediaLocation.trim().isEmpty) {
+      RpSnackbar.error(
+        message: LocaleKeys.noVideoPlaying.tr,
+      );
+      return;
+    }
+
+    Get.dialog(
+      WhisperSubtitleDialog(
+        mediaLocation: mediaLocation,
+        onGenerated: (subtitle) async {
+          currentSubtitleContent = subtitle;
+          isSubtitleEnabled.value = true;
+          await player.setSubtitleTrack(
+            SubtitleTrack.data(subtitle),
+          );
+          RpSnackbar.success(
+            title: 'Whisper',
+            message: 'Subtitle generated successfully',
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> searchSubtitleProviders() async {
+    final mediaLocation = VideoAndControlController.to.currentVideoUrl.value;
+    var title = mediaLocation;
+    final slash = title.lastIndexOf('/');
+    final backslash = title.lastIndexOf('\\');
+    final separator = slash > backslash ? slash : backslash;
+    if (separator >= 0) {
+      title = title.substring(separator + 1);
+    }
+    final dot = title.lastIndexOf('.');
+    if (dot > 0) {
+      title = title.substring(0, dot);
+    }
+
+    Get.dialog(
+      SubtitleSearchDialog(initialTitle: title),
     );
   }
 

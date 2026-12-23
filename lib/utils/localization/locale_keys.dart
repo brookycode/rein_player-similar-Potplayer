@@ -48,6 +48,9 @@ class LocaleKeys {
   static const menuSubtitles = 'menu.subtitles';
   static const menuAddSubtitle = 'menu.addSubtitle';
   static const menuCopySubtitle = 'menu.copySubtitle';
+  static const menuTranslateSubtitle = 'menu.translateSubtitle';
+  static const menuCreateSubtitlesWhisper = 'menu.createSubtitlesWhisper';
+  static const menuSearchSubtitles = 'menu.searchSubtitles';
   static const menuDisableSubtitle = 'menu.disableSubtitle';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';

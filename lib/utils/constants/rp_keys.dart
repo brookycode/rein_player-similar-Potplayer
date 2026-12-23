@@ -23,6 +23,8 @@ class RpKeysConstants {
   static const String subtitleOutlineColorKey = "subtitleOutlineColor";
   static const String subtitleOutlineWidthKey = "subtitleOutlineWidth";
   static const String subtitleTextAlignKey = "subtitleTextAlign";
+  static const String subtitleTranslationConfigKey =
+      "subtitleTranslationConfig";
 
   /// playlist
   static const String playlistTypeStorageKey = "playlistTypeStorageKey";

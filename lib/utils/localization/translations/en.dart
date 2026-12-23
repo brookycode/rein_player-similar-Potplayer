@@ -51,6 +51,10 @@ class EnTranslations {
     LocaleKeys.menuSubtitles: 'Subtitles',
     LocaleKeys.menuAddSubtitle: 'Add Subtitle',
     LocaleKeys.menuCopySubtitle: 'Copy Current Subtitle',
+    LocaleKeys.menuTranslateSubtitle: 'Translate Subtitle',
+    LocaleKeys.menuCreateSubtitlesWhisper:
+        'Create subtitles from audio (Whisper)',
+    LocaleKeys.menuSearchSubtitles: 'Search Subtitle Provider',
     LocaleKeys.menuDisableSubtitle: 'Disable Subtitle',
     LocaleKeys.menuSubtitleSettings: 'Subtitle Settings',
     LocaleKeys.menuAudio: 'Audio',
