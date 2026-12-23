@@ -66,6 +66,7 @@ class LocaleKeys {
   static const menuVideo = 'menu.video';
   static const menuVideoProcessing = 'menu.videoProcessing';
   static const menuVideoCapture = 'menu.videoCapture';
+  static const menuStereo3D = 'menu.stereo3D';
   static const menuPreferences = 'menu.preferences';
   static const menuKeyboardBindings = 'menu.keyboardBindings';
   static const menuDoubleClickAction = 'menu.doubleClickAction';

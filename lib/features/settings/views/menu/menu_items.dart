@@ -16,6 +16,7 @@ import 'package:rein_player/features/playback/controller/video_and_controls_cont
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/video/video_processing_dialog.dart';
 import 'package:rein_player/features/video/video_capture_dialog.dart';
+import 'package:rein_player/features/video/stereo3d_dialog.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -302,6 +303,26 @@ List<RpMenuItem> get defaultMenuData {
                 mediaLocation: mediaLocation,
                 position:
                     ControlsController.to.videoPosition.value ?? Duration.zero,
+              ),
+            );
+          },
+        ),
+        RpMenuItem(
+          icon: Icons.view_in_ar,
+          text: LocaleKeys.menuStereo3D.tr,
+          onTap: () {
+            final mediaLocation =
+                VideoAndControlController.to.currentVideoUrl.value;
+            if (mediaLocation.isEmpty) return;
+            Get.dialog(
+              Stereo3DDialog(
+                mediaLocation: mediaLocation,
+                onApply: (profile) async {
+                  await VideoProcessingController.to.setProperty(
+                    'vf',
+                    profile.mpvFilter,
+                  );
+                },
               ),
             );
           },

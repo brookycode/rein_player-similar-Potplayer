@@ -29,4 +29,31 @@ void main() {
       'https://api.opensubtitles.com/api/v1',
     );
   });
+
+  test('Custom provider config keeps user-defined API fields', () {
+    const config = SubtitleProviderApiConfig(
+      provider: SubtitleProviderApi.custom,
+      apiKey: 'user-key',
+      endpoint: 'https://provider.example/api',
+      authHeaderName: 'Authorization',
+      searchMethod: 'POST',
+      searchPath: '/search',
+      searchTitleParameter: 'title',
+      searchLanguageParameter: 'lang',
+      responseListPath: 'results',
+      idField: 'file.id',
+      nameField: 'file.name',
+      downloadMethod: 'GET',
+      downloadPathTemplate: '/files/{id}',
+      downloadLinkField: 'download.url',
+      uploadPath: '/upload',
+    );
+
+    expect(config.provider, SubtitleProviderApi.custom);
+    expect(config.authHeaderName, 'Authorization');
+    expect(config.searchMethod, 'POST');
+    expect(config.searchPath, '/search');
+    expect(config.responseListPath, 'results');
+    expect(config.downloadPathTemplate, '/files/{id}');
+  });
 }

@@ -72,6 +72,7 @@ class EnTranslations {
     LocaleKeys.menuVideo: 'Video',
     LocaleKeys.menuVideoProcessing: 'Video Processing',
     LocaleKeys.menuVideoCapture: 'Capture / Thumbnail / Recorder',
+    LocaleKeys.menuStereo3D: 'Stereo 3D / MVC Compatibility',
     LocaleKeys.menuPreferences: 'Preferences',
     LocaleKeys.menuKeyboardBindings: 'Keyboard Bindings',
     LocaleKeys.menuDoubleClickAction: 'Double-Click Action',

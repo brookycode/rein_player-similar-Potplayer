@@ -3,7 +3,7 @@ import 'dart:io';
 
 enum SubtitleProviderApi {
   openSubtitles,
-  config,
+  custom,
 }
 
 class SubtitleProviderApiConfig {
@@ -12,6 +12,21 @@ class SubtitleProviderApiConfig {
   final String endpoint;
   final String username;
   final String password;
+  final String authHeaderName;
+  final String searchMethod;
+  final String searchPath;
+  final String searchTitleParameter;
+  final String searchLanguageParameter;
+  final String responseListPath;
+  final String idField;
+  final String nameField;
+  final String languageField;
+  final String fileNameField;
+  final String downloadMethod;
+  final String downloadPathTemplate;
+  final String downloadLinkField;
+  final String uploadPath;
+  final bool useMultipartUpload;
 
   const SubtitleProviderApiConfig({
     this.provider = SubtitleProviderApi.openSubtitles,
@@ -19,6 +34,21 @@ class SubtitleProviderApiConfig {
     this.endpoint = 'https://api.opensubtitles.com/api/v1',
     this.username = '',
     this.password = '',
+    this.authHeaderName = 'Api-Key',
+    this.searchMethod = 'GET',
+    this.searchPath = '/subtitles',
+    this.searchTitleParameter = 'query',
+    this.searchLanguageParameter = 'languages',
+    this.responseListPath = 'data',
+    this.idField = 'file_id',
+    this.nameField = 'release',
+    this.languageField = 'language',
+    this.fileNameField = 'file_name',
+    this.downloadMethod = 'POST',
+    this.downloadPathTemplate = '/download',
+    this.downloadLinkField = 'link',
+    this.uploadPath = '/subtitles',
+    this.useMultipartUpload = true,
   });
 }
 
@@ -39,6 +69,22 @@ class SubtitleProviderSearchResult {
 }
 
 class SubtitleProviderApiService {
+  dynamic _mapValue(Map map, String dottedPath) {
+    dynamic value = map;
+    for (final key in dottedPath.split('.').where((key) => key.isNotEmpty)) {
+      if (value is Map && value[key] != null) {
+        value = value[key];
+      } else if (value is List &&
+          int.tryParse(key) != null &&
+          value.length > int.parse(key)) {
+        value = value[int.parse(key)];
+      } else {
+        return null;
+      }
+    }
+    return value;
+  }
+
   Future<dynamic> _send(
     String method,
     Uri uri,
@@ -51,7 +97,10 @@ class SubtitleProviderApiService {
       request.headers.contentType = ContentType.json;
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
       if (config.apiKey.isNotEmpty) {
-        request.headers.set('Api-Key', config.apiKey);
+        request.headers.set(
+          config.authHeaderName.isEmpty ? 'Api-Key' : config.authHeaderName,
+          config.apiKey,
+        );
       }
       if (body != null) {
         request.write(jsonEncode(body));
@@ -74,25 +123,76 @@ class SubtitleProviderApiService {
     required String language,
     required SubtitleProviderApiConfig config,
   }) async {
-    if (config.provider != SubtitleProviderApi.openSubtitles ||
+    if (config.provider == SubtitleProviderApi.openSubtitles &&
         config.apiKey.isEmpty) {
       throw const HttpException(
         'OpenSubtitles API key is required for automatic search.',
       );
     }
-    final uri = Uri.parse(
-      '${config.endpoint}/subtitles',
-    ).replace(queryParameters: {
-      'query': title,
-      'languages': language.isEmpty ? 'en' : language,
-    });
-    final response = await _send('GET', uri, config);
+    if (config.provider == SubtitleProviderApi.custom &&
+        (config.endpoint.isEmpty || config.searchPath.isEmpty)) {
+      throw const HttpException(
+        'Custom provider endpoint and search path are required.',
+      );
+    }
+
+    final uri = config.provider == SubtitleProviderApi.openSubtitles
+        ? Uri.parse('${config.endpoint}/subtitles').replace(
+            queryParameters: {
+              'query': title,
+              'languages': language.isEmpty ? 'en' : language,
+            },
+          )
+        : Uri.parse('${config.endpoint}${config.searchPath}').replace(
+            queryParameters: {
+              config.searchTitleParameter: title,
+              if (config.searchLanguageParameter.isNotEmpty)
+                config.searchLanguageParameter:
+                    language.isEmpty ? 'en' : language,
+            },
+          );
+    final response = await _send(
+      config.provider == SubtitleProviderApi.openSubtitles
+          ? 'GET'
+          : config.searchMethod,
+      uri,
+      config,
+    );
     if (response is! Map) return [];
-    final data = response['data'];
+    dynamic data = response;
+    if (config.provider == SubtitleProviderApi.openSubtitles) {
+      data = response['data'];
+    } else {
+      for (final key in config.responseListPath
+          .split('.')
+          .where((key) => key.isNotEmpty)) {
+        if (data is Map && data[key] != null) {
+          data = data[key];
+        } else {
+          data = null;
+          break;
+        }
+      }
+    }
     if (data is! List) return [];
     return data
         .map<SubtitleProviderSearchResult>((item) {
           final map = item as Map;
+          if (config.provider == SubtitleProviderApi.custom) {
+            final id = _mapValue(map, config.idField)?.toString() ?? '';
+            final name = _mapValue(map, config.nameField)?.toString() ?? '';
+            final language =
+                _mapValue(map, config.languageField)?.toString() ?? '';
+            final fileName =
+                _mapValue(map, config.fileNameField)?.toString() ?? '';
+            return SubtitleProviderSearchResult(
+              id: id,
+              name: name,
+              language: language,
+              fileName: fileName,
+              raw: Map<String, dynamic>.from(map),
+            );
+          }
           final attributes = map['attributes'] as Map?;
           final files = attributes?['files'] as List?;
           final firstFile =
@@ -117,22 +217,42 @@ class SubtitleProviderApiService {
     required String fileId,
     required SubtitleProviderApiConfig config,
   }) async {
-    if (config.provider != SubtitleProviderApi.openSubtitles ||
+    if (config.provider == SubtitleProviderApi.openSubtitles &&
         config.apiKey.isEmpty) {
       throw const HttpException(
         'OpenSubtitles API key is required for automatic download.',
       );
     }
-    final response = await _send(
-      'POST',
-      Uri.parse('${config.endpoint}/download'),
-      config,
-      body: {'file_id': int.tryParse(fileId) ?? fileId},
-    );
+
+    dynamic response;
+    if (config.provider == SubtitleProviderApi.openSubtitles) {
+      response = await _send(
+        'POST',
+        Uri.parse('${config.endpoint}/download'),
+        config,
+        body: {'file_id': int.tryParse(fileId) ?? fileId},
+      );
+    } else {
+      final template = config.downloadPathTemplate.replaceAll('{id}', fileId);
+      final uri = Uri.parse('${config.endpoint}$template');
+      response = await _send(
+        config.downloadMethod,
+        uri,
+        config,
+        body: config.downloadMethod.toUpperCase() == 'POST'
+            ? {'id': fileId}
+            : null,
+      );
+    }
     if (response is! Map) {
       throw const HttpException('Provider returned an invalid response.');
     }
-    final link = response['link']?.toString();
+    final link = config.provider == SubtitleProviderApi.openSubtitles
+        ? response['link']?.toString()
+        : _mapValue(
+            response is Map ? response : <String, dynamic>{},
+            config.downloadLinkField,
+          )?.toString();
     if (link == null || link.isEmpty) {
       throw const HttpException(
           'Provider response did not contain a download link.');
@@ -159,7 +279,7 @@ class SubtitleProviderApiService {
     required String language,
     required SubtitleProviderApiConfig config,
   }) async {
-    if (config.provider != SubtitleProviderApi.openSubtitles ||
+    if (config.provider == SubtitleProviderApi.openSubtitles &&
         config.apiKey.isEmpty) {
       throw const HttpException(
         'OpenSubtitles API key is required for automatic upload.',
@@ -175,10 +295,18 @@ class SubtitleProviderApiService {
     final client = HttpClient();
     try {
       final request = await client.postUrl(
-        Uri.parse('${config.endpoint}/subtitles'),
+        Uri.parse(
+          '${config.endpoint}'
+          '${config.provider == SubtitleProviderApi.openSubtitles ? '/subtitles' : config.uploadPath}',
+        ),
       );
       request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      request.headers.set('Api-Key', config.apiKey);
+      if (config.apiKey.isNotEmpty) {
+        request.headers.set(
+          config.authHeaderName.isEmpty ? 'Api-Key' : config.authHeaderName,
+          config.apiKey,
+        );
+      }
       request.headers.contentType = ContentType(
         'multipart',
         'form-data',

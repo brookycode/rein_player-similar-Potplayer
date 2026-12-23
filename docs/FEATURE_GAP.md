@@ -50,6 +50,8 @@
 | Thumbnail sheet | Video.pdf 66-67 | Ada | `createThumbnail` | FFmpeg fps/scale/tile | Rendah | P1 |
 | Video recorder | Video.pdf 75-84 | Ada | `startRecording`/`stopRecording` | FFmpeg libx264/AAC ke MKV | Sedang | P1 |
 | 3D MVC | Video.pdf 22-35 | Tidak bisa langsung | Tidak ada decoder MVC native Linux | Codec/decoder MPV spesifik; tidak wajib untuk lane pertama | Tinggi | P3 |
+| API subtitle provider custom | PDF Subtitles provider | Ada | Dialog API mendukung preset OpenSubtitles dan mode custom; endpoint, header, parameter, response field, download dan upload dapat diisi pengguna | Provider manapun dapat dicoba tanpa kredensial bawaan; validitas API tetap ditentukan provider | Sedang | P1 |
+| 3D format comprehensive | Video.pdf 22-35 | Ada/sebagian | `Stereo3DProfile` mendukung SBS, TAB, interleaved, checkerboard, alternating, anaglyph, mono, frame pack | Native H264-MVC decoding tetap bergantung decoder/driver; conversion menggunakan FFmpeg/libavfilter | Tinggi | P1 |
 | AviSynth | Video.pdf 89-90 | Tidak bisa di Linux | Tidak ada integrasi AviSynth | AviSynth Windows-only; tidak ditambahkan | Tinggi | P3 |
 | Direct3D processing | Video.pdf 97-105 | Tidak bisa di Linux | Tidak ada renderer Direct3D Linux | Abaikan D3D; gunakan MPV/libavfilter Linux | Tinggi | P3 |
 
