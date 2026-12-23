@@ -28,4 +28,11 @@ void main() {
       ]),
     );
   });
+
+  test('supported backend list includes CPU BLAS Vulkan and CUDA', () {
+    expect(
+      WhisperSubtitleService.backends,
+      containsAll(['cpu', 'blas', 'vulkan', 'cuda']),
+    );
+  });
 }

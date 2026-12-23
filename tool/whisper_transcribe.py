@@ -14,6 +14,11 @@ def main() -> int:
     parser.add_argument("--output", required=True)
     parser.add_argument("--model", default="tiny")
     parser.add_argument("--language", default="auto")
+    parser.add_argument(
+        "--backend",
+        choices=("cpu", "blas", "vulkan", "cuda"),
+        default="cpu",
+    )
     args = parser.parse_args()
 
     model_name = MODEL_ALIASES.get(args.model, args.model)
@@ -28,7 +33,29 @@ def main() -> int:
         )
         return 2
 
-    model = WhisperModel(model_name, device="cpu", compute_type="int8")
+    if args.backend == "vulkan":
+        print(
+            "Vulkan is not provided by Faster-Whisper/CTranslate2. "
+            "Use the whisper.cpp Vulkan runtime.",
+            file=sys.stderr,
+        )
+        return 3
+
+    if args.backend == "cuda":
+        try:
+            model = WhisperModel(
+                model_name,
+                device="cuda",
+                compute_type="float16",
+            )
+        except Exception as exc:
+            print(f"CUDA initialization failed: {exc}", file=sys.stderr)
+            return 4
+    else:
+        os.environ.setdefault("OMP_NUM_THREADS", str(os.cpu_count() or 4))
+        if args.backend == "blas":
+            os.environ.setdefault("MKL_NUM_THREADS", str(os.cpu_count() or 4))
+        model = WhisperModel(model_name, device="cpu", compute_type="int8")
     language = None if args.language in ("", "auto") else args.language
     segments, _ = model.transcribe(
         args.input,

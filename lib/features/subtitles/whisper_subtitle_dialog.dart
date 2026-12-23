@@ -20,6 +20,7 @@ class WhisperSubtitleDialog extends StatefulWidget {
 
 class _WhisperSubtitleDialogState extends State<WhisperSubtitleDialog> {
   String model = 'tiny';
+  String backend = 'cpu';
   final languageController = TextEditingController(text: 'auto');
   bool installing = false;
   bool transcribing = false;
@@ -39,7 +40,8 @@ class _WhisperSubtitleDialogState extends State<WhisperSubtitleDialog> {
       error = '';
     });
     try {
-      final result = await WhisperSubtitleService().installRuntime();
+      final result =
+          await WhisperSubtitleService().installRuntime(backend: backend);
       if (!mounted) return;
       setState(() {
         installing = false;
@@ -77,6 +79,7 @@ class _WhisperSubtitleDialogState extends State<WhisperSubtitleDialog> {
         output: output.path,
         model: model,
         language: languageController.text.trim(),
+        backend: backend,
       );
       if (result.exitCode != 0) {
         throw ProcessException(
@@ -117,6 +120,33 @@ class _WhisperSubtitleDialogState extends State<WhisperSubtitleDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
+              value: backend,
+              items: const [
+                DropdownMenuItem(
+                  value: 'cpu',
+                  child: Text('CPU (Faster-Whisper)'),
+                ),
+                DropdownMenuItem(
+                  value: 'blas',
+                  child: Text('CPU + BLAS/OpenBLAS'),
+                ),
+                DropdownMenuItem(
+                  value: 'vulkan',
+                  child: Text('Vulkan (whisper.cpp)'),
+                ),
+                DropdownMenuItem(
+                  value: 'cuda',
+                  child: Text('CUDA (NVIDIA)'),
+                ),
+              ],
+              onChanged: busy
+                  ? null
+                  : (value) {
+                      if (value != null) setState(() => backend = value);
+                    },
+              decoration: const InputDecoration(labelText: 'Whisper backend'),
+            ),
+            DropdownButtonFormField<String>(
               value: model,
               items: [
                 for (final item in WhisperSubtitleService.models)
@@ -138,8 +168,9 @@ class _WhisperSubtitleDialogState extends State<WhisperSubtitleDialog> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'CPU-only Faster-Whisper runtime. Medium and large models '
-              'require significantly more RAM and disk space.',
+              'CPU/BLAS/CUDA use Faster-Whisper. Vulkan uses whisper.cpp '
+              'and is built locally. CUDA and large models require '
+              'significant GPU/CPU RAM and disk space.',
             ),
             if (busy) ...[
               const SizedBox(height: 16),
