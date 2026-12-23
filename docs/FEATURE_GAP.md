@@ -52,3 +52,15 @@
 | 3D MVC | Video.pdf 22-35 | Tidak bisa langsung | Tidak ada decoder MVC native Linux | Codec/decoder MPV spesifik; tidak wajib untuk lane pertama | Tinggi | P3 |
 | AviSynth | Video.pdf 89-90 | Tidak bisa di Linux | Tidak ada integrasi AviSynth | AviSynth Windows-only; tidak ditambahkan | Tinggi | P3 |
 | Direct3D processing | Video.pdf 97-105 | Tidak bisa di Linux | Tidak ada renderer Direct3D Linux | Abaikan D3D; gunakan MPV/libavfilter Linux | Tinggi | P3 |
+
+## Playback backend Linux
+
+| Backend | Status | Implementasi |
+|---|---|---|
+| MPV | Utama dan terintegrasi UI | Media, subtitle, seek, volume, dan property MPV native |
+| GStreamer | Real pada Linux, bukan sekadar pilihan | `playbin` native, seek/volume/play/pause/position/duration |
+| VLC | Real pada Linux, bukan sekadar pilihan | `libvlc_media_player`, seek/volume/play/pause/position/duration |
+
+- GStreamer dan VLC saat ini memakai jendela/output native sistem; belum terpasang sebagai Flutter texture.
+- Warna dasar VLC memiliki adjustment API.
+- Subtitle eksternal dari konten data ditulis ke file SRT sementara untuk GStreamer/VLC.

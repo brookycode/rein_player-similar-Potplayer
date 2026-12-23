@@ -8,6 +8,8 @@ import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
+import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/subtitles/subtitle_translation_dialog.dart';
 import 'package:rein_player/features/subtitles/subtitle_search_dialog.dart';
 import 'package:rein_player/features/subtitles/whisper_subtitle_dialog.dart';
@@ -36,6 +38,29 @@ class SubtitleController extends GetxController {
 
   RxBool isSubtitleEnabled = false.obs;
   String currentSubtitleContent = "";
+
+  Future<void> setSubtitleProperty(String name, String value) async {
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend == PlaybackBackendKind.mpv) {
+      if (player.platform is NativePlayer) {
+        await (player.platform as dynamic).setProperty(name, value);
+      }
+
+      Future<void> applySubtitleContent(String content) async {
+        final backend = SettingsController.to.settings.playbackBackend;
+        if (backend == PlaybackBackendKind.mpv) {
+          await applySubtitleContent(content);
+        } else {
+          await NativePlaybackBackendController.to.setProperty(
+            'subtitle-content',
+            content,
+          );
+        }
+      }
+    } else {
+      await NativePlaybackBackendController.to.setProperty(name, value);
+    }
+  }
 
   @override
   void onInit() async {
@@ -68,7 +93,7 @@ class SubtitleController extends GetxController {
           extension == "ssa") {
         currentSubtitleContent = content;
         isSubtitleEnabled.value = true;
-        await player.setSubtitleTrack(SubtitleTrack.data(content));
+        await applySubtitleContent(content);
         RpSnackbar.success(
           title: LocaleKeys.snackSubtitleLoaded.tr,
           message: LocaleKeys.snackSubtitleLoadedMsg.tr,
@@ -82,7 +107,15 @@ class SubtitleController extends GetxController {
   }
 
   Future<void> disableSubtitle() async {
-    await player.setSubtitleTrack(SubtitleTrack.no());
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend == PlaybackBackendKind.mpv) {
+      await player.setSubtitleTrack(SubtitleTrack.no());
+    } else {
+      await NativePlaybackBackendController.to.setProperty(
+        'subtitle-content',
+        '',
+      );
+    }
   }
 
   static Future<bool> copySubtitleText(String text) async {
@@ -121,9 +154,7 @@ class SubtitleController extends GetxController {
         onTranslated: (translatedText) async {
           currentSubtitleContent = translatedText;
           isSubtitleEnabled.value = true;
-          await player.setSubtitleTrack(
-            SubtitleTrack.data(translatedText),
-          );
+          await applySubtitleContent(translatedText);
           RpSnackbar.success(
             title: LocaleKeys.copied.tr,
             message: 'Subtitle translation applied',
@@ -148,9 +179,7 @@ class SubtitleController extends GetxController {
         onGenerated: (subtitle) async {
           currentSubtitleContent = subtitle;
           isSubtitleEnabled.value = true;
-          await player.setSubtitleTrack(
-            SubtitleTrack.data(subtitle),
-          );
+          await applySubtitleContent(subtitle);
           RpSnackbar.success(
             title: 'Whisper',
             message: 'Subtitle generated successfully',
@@ -193,15 +222,8 @@ class SubtitleController extends GetxController {
         onApplied: (content) async {
           currentSubtitleContent = content;
           isSubtitleEnabled.value = true;
-          if (player.platform is NativePlayer) {
-            await (player.platform as dynamic).setProperty(
-              'sub-delay',
-              '0',
-            );
-          }
-          await player.setSubtitleTrack(
-            SubtitleTrack.data(content),
-          );
+          await setSubtitleProperty('sub-delay', '0');
+          await applySubtitleContent(content);
           RpSnackbar.success(
             title: 'Subtitle Browser',
             message: 'Subtitle sync applied',
@@ -209,12 +231,10 @@ class SubtitleController extends GetxController {
           Get.back();
         },
         onOffsetChanged: (seconds) async {
-          if (player.platform is NativePlayer) {
-            await (player.platform as dynamic).setProperty(
-              'sub-delay',
-              seconds.toString(),
-            );
-          }
+          await setSubtitleProperty(
+            'sub-delay',
+            seconds.toString(),
+          );
         },
       ),
     );
@@ -231,36 +251,26 @@ class SubtitleController extends GetxController {
           required double secondTrackPosition,
           required double syncOffset,
         }) async {
-          if (player.platform is NativePlayer) {
-            final platform = player.platform as dynamic;
-            await platform.setProperty(
-              'slang',
-              preferredLanguages
-                  .split(',')
-                  .map((language) => language.trim())
-                  .where((language) => language.isNotEmpty)
-                  .join(','),
-            );
-            await platform.setProperty(
-              'sub-delay',
-              syncOffset.toString(),
-            );
-            if (secondTrackEnabled) {
-              await platform.setProperty(
-                'secondary-sid',
-                'auto',
-              );
-            } else {
-              await platform.setProperty(
-                'secondary-sid',
-                'no',
-              );
-            }
-            await platform.setProperty(
-              'sub-pos',
-              (100 - secondTrackPosition.clamp(0, 100)).toString(),
-            );
-          }
+          await setSubtitleProperty(
+            'slang',
+            preferredLanguages
+                .split(',')
+                .map((language) => language.trim())
+                .where((language) => language.isNotEmpty)
+                .join(','),
+          );
+          await setSubtitleProperty(
+            'sub-delay',
+            syncOffset.toString(),
+          );
+          await setSubtitleProperty(
+            'secondary-sid',
+            secondTrackEnabled ? 'auto' : 'no',
+          );
+          await setSubtitleProperty(
+            'sub-pos',
+            (100 - secondTrackPosition.clamp(0, 100)).toString(),
+          );
           Get.back();
         },
       ),
@@ -276,33 +286,30 @@ class SubtitleController extends GetxController {
           required double fadeOutPercent,
           required Subtitle3DMode mode,
         }) async {
-          if (player.platform is NativePlayer) {
-            final platform = player.platform as dynamic;
-            await platform.setProperty(
-              'sub-fadein',
-              fadeEnabled ? (fadeInPercent / 100).toString() : '0',
-            );
-            await platform.setProperty(
-              'sub-fadeout',
-              fadeEnabled ? (fadeOutPercent / 100).toString() : '0',
-            );
-            switch (mode) {
-              case Subtitle3DMode.sbs:
-                await platform.setProperty(
-                  'vf',
-                  'lavfi=[stereo3d=sbsl:ml]',
-                );
-                break;
-              case Subtitle3DMode.tab:
-                await platform.setProperty(
-                  'vf',
-                  'lavfi=[stereo3d=tbl:ml]',
-                );
-                break;
-              case Subtitle3DMode.disabled:
-                await platform.setProperty('vf', '');
-                break;
-            }
+          await setSubtitleProperty(
+            'sub-fadein',
+            fadeEnabled ? (fadeInPercent / 100).toString() : '0',
+          );
+          await setSubtitleProperty(
+            'sub-fadeout',
+            fadeEnabled ? (fadeOutPercent / 100).toString() : '0',
+          );
+          switch (mode) {
+            case Subtitle3DMode.sbs:
+              await setSubtitleProperty(
+                'vf',
+                'lavfi=[stereo3d=sbsl:ml]',
+              );
+              break;
+            case Subtitle3DMode.tab:
+              await setSubtitleProperty(
+                'vf',
+                'lavfi=[stereo3d=tbl:ml]',
+              );
+              break;
+            case Subtitle3DMode.disabled:
+              await setSubtitleProperty('vf', '');
+              break;
           }
           Get.back();
         },
@@ -319,21 +326,18 @@ class SubtitleController extends GetxController {
           required bool ignoreHtml,
           required bool forceMargins,
         }) async {
-          if (player.platform is NativePlayer) {
-            final platform = player.platform as dynamic;
-            await platform.setProperty(
-              'sub-ass-use-video-data',
-              forceLibass ? 'yes' : 'no',
-            );
-            await platform.setProperty(
-              'sub-ass-override',
-              overrideStyle ? 'yes' : 'no',
-            );
-            await platform.setProperty(
-              'sub-ass-force-margins',
-              forceMargins ? 'yes' : 'no',
-            );
-          }
+          await setSubtitleProperty(
+            'sub-ass-use-video-data',
+            forceLibass ? 'yes' : 'no',
+          );
+          await setSubtitleProperty(
+            'sub-ass-override',
+            overrideStyle ? 'yes' : 'no',
+          );
+          await setSubtitleProperty(
+            'sub-ass-force-margins',
+            forceMargins ? 'yes' : 'no',
+          );
           Get.back();
         },
       ),
@@ -421,9 +425,7 @@ class SubtitleController extends GetxController {
         onDownloaded: (content) async {
           currentSubtitleContent = content;
           isSubtitleEnabled.value = true;
-          await player.setSubtitleTrack(
-            SubtitleTrack.data(content),
-          );
+          await applySubtitleContent(content);
           RpSnackbar.success(
             title: 'Subtitle Downloaded',
             message: 'Subtitle loaded successfully',
@@ -454,9 +456,7 @@ class SubtitleController extends GetxController {
         onGenerated: (subtitle) async {
           currentSubtitleContent = subtitle;
           isSubtitleEnabled.value = true;
-          await player.setSubtitleTrack(
-            SubtitleTrack.data(subtitle),
-          );
+          await applySubtitleContent(subtitle);
           RpSnackbar.success(
             title: 'Real-time Whisper',
             message: 'Subtitle chunks generated successfully',
@@ -487,9 +487,7 @@ class SubtitleController extends GetxController {
         onDownloaded: (content) async {
           currentSubtitleContent = content;
           isSubtitleEnabled.value = true;
-          await player.setSubtitleTrack(
-            SubtitleTrack.data(content),
-          );
+          await applySubtitleContent(content);
           RpSnackbar.success(
             title: 'Subtitle Downloaded',
             message: 'OpenSubtitles subtitle loaded',
@@ -507,10 +505,12 @@ class SubtitleController extends GetxController {
     } else {
       isSubtitleEnabled.value = true;
       if (currentSubtitleContent.isNotEmpty) {
-        await player
-            .setSubtitleTrack(SubtitleTrack.data(currentSubtitleContent));
+        await applySubtitleContent(currentSubtitleContent);
       } else {
-        await player.setSubtitleTrack(SubtitleTrack.auto());
+        final backend = SettingsController.to.settings.playbackBackend;
+        if (backend == PlaybackBackendKind.mpv) {
+          await player.setSubtitleTrack(SubtitleTrack.auto());
+        }
       }
     }
     final settings = SettingsController.to.settings;

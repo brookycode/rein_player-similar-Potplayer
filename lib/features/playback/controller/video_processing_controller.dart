@@ -1,13 +1,20 @@
 import 'package:get/get.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:rein_player/core/video_player.dart';
+import 'package:rein_player/core/playback_backend.dart';
+import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 
 class VideoProcessingController extends GetxController {
   static VideoProcessingController get to => Get.find();
 
   Future<void> setProperty(String name, String value) async {
-    await VideoPlayer.getInstance.setProperty(name, value);
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend == PlaybackBackendKind.mpv) {
+      await VideoPlayer.getInstance.setProperty(name, value);
+    } else {
+      await NativePlaybackBackendController.to.setProperty(name, value);
+    }
   }
 
   static String buildCombinedFilter({
