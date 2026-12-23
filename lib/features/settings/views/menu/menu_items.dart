@@ -13,6 +13,7 @@ import 'package:rein_player/features/playback/controller/native_playback_backend
 import 'package:rein_player/features/playback/controller/playlist_type_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
+import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/video/video_processing_dialog.dart';
 import 'package:rein_player/features/video/video_capture_dialog.dart';
