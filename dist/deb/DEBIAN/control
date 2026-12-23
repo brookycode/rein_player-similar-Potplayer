@@ -1,6 +1,6 @@
 Section: universe/video
 Priority: optional
-Version: 1.0.0
+Version: 1.1.0
 Homepage: https://github.com/Ahurein/rein_player
 Package: reinplayer
 Maintainer: Ebenezer Ahurein

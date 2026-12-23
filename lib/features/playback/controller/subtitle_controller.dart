@@ -11,6 +11,7 @@ import 'package:rein_player/features/settings/controller/settings_controller.dar
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+import 'package:rein_player/utils/localization/tr_args.dart';
 
 import '../../settings/models/settings.dart';
 
