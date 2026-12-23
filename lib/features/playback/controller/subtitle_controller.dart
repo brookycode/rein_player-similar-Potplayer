@@ -45,20 +45,20 @@ class SubtitleController extends GetxController {
       if (player.platform is NativePlayer) {
         await (player.platform as dynamic).setProperty(name, value);
       }
-
-      Future<void> applySubtitleContent(String content) async {
-        final backend = SettingsController.to.settings.playbackBackend;
-        if (backend == PlaybackBackendKind.mpv) {
-          await applySubtitleContent(content);
-        } else {
-          await NativePlaybackBackendController.to.setProperty(
-            'subtitle-content',
-            content,
-          );
-        }
-      }
     } else {
       await NativePlaybackBackendController.to.setProperty(name, value);
+    }
+  }
+
+  Future<void> applySubtitleContent(String content) async {
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend == PlaybackBackendKind.mpv) {
+      await player.setSubtitleTrack(SubtitleTrack.data(content));
+    } else {
+      await NativePlaybackBackendController.to.setProperty(
+        'subtitle-content',
+        content,
+      );
     }
   }
 

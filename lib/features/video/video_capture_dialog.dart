@@ -51,23 +51,23 @@ class _VideoCaptureDialogState extends State<VideoCaptureDialog> {
     } catch (e) {
       setState(() => status = e.toString());
     }
+  }
 
-    Future<void> _captureSequence() async {
-      setState(() => status = 'Capturing consecutive frames...');
-      try {
-        final outputs = await service.captureConsecutive(
-          mediaLocation: widget.mediaLocation,
-          start: widget.position,
-          interval: Duration(seconds: sequenceInterval),
-          count: sequenceCount,
-        );
-        setState(
-          () => status =
-              'Captured ${outputs.length} frames; first: ${outputs.first}',
-        );
-      } catch (e) {
-        setState(() => status = e.toString());
-      }
+  Future<void> _captureSequence() async {
+    setState(() => status = 'Capturing consecutive frames...');
+    try {
+      final outputs = await service.captureConsecutive(
+        mediaLocation: widget.mediaLocation,
+        start: widget.position,
+        interval: Duration(seconds: sequenceInterval),
+        count: sequenceCount,
+      );
+      setState(
+        () => status =
+            'Captured ${outputs.length} frames; first: ${outputs.first}',
+      );
+    } catch (e) {
+      setState(() => status = e.toString());
     }
   }
 

@@ -61,6 +61,6 @@
 | GStreamer | Real pada Linux, bukan sekadar pilihan | `playbin` native, seek/volume/play/pause/position/duration |
 | VLC | Real pada Linux, bukan sekadar pilihan | `libvlc_media_player`, seek/volume/play/pause/position/duration |
 
-- GStreamer dan VLC saat ini memakai jendela/output native sistem; belum terpasang sebagai Flutter texture.
+- GStreamer dan VLC memakai Flutter `FlPixelBufferTexture`; GStreamer mengirim frame RGBA dari `appsink`, VLC mengirim frame melalui callback video ke buffer pixel bersama.
 - Warna dasar VLC memiliki adjustment API.
 - Subtitle eksternal dari konten data ditulis ke file SRT sementara untuk GStreamer/VLC.

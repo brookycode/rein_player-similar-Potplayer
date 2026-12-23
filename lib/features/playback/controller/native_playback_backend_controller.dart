@@ -13,6 +13,7 @@ class NativePlaybackBackendController extends GetxController {
   final RxBool completed = false.obs;
   final Rx<Duration?> position = Rx<Duration?>(null);
   final Rx<Duration?> duration = Rx<Duration?>(null);
+  final RxInt textureId = (-1).obs;
 
   PlaybackBackendKind _backend = PlaybackBackendKind.mpv;
   Timer? _stateTimer;
@@ -20,6 +21,7 @@ class NativePlaybackBackendController extends GetxController {
   Future<void> setBackend(PlaybackBackendKind backend) async {
     _backend = backend;
     await _channel.invokeMethod('setBackend', backend.name);
+    textureId.value = await _channel.invokeMethod<int>('getTextureId') ?? -1;
     if (backend == PlaybackBackendKind.mpv) {
       _stateTimer?.cancel();
       return;

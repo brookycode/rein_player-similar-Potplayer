@@ -2,12 +2,14 @@
 
 #include "backend_texture.h"
 #include <gst/gst.h>
+#include <gst/app/gstappsink.h>
 #include <vlc/vlc.h>
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
 #include <unistd.h>
 
 namespace {
@@ -22,6 +24,54 @@ NativeBackend g_backend = NativeBackend::kMpv;
 GstElement* g_gst_pipeline = nullptr;
 libvlc_instance_t* g_vlc_instance = nullptr;
 libvlc_media_player_t* g_vlc_player = nullptr;
+std::vector<uint8_t> g_vlc_pixels;
+uint32_t g_vlc_width = 640;
+uint32_t g_vlc_height = 360;
+
+unsigned vlc_video_setup(
+    void** opaque,
+    char* chroma,
+    unsigned* width,
+    unsigned* height,
+    unsigned* pitches,
+    unsigned* lines) {
+  memcpy(chroma, "RV32", 4);
+  g_vlc_width = *width;
+  g_vlc_height = *height;
+  pitches[0] = g_vlc_width * 4;
+  lines[0] = g_vlc_height;
+  g_vlc_pixels.assign(
+      static_cast<size_t>(g_vlc_width) *
+          g_vlc_height * 4,
+      0);
+  *opaque = &g_vlc_pixels;
+  return 1;
+}
+
+void* vlc_video_lock(
+    void* opaque,
+    void** planes) {
+  std::vector<uint8_t>* pixels =
+      static_cast<std::vector<uint8_t>*>(opaque);
+  if (pixels == nullptr) return nullptr;
+  planes[0] = pixels->data();
+  return pixels;
+}
+
+void vlc_video_unlock(
+    void* opaque,
+    void* picture,
+    void* const* planes) {}
+
+void vlc_video_display(
+    void* opaque,
+    void* picture) {
+  if (g_vlc_pixels.empty()) return;
+  backend_texture_update(
+      g_vlc_pixels.data(),
+      g_vlc_width,
+      g_vlc_height);
+}
 
 std::string file_uri_from_location(const std::string& location) {
   if (location.rfind("http://", 0) == 0 ||
@@ -98,7 +148,36 @@ FlValue* get_backend_duration() {
   return fl_value_new_float(seconds);
 }
 
-namespace {
+GstFlowReturn gst_new_sample(
+    GstAppSink* sink,
+    gpointer user_data) {
+  GstSample* sample =
+      gst_app_sink_try_pull_sample(sink, 0);
+  if (sample == nullptr) return GST_FLOW_OK;
+  GstCaps* caps = gst_sample_get_caps(sample);
+  GstStructure* structure =
+      caps != nullptr ? gst_caps_get_structure(caps, 0) : nullptr;
+  gint width = 0;
+  gint height = 0;
+  if (structure != nullptr) {
+    gst_structure_get_int(structure, "width", &width);
+    gst_structure_get_int(structure, "height", &height);
+  }
+  GstBuffer* buffer = gst_sample_get_buffer(sample);
+  GstMapInfo map;
+  if (buffer != nullptr &&
+      width > 0 &&
+      height > 0 &&
+      gst_buffer_map(buffer, &map, GST_MAP_READ)) {
+    backend_texture_update(
+        map.data,
+        static_cast<uint32_t>(width),
+        static_cast<uint32_t>(height));
+    gst_buffer_unmap(buffer, &map);
+  }
+  gst_sample_unref(sample);
+  return GST_FLOW_OK;
+}
 
 void handle_method_call(FlMethodChannel* channel,
                        FlMethodCall* method_call,
@@ -118,6 +197,10 @@ void handle_method_call(FlMethodChannel* channel,
       g_backend = NativeBackend::kMpv;
     }
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_str_equal(method, "getTextureId")) {
+    response = FL_METHOD_RESPONSE(
+        fl_method_success_response_new(
+            fl_value_new_int(backend_texture_id())));
   } else if (g_str_equal(method, "open")) {
     const gchar* location = nullptr;
     if (arguments != nullptr &&
@@ -142,7 +225,11 @@ void handle_method_call(FlMethodChannel* channel,
         gst_init_once();
         std::string pipeline =
             "playbin uri=" + uri +
-            " video-sink=autovideosink audio-sink=autoaudiosink";
+            " video-sink=\"appsink name=rein_sink "
+            "caps=video/x-raw,format=RGBA "
+            "emit-signals=true sync=true max-buffers=2 "
+            "drop=true\" "
+            "audio-sink=autoaudiosink";
         g_autoptr(GError) gst_error = nullptr;
         g_gst_pipeline =
             gst_parse_launch(pipeline.c_str(), &gst_error);
@@ -155,6 +242,18 @@ void handle_method_call(FlMethodChannel* channel,
                   nullptr);
           response = FL_METHOD_RESPONSE(error);
         } else {
+          GstElement* sink =
+              gst_bin_get_by_name(
+                  GST_BIN(g_gst_pipeline),
+                  "rein_sink");
+          if (sink != nullptr) {
+            g_signal_connect(
+                sink,
+                "new-sample",
+                G_CALLBACK(gst_new_sample),
+                nullptr);
+            gst_object_unref(sink);
+          }
           gst_element_set_state(g_gst_pipeline, GST_STATE_READY);
           response = FL_METHOD_RESPONSE(
               fl_method_success_response_new(nullptr));
@@ -171,6 +270,16 @@ void handle_method_call(FlMethodChannel* channel,
         } else {
           g_vlc_player =
               libvlc_media_player_new(g_vlc_instance);
+          libvlc_video_set_callbacks(
+              g_vlc_player,
+              vlc_video_lock,
+              vlc_video_unlock,
+              vlc_video_display,
+              &g_vlc_pixels);
+          libvlc_video_set_format_callbacks(
+              g_vlc_player,
+              vlc_video_setup,
+              nullptr);
           libvlc_media_t* media =
               libvlc_media_new_location(g_vlc_instance, uri.c_str());
           libvlc_media_player_set_media(g_vlc_player, media);
@@ -265,8 +374,8 @@ void handle_method_call(FlMethodChannel* channel,
             libvlc_media_player_add_slave(
                 g_vlc_player,
                 libvlc_media_slave_type_subtitle,
-                2,
-                uri);
+                uri,
+                true);
           }
         }
       } else if (g_strcmp0(name, "brightness") == 0) {
