@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'dart:io';
+import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,13 @@ import 'package:rein_player/features/playback/controller/video_and_controls_cont
 import 'package:rein_player/features/subtitles/subtitle_translation_dialog.dart';
 import 'package:rein_player/features/subtitles/subtitle_search_dialog.dart';
 import 'package:rein_player/features/subtitles/whisper_subtitle_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_browser_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_language_sync_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_fade_3d_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_processing_dialog.dart';
+import 'package:rein_player/features/subtitles/subtitle_url_download_dialog.dart';
+import 'package:rein_player/features/subtitles/real_time_whisper_dialog.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
@@ -167,6 +175,276 @@ class SubtitleController extends GetxController {
 
     Get.dialog(
       SubtitleSearchDialog(initialTitle: title),
+    );
+  }
+
+  Future<void> openSubtitleBrowser() async {
+    if (currentSubtitleContent.trim().isEmpty) {
+      RpSnackbar.error(
+        message: LocaleKeys.snackNoSubtitleAvailable.tr,
+      );
+      return;
+    }
+
+    Get.dialog(
+      SubtitleBrowserDialog(
+        subtitleContent: currentSubtitleContent,
+        onApplied: (content) async {
+          currentSubtitleContent = content;
+          isSubtitleEnabled.value = true;
+          if (player.platform is NativePlayer) {
+            await (player.platform as dynamic).setProperty(
+              'sub-delay',
+              '0',
+            );
+          }
+          await player.setSubtitleTrack(
+            SubtitleTrack.data(content),
+          );
+          RpSnackbar.success(
+            title: 'Subtitle Browser',
+            message: 'Subtitle sync applied',
+          );
+          Get.back();
+        },
+        onOffsetChanged: (seconds) async {
+          if (player.platform is NativePlayer) {
+            await (player.platform as dynamic).setProperty(
+              'sub-delay',
+              seconds.toString(),
+            );
+          }
+        },
+      ),
+    );
+  }
+
+  Future<void> openLanguageAndSyncSettings() async {
+    Get.dialog(
+      SubtitleLanguageSyncDialog(
+        onApply: ({
+          required String preferredLanguages,
+          required String secondLanguages,
+          required SubtitlePriority priority,
+          required bool secondTrackEnabled,
+          required double secondTrackPosition,
+          required double syncOffset,
+        }) async {
+          if (player.platform is NativePlayer) {
+            final platform = player.platform as dynamic;
+            await platform.setProperty(
+              'slang',
+              preferredLanguages
+                  .split(',')
+                  .map((language) => language.trim())
+                  .where((language) => language.isNotEmpty)
+                  .join(','),
+            );
+            await platform.setProperty(
+              'sub-delay',
+              syncOffset.toString(),
+            );
+            if (secondTrackEnabled) {
+              await platform.setProperty(
+                'secondary-sid',
+                'auto',
+              );
+            } else {
+              await platform.setProperty(
+                'secondary-sid',
+                'no',
+              );
+            }
+            await platform.setProperty(
+              'sub-pos',
+              (100 - secondTrackPosition.clamp(0, 100)).toString(),
+            );
+          }
+          Get.back();
+        },
+      ),
+    );
+  }
+
+  Future<void> openFadeAnd3DSettings() async {
+    Get.dialog(
+      SubtitleFade3DDialog(
+        onApply: ({
+          required bool fadeEnabled,
+          required double fadeInPercent,
+          required double fadeOutPercent,
+          required Subtitle3DMode mode,
+        }) async {
+          if (player.platform is NativePlayer) {
+            final platform = player.platform as dynamic;
+            await platform.setProperty(
+              'sub-fadein',
+              fadeEnabled ? (fadeInPercent / 100).toString() : '0',
+            );
+            await platform.setProperty(
+              'sub-fadeout',
+              fadeEnabled ? (fadeOutPercent / 100).toString() : '0',
+            );
+          }
+          Get.back();
+        },
+      ),
+    );
+  }
+
+  Future<void> openProcessingSettings() async {
+    Get.dialog(
+      SubtitleProcessingDialog(
+        onApply: ({
+          required bool forceLibass,
+          required bool overrideStyle,
+          required bool ignoreHtml,
+          required bool forceMargins,
+        }) async {
+          if (player.platform is NativePlayer) {
+            final platform = player.platform as dynamic;
+            await platform.setProperty(
+              'sub-ass-use-video-data',
+              forceLibass ? 'yes' : 'no',
+            );
+            await platform.setProperty(
+              'sub-ass-override',
+              overrideStyle ? 'yes' : 'no',
+            );
+            await platform.setProperty(
+              'sub-ass-force-margins',
+              forceMargins ? 'yes' : 'no',
+            );
+          }
+          Get.back();
+        },
+      ),
+    );
+  }
+
+  Future<void> saveCurrentSubtitleNextToVideo() async {
+    if (currentSubtitleContent.trim().isEmpty) {
+      RpSnackbar.error(
+        message: LocaleKeys.snackNoSubtitleAvailable.tr,
+      );
+      return;
+    }
+
+    final mediaLocation = VideoAndControlController.to.currentVideoUrl.value;
+    if (mediaLocation.trim().isEmpty) {
+      RpSnackbar.error(
+        message: LocaleKeys.noVideoPlaying.tr,
+      );
+      return;
+    }
+
+    final slash = mediaLocation.lastIndexOf('/');
+    final backslash = mediaLocation.lastIndexOf('\\');
+    final separator = slash > backslash ? slash : backslash;
+    if (separator < 0) return;
+
+    var filename = mediaLocation.substring(separator + 1);
+    final dot = filename.lastIndexOf('.');
+    if (dot > 0) {
+      filename = filename.substring(0, dot);
+    }
+    final outputPath =
+        '${mediaLocation.substring(0, separator + 1)}$filename.srt';
+    final outputFile = File(outputPath);
+
+    Future<void> save() async {
+      await outputFile.writeAsString(
+        currentSubtitleContent,
+        flush: true,
+      );
+      final metadataFile = File('${outputFile.path}.json');
+      final savedOffset =
+          storage.readData<double>(RpKeysConstants.subtitleSyncOffsetKey);
+      await metadataFile.writeAsString(
+        jsonEncode({
+          'title': filename,
+          'format': 'SRT',
+          'language': storage.readData<String>(
+                RpKeysConstants.subtitlePreferredLanguagesKey,
+              ) ??
+              '',
+          'source': 'ReinPlayer',
+          'video': mediaLocation,
+          'syncOffsetSeconds': savedOffset ?? 0,
+          'savedAt': DateTime.now().toIso8601String(),
+        }),
+        flush: true,
+      );
+      RpSnackbar.success(
+        title: 'Subtitle Saved',
+        message: outputPath,
+      );
+    }
+
+    if (await outputFile.exists()) {
+      Get.defaultDialog(
+        title: 'Overwrite subtitle?',
+        middleText: outputPath,
+        textConfirm: 'Overwrite',
+        textCancel: 'Cancel',
+        onConfirm: () async {
+          await save();
+          Get.back();
+        },
+      );
+    } else {
+      await save();
+    }
+  }
+
+  Future<void> downloadSubtitleFromUrl() async {
+    Get.dialog(
+      SubtitleUrlDownloadDialog(
+        onDownloaded: (content) async {
+          currentSubtitleContent = content;
+          isSubtitleEnabled.value = true;
+          await player.setSubtitleTrack(
+            SubtitleTrack.data(content),
+          );
+          RpSnackbar.success(
+            title: 'Subtitle Downloaded',
+            message: 'Subtitle loaded successfully',
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> openSubtitleUploadWebsite() async {
+    await launchUrl(
+      Uri.parse('https://www.opensubtitles.com/en/upload'),
+      mode: LaunchMode.externalApplication,
+    );
+  }
+
+  Future<void> openRealTimeWhisper() async {
+    final mediaLocation = VideoAndControlController.to.currentVideoUrl.value;
+    if (mediaLocation.trim().isEmpty) {
+      RpSnackbar.error(
+        message: LocaleKeys.noVideoPlaying.tr,
+      );
+      return;
+    }
+    Get.dialog(
+      RealTimeWhisperDialog(
+        mediaLocation: mediaLocation,
+        onGenerated: (subtitle) async {
+          currentSubtitleContent = subtitle;
+          isSubtitleEnabled.value = true;
+          await player.setSubtitleTrack(
+            SubtitleTrack.data(subtitle),
+          );
+          RpSnackbar.success(
+            title: 'Real-time Whisper',
+            message: 'Subtitle chunks generated successfully',
+          );
+        },
+      ),
     );
   }
 

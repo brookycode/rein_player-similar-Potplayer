@@ -55,6 +55,15 @@ class EnTranslations {
     LocaleKeys.menuCreateSubtitlesWhisper:
         'Create subtitles from audio (Whisper)',
     LocaleKeys.menuSearchSubtitles: 'Search Subtitle Provider',
+    LocaleKeys.menuBrowseSubtitles: 'Browse / Edit / Sync Subtitles',
+    LocaleKeys.menuSubtitleLanguageSync: 'Language / Sync / Other',
+    LocaleKeys.menuSubtitleFade3D: 'Subtitle Fade / 3D Mode',
+    LocaleKeys.menuSubtitleProcessing: 'Subtitle Processing Settings',
+    LocaleKeys.menuSaveSubtitleNextToVideo: 'Save Subtitle Next to Video',
+    LocaleKeys.menuDownloadSubtitleUrl: 'Download Subtitle from URL',
+    LocaleKeys.menuUploadSubtitle: 'Upload Subtitle (Provider Website)',
+    LocaleKeys.menuRealTimeWhisper:
+        'Create subtitles from audio (Real-time chunks)',
     LocaleKeys.menuDisableSubtitle: 'Disable Subtitle',
     LocaleKeys.menuSubtitleSettings: 'Subtitle Settings',
     LocaleKeys.menuAudio: 'Audio',

@@ -230,9 +230,6 @@ class SubtitleTranslationService {
     final endpoint = config.endpoint.isEmpty
         ? 'https://translate.api.cloud.yandex.net'
         : config.endpoint;
-    final language = config.sourceLanguage == 'auto'
-        ? config.targetLanguage
-        : '${config.sourceLanguage}-${config.targetLanguage}';
     final response = await _post(
       _uri(endpoint, '/translate/v2/translate'),
       {

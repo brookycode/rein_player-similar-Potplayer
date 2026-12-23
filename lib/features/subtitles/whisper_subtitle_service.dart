@@ -35,7 +35,7 @@ class WhisperSubtitleService {
 
   Future<ProcessResult> installRuntime({String backend = 'cpu'}) async {
     final runtime = await getRuntimeDirectory();
-    final python = 'python3';
+    const python = 'python3';
     final venv = Directory('${runtime.path}/.venv');
     if (!await venv.exists()) {
       final create = await Process.run(

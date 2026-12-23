@@ -51,6 +51,14 @@ class LocaleKeys {
   static const menuTranslateSubtitle = 'menu.translateSubtitle';
   static const menuCreateSubtitlesWhisper = 'menu.createSubtitlesWhisper';
   static const menuSearchSubtitles = 'menu.searchSubtitles';
+  static const menuBrowseSubtitles = 'menu.browseSubtitles';
+  static const menuSubtitleLanguageSync = 'menu.subtitleLanguageSync';
+  static const menuSubtitleFade3D = 'menu.subtitleFade3D';
+  static const menuSubtitleProcessing = 'menu.subtitleProcessing';
+  static const menuSaveSubtitleNextToVideo = 'menu.saveSubtitleNextToVideo';
+  static const menuDownloadSubtitleUrl = 'menu.downloadSubtitleUrl';
+  static const menuUploadSubtitle = 'menu.uploadSubtitle';
+  static const menuRealTimeWhisper = 'menu.realTimeWhisper';
   static const menuDisableSubtitle = 'menu.disableSubtitle';
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';

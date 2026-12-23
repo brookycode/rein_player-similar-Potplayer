@@ -211,9 +211,49 @@ List<RpMenuItem> get defaultMenuData {
           onTap: SubtitleController.to.createSubtitlesFromAudioWithWhisper,
         ),
         RpMenuItem(
+          icon: Icons.multitrack_audio,
+          text: LocaleKeys.menuRealTimeWhisper.tr,
+          onTap: SubtitleController.to.openRealTimeWhisper,
+        ),
+        RpMenuItem(
           icon: Icons.travel_explore,
           text: LocaleKeys.menuSearchSubtitles.tr,
           onTap: SubtitleController.to.searchSubtitleProviders,
+        ),
+        RpMenuItem(
+          icon: Icons.manage_search,
+          text: LocaleKeys.menuBrowseSubtitles.tr,
+          onTap: SubtitleController.to.openSubtitleBrowser,
+        ),
+        RpMenuItem(
+          icon: Icons.language,
+          text: LocaleKeys.menuSubtitleLanguageSync.tr,
+          onTap: SubtitleController.to.openLanguageAndSyncSettings,
+        ),
+        RpMenuItem(
+          icon: Icons.view_in_ar,
+          text: LocaleKeys.menuSubtitleFade3D.tr,
+          onTap: SubtitleController.to.openFadeAnd3DSettings,
+        ),
+        RpMenuItem(
+          icon: Icons.tune,
+          text: LocaleKeys.menuSubtitleProcessing.tr,
+          onTap: SubtitleController.to.openProcessingSettings,
+        ),
+        RpMenuItem(
+          icon: Icons.save,
+          text: LocaleKeys.menuSaveSubtitleNextToVideo.tr,
+          onTap: SubtitleController.to.saveCurrentSubtitleNextToVideo,
+        ),
+        RpMenuItem(
+          icon: Icons.download,
+          text: LocaleKeys.menuDownloadSubtitleUrl.tr,
+          onTap: SubtitleController.to.downloadSubtitleFromUrl,
+        ),
+        RpMenuItem(
+          icon: Icons.upload,
+          text: LocaleKeys.menuUploadSubtitle.tr,
+          onTap: SubtitleController.to.openSubtitleUploadWebsite,
         ),
         RpMenuItem(
           icon: Icons.remove,
