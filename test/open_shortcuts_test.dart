@@ -118,6 +118,34 @@ void main() {
     );
   });
 
+  test('Frame Size shortcuts use remappable numpad bindings', () {
+    const bindings = KeyboardPreferencesController.defaultBindings;
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(bindings);
+
+    expect(bindings['cycle_frame_size_presets'], LogicalKeyboardKey.numpad0);
+    expect(bindings['frame_size_zoom_in'], LogicalKeyboardKey.numpad9);
+    expect(bindings['frame_size_zoom_out'], LogicalKeyboardKey.numpad1);
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.numpad6,
+        action: 'frame_size_stretch_horizontal',
+      ),
+      'frame_size_stretch_horizontal',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.numpad6,
+        action: 'frame_size_move_right',
+      ),
+      'frame_size_move_right',
+    );
+    expect(
+      controller.getKeyDisplayName(LogicalKeyboardKey.numpad0),
+      'Numpad 0',
+    );
+  });
+
   test('custom filter enablement changes without clearing the saved graph',
       () async {
     final controller = SettingsController()

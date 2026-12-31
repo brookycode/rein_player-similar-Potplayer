@@ -334,6 +334,11 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'open_dvb',
       'open_menu_navigator',
       'toggle_video_deinterlace',
+      'frame_size_move_right',
+      'frame_size_move_left',
+      'frame_size_move_up',
+      'frame_size_move_down',
+      'frame_size_actual_position',
     ];
     const actionsToHoldCtrlShift = [
       'toggle_bookmark_list',

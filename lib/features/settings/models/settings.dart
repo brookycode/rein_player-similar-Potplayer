@@ -5,6 +5,7 @@ import 'package:rein_player/utils/localization/app_languages.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
+import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
 
 class Settings {
   static const minDiscBluRayMinimumTitleLengthSeconds = 0;
@@ -185,6 +186,7 @@ class Settings {
   double videoPanScanZoom;
   double videoPanScanX;
   double videoPanScanY;
+  FrameSizeConfiguration frameSizeConfiguration;
   FfmpegVideoRecordingCodec ffmpegVideoRecordingCodec;
   FfmpegRecordingSegmentDuration ffmpegRecordingSegmentDuration;
   bool ffmpegAudioOnlyRecording;
@@ -389,6 +391,7 @@ class Settings {
     this.videoPanScanZoom = defaultVideoPanScanZoom,
     this.videoPanScanX = defaultVideoPanScanOffset,
     this.videoPanScanY = defaultVideoPanScanOffset,
+    this.frameSizeConfiguration = FrameSizeConfiguration.defaultValue,
     this.ffmpegVideoRecordingCodec = FfmpegVideoRecordingCodec.streamCopy,
     this.ffmpegRecordingSegmentDuration = FfmpegRecordingSegmentDuration.off,
     this.ffmpegAudioOnlyRecording = false,
@@ -859,6 +862,9 @@ class Settings {
         max: maxVideoPanScanOffset,
         fallback: defaultVideoPanScanOffset,
       ),
+      frameSizeConfiguration: FrameSizeConfiguration.fromJson(
+        json[RpKeysConstants.frameSizeConfigurationKey],
+      ),
       ffmpegVideoRecordingCodec: _enumSetting(
         FfmpegVideoRecordingCodec.values,
         json[RpKeysConstants.ffmpegVideoRecordingCodecKey],
@@ -1298,6 +1304,8 @@ class Settings {
       RpKeysConstants.videoPanScanZoomKey: videoPanScanZoom,
       RpKeysConstants.videoPanScanXKey: videoPanScanX,
       RpKeysConstants.videoPanScanYKey: videoPanScanY,
+      RpKeysConstants.frameSizeConfigurationKey:
+          frameSizeConfiguration.toJson(),
       RpKeysConstants.ffmpegVideoRecordingCodecKey:
           ffmpegVideoRecordingCodec.name,
       RpKeysConstants.ffmpegRecordingSegmentDurationKey:

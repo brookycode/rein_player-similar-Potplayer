@@ -282,6 +282,7 @@ class RpKeysConstants {
   static const String videoPanScanZoomKey = "videoPanScanZoomKey";
   static const String videoPanScanXKey = "videoPanScanXKey";
   static const String videoPanScanYKey = "videoPanScanYKey";
+  static const String frameSizeConfigurationKey = "frameSizeConfigurationKey";
   static const String ffmpegVideoRecordingCodecKey =
       "ffmpegVideoRecordingCodecKey";
   static const String ffmpegRecordingSegmentDurationKey =

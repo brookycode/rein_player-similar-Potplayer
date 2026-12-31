@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
+import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
+import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
@@ -29,6 +31,15 @@ class SettingsController extends GetxController {
     final storedSettings = storage.readData(RpKeysConstants.settingsKey);
     dynamic settingsJson = storedSettings ?? (Settings()).defaultSettings();
     settings = Settings.fromJson(settingsJson);
+    final frameSize = settings.frameSizeConfiguration;
+    settings.frameSizeConfiguration = frameSize.copyWith(
+      transform: frameSize.rememberSizePosition
+          ? frameSize.transform
+          : FrameSizeTransform.defaultValue,
+      margins: frameSize.rememberMargins
+          ? frameSize.margins
+          : FrameSizeMargins.defaultValue,
+    );
     hideMouseCursorDuringPlayback.value =
         settings.hideMouseCursorDuringPlayback;
 
@@ -525,6 +536,14 @@ class SettingsController extends GetxController {
     update();
   }
 
+  Future<void> updateFrameSizeConfiguration(
+    FrameSizeConfiguration configuration,
+  ) async {
+    settings.frameSizeConfiguration =
+        FrameSizeConfiguration.fromJson(configuration.toJson());
+    await _saveSettings();
+  }
+
   Future<void> updateFfmpegVideoRecordingCodec(
     FfmpegVideoRecordingCodec codec,
   ) async {
@@ -709,6 +728,9 @@ class SettingsController extends GetxController {
       nextSettings.toJson(),
     );
     settings = nextSettings;
+    if (Get.isRegistered<FrameSizeController>()) {
+      FrameSizeController.to.syncFromSettings();
+    }
     hideMouseCursorDuringPlayback.value =
         nextSettings.hideMouseCursorDuringPlayback;
     update();

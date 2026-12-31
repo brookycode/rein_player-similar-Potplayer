@@ -14,6 +14,7 @@ import 'package:rein_player/features/playback/controller/open_action_controller.
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
+import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -401,6 +402,48 @@ class KeyboardController extends GetxController {
 
       // Get action context early for context-aware checks
       final actionContext = NavigationContextController.to.currentContext.value;
+
+      if (Platform.isLinux &&
+          !isTextInputFocused &&
+          actionContext == ActionContext.player &&
+          Get.isRegistered<FrameSizeController>()) {
+        final frameSizeActions =
+            isCtrlPressed && !isAltPressed && !isShiftPressed
+                ? <String, Future<void> Function()>{
+                    'frame_size_move_right': () =>
+                        FrameSizeController.to.moveBy(dx: 0.05, dy: 0),
+                    'frame_size_move_left': () =>
+                        FrameSizeController.to.moveBy(dx: -0.05, dy: 0),
+                    'frame_size_move_up': () =>
+                        FrameSizeController.to.moveBy(dx: 0, dy: -0.05),
+                    'frame_size_move_down': () =>
+                        FrameSizeController.to.moveBy(dx: 0, dy: 0.05),
+                    'frame_size_actual_position':
+                        FrameSizeController.to.resetPosition,
+                  }
+                : !isCtrlPressed && !isAltPressed && !isShiftPressed
+                    ? <String, Future<void> Function()>{
+                        'cycle_frame_size_presets':
+                            FrameSizeController.to.cyclePresets,
+                        'frame_size_zoom_in': FrameSizeController.to.zoomIn,
+                        'frame_size_zoom_out': FrameSizeController.to.zoomOut,
+                        'frame_size_stretch_horizontal':
+                            FrameSizeController.to.stretchHorizontal,
+                        'frame_size_compress_horizontal':
+                            FrameSizeController.to.compressHorizontal,
+                        'frame_size_stretch_vertical':
+                            FrameSizeController.to.stretchVertical,
+                        'frame_size_compress_vertical':
+                            FrameSizeController.to.compressVertical,
+                      }
+                    : const <String, Future<void> Function()>{};
+        for (final entry in frameSizeActions.entries) {
+          if (currentKey == keyBindings[entry.key]) {
+            await entry.value();
+            return;
+          }
+        }
+      }
 
       if (!isTextInputFocused && actionContext == ActionContext.playlist) {
         final playlistController = AlbumContentController.to;

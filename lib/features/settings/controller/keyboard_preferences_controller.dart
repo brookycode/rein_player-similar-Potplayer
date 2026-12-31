@@ -109,6 +109,18 @@ class KeyboardPreferencesController extends GetxController {
     'increase_video_hue': LogicalKeyboardKey.keyO,
     'cycle_video_bottom_margin': LogicalKeyboardKey.keyB,
     'toggle_video_deinterlace': LogicalKeyboardKey.keyI, // With Ctrl
+    'cycle_frame_size_presets': LogicalKeyboardKey.numpad0,
+    'frame_size_zoom_in': LogicalKeyboardKey.numpad9,
+    'frame_size_zoom_out': LogicalKeyboardKey.numpad1,
+    'frame_size_stretch_horizontal': LogicalKeyboardKey.numpad6,
+    'frame_size_compress_horizontal': LogicalKeyboardKey.numpad4,
+    'frame_size_stretch_vertical': LogicalKeyboardKey.numpad8,
+    'frame_size_compress_vertical': LogicalKeyboardKey.numpad2,
+    'frame_size_move_right': LogicalKeyboardKey.numpad6,
+    'frame_size_move_left': LogicalKeyboardKey.numpad4,
+    'frame_size_move_up': LogicalKeyboardKey.numpad8,
+    'frame_size_move_down': LogicalKeyboardKey.numpad2,
+    'frame_size_actual_position': LogicalKeyboardKey.numpad5,
   };
 
   // Action descriptions for UI
@@ -211,6 +223,22 @@ class KeyboardPreferencesController extends GetxController {
         'increase_video_hue': LocaleKeys.kbdIncreaseVideoHue.tr,
         'cycle_video_bottom_margin': LocaleKeys.kbdCycleVideoBottomMargin.tr,
         'toggle_video_deinterlace': LocaleKeys.kbdToggleVideoDeinterlace.tr,
+        'cycle_frame_size_presets': LocaleKeys.kbdFrameSizeCyclePresets.tr,
+        'frame_size_zoom_in': LocaleKeys.kbdFrameSizeZoomIn.tr,
+        'frame_size_zoom_out': LocaleKeys.kbdFrameSizeZoomOut.tr,
+        'frame_size_stretch_horizontal':
+            LocaleKeys.kbdFrameSizeStretchHorizontal.tr,
+        'frame_size_compress_horizontal':
+            LocaleKeys.kbdFrameSizeCompressHorizontal.tr,
+        'frame_size_stretch_vertical':
+            LocaleKeys.kbdFrameSizeStretchVertical.tr,
+        'frame_size_compress_vertical':
+            LocaleKeys.kbdFrameSizeCompressVertical.tr,
+        'frame_size_move_right': LocaleKeys.kbdFrameSizeMoveRight.tr,
+        'frame_size_move_left': LocaleKeys.kbdFrameSizeMoveLeft.tr,
+        'frame_size_move_up': LocaleKeys.kbdFrameSizeMoveUp.tr,
+        'frame_size_move_down': LocaleKeys.kbdFrameSizeMoveDown.tr,
+        'frame_size_actual_position': LocaleKeys.kbdFrameSizeActualPosition.tr,
       };
 
   @override
@@ -337,6 +365,11 @@ class KeyboardPreferencesController extends GetxController {
     'sort_playlist_by_modified_date': 1,
     'sort_playlist_randomly': 1,
     'toggle_video_deinterlace': 1,
+    'frame_size_move_right': 1,
+    'frame_size_move_left': 1,
+    'frame_size_move_up': 1,
+    'frame_size_move_down': 1,
+    'frame_size_actual_position': 1,
     'add_bookmark': 1,
     'add_ab_loop_segment': 1,
     'open_file': 1,
@@ -398,6 +431,16 @@ class KeyboardPreferencesController extends GetxController {
     if (key == LogicalKeyboardKey.arrowRight) return 'Arrow Right';
     if (key == LogicalKeyboardKey.pageUp) return 'Page Up';
     if (key == LogicalKeyboardKey.pageDown) return 'Page Down';
+    if (key == LogicalKeyboardKey.numpad0) return 'Numpad 0';
+    if (key == LogicalKeyboardKey.numpad1) return 'Numpad 1';
+    if (key == LogicalKeyboardKey.numpad2) return 'Numpad 2';
+    if (key == LogicalKeyboardKey.numpad3) return 'Numpad 3';
+    if (key == LogicalKeyboardKey.numpad4) return 'Numpad 4';
+    if (key == LogicalKeyboardKey.numpad5) return 'Numpad 5';
+    if (key == LogicalKeyboardKey.numpad6) return 'Numpad 6';
+    if (key == LogicalKeyboardKey.numpad7) return 'Numpad 7';
+    if (key == LogicalKeyboardKey.numpad8) return 'Numpad 8';
+    if (key == LogicalKeyboardKey.numpad9) return 'Numpad 9';
 
     // Handle bracket keys
     if (key == LogicalKeyboardKey.bracketLeft) return '[';

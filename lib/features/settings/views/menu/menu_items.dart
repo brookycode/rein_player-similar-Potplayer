@@ -21,6 +21,7 @@ import 'package:rein_player/features/playback/controller/playback_speed_controll
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
+import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
@@ -28,6 +29,7 @@ import 'package:rein_player/features/playlist/controller/playlist_controller.dar
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
+import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
 import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
@@ -59,6 +61,8 @@ import 'package:rein_player/features/settings/views/gstreamer_shader_stack_dialo
 import 'package:rein_player/features/settings/views/video_resize_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/video_sdr_luminance_dialog.dart';
 import 'package:rein_player/features/settings/views/video_pan_scan_dialog.dart';
+import 'package:rein_player/features/settings/views/frame_size_margins_dialog.dart';
+import 'package:rein_player/features/settings/views/frame_size_preset_manager_dialog.dart';
 import 'package:rein_player/features/settings/views/video_thumbnail_settings_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
@@ -274,6 +278,20 @@ Future<void> _editMpvVideoPanScan(
   );
 }
 
+String _frameSizePresetName(FrameSizePreset preset) => switch (preset.id) {
+      'builtin:default' => LocaleKeys.frameSizePresetDefault.tr,
+      'builtin:zoom-1' => LocaleKeys.frameSizePresetZoom1.tr,
+      'builtin:zoom-2' => LocaleKeys.frameSizePresetZoom2.tr,
+      'builtin:zoom-3' => LocaleKeys.frameSizePresetZoom3.tr,
+      'builtin:width-1' => LocaleKeys.frameSizePresetWidth1.tr,
+      'builtin:width-2' => LocaleKeys.frameSizePresetWidth2.tr,
+      'builtin:width-3' => LocaleKeys.frameSizePresetWidth3.tr,
+      'builtin:height-1' => LocaleKeys.frameSizePresetHeight1.tr,
+      'builtin:height-2' => LocaleKeys.frameSizePresetHeight2.tr,
+      'builtin:height-3' => LocaleKeys.frameSizePresetHeight3.tr,
+      _ => preset.name,
+    };
+
 Future<void> _toggleMpvCustomFilter({required bool isAudio}) async {
   final settings = SettingsController.to.settings;
   final filter =
@@ -397,6 +415,7 @@ List<RpMenuItem> get defaultMenuData {
   final playbackRepeatMode = SettingsController.to.settings.playbackRepeatMode;
   final customFilterSettings = SettingsController.to.settings;
   final videoProcessing = VideoProcessingController.to;
+  final frameSize = Platform.isLinux ? FrameSizeController.to : null;
   final keyboardPreferences = KeyboardPreferencesController.to;
   const gammaPresets = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
   const effectPresets = <(double, String)>[
@@ -2391,6 +2410,150 @@ List<RpMenuItem> get defaultMenuData {
                   onTap: () => _setPlayerStayOnTopMode(mode),
                 ),
             ],
+          ),
+        ],
+      ),
+
+    if (frameSize != null)
+      RpMenuItem(
+        text: LocaleKeys.menuFrameSize.tr,
+        icon: Icons.aspect_ratio,
+        subMenuItems: [
+          RpMenuItem(
+            icon: Icons.fit_screen,
+            text: LocaleKeys.frameSizeActualSize.tr,
+            onTap: frameSize.resetSize,
+          ),
+          RpMenuItem(
+            icon: Icons.photo_size_select_large,
+            text: LocaleKeys.frameSizePresets.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: Icons.skip_next,
+                text: LocaleKeys.frameSizeCyclePresets.tr,
+                shortcut: videoShortcut('cycle_frame_size_presets'),
+                onTap: frameSize.cyclePresets,
+              ),
+              for (final preset in frameSize.allPresets)
+                RpMenuItem(
+                  icon: frameSize.transform == preset.transform
+                      ? Icons.check
+                      : null,
+                  text: _frameSizePresetName(preset),
+                  onTap: () => frameSize.applyPreset(preset),
+                ),
+              RpMenuItem(
+                icon: Icons.edit,
+                text: LocaleKeys.frameSizePresetManager.tr,
+                onTap: () => Get.dialog(const FrameSizePresetManagerDialog()),
+              ),
+            ],
+          ),
+          RpMenuItem(
+            icon: Icons.zoom_in,
+            text: LocaleKeys.frameSizeZoomIn.tr,
+            shortcut: videoShortcut('frame_size_zoom_in'),
+            onTap: frameSize.zoomIn,
+          ),
+          RpMenuItem(
+            icon: Icons.zoom_out,
+            text: LocaleKeys.frameSizeZoomOut.tr,
+            shortcut: videoShortcut('frame_size_zoom_out'),
+            onTap: frameSize.zoomOut,
+          ),
+          RpMenuItem(
+            icon: Icons.swap_horiz,
+            text: LocaleKeys.frameSizeStretchHorizontal.tr,
+            shortcut: videoShortcut('frame_size_stretch_horizontal'),
+            onTap: frameSize.stretchHorizontal,
+          ),
+          RpMenuItem(
+            icon: Icons.unfold_less,
+            text: LocaleKeys.frameSizeCompressHorizontal.tr,
+            shortcut: videoShortcut('frame_size_compress_horizontal'),
+            onTap: frameSize.compressHorizontal,
+          ),
+          RpMenuItem(
+            icon: Icons.swap_vert,
+            text: LocaleKeys.frameSizeStretchVertical.tr,
+            shortcut: videoShortcut('frame_size_stretch_vertical'),
+            onTap: frameSize.stretchVertical,
+          ),
+          RpMenuItem(
+            icon: Icons.compress,
+            text: LocaleKeys.frameSizeCompressVertical.tr,
+            shortcut: videoShortcut('frame_size_compress_vertical'),
+            onTap: frameSize.compressVertical,
+          ),
+          RpMenuItem(
+            icon: Icons.open_with,
+            text: LocaleKeys.frameSizeMove.tr,
+            subMenuItems: [
+              RpMenuItem(
+                icon: Icons.arrow_upward,
+                text: LocaleKeys.frameSizeMoveUp.tr,
+                shortcut: 'Ctrl+${videoShortcut('frame_size_move_up')}',
+                onTap: () => frameSize.moveBy(dx: 0, dy: -0.05),
+              ),
+              RpMenuItem(
+                icon: Icons.arrow_downward,
+                text: LocaleKeys.frameSizeMoveDown.tr,
+                shortcut: 'Ctrl+${videoShortcut('frame_size_move_down')}',
+                onTap: () => frameSize.moveBy(dx: 0, dy: 0.05),
+              ),
+              RpMenuItem(
+                icon: Icons.arrow_back,
+                text: LocaleKeys.frameSizeMoveLeft.tr,
+                shortcut: 'Ctrl+${videoShortcut('frame_size_move_left')}',
+                onTap: () => frameSize.moveBy(dx: -0.05, dy: 0),
+              ),
+              RpMenuItem(
+                icon: Icons.arrow_forward,
+                text: LocaleKeys.frameSizeMoveRight.tr,
+                shortcut: 'Ctrl+${videoShortcut('frame_size_move_right')}',
+                onTap: () => frameSize.moveBy(dx: 0.05, dy: 0),
+              ),
+            ],
+          ),
+          RpMenuItem(
+            icon: Icons.center_focus_strong,
+            text: LocaleKeys.frameSizeActualPosition.tr,
+            shortcut: 'Ctrl+${videoShortcut('frame_size_actual_position')}',
+            onTap: frameSize.resetPosition,
+          ),
+          RpMenuItem(
+            icon: Icons.crop,
+            text: LocaleKeys.frameSizeMargins.tr,
+            onTap: () => Get.dialog(
+              FrameSizeMarginsDialog(margins: frameSize.margins),
+            ),
+          ),
+          RpMenuItem(
+            icon: frameSize.configuration.value.marginsOnlyInFullscreen
+                ? Icons.check
+                : Icons.fullscreen,
+            text: LocaleKeys.frameSizeMarginsOnlyFullscreen.tr,
+            onTap: () => frameSize.setMarginsOnlyInFullscreen(
+              !frameSize.configuration.value.marginsOnlyInFullscreen,
+            ),
+          ),
+          RpMenuItem(
+            icon: frameSize.configuration.value.rememberSizePosition
+                ? Icons.check
+                : Icons.history,
+            text: LocaleKeys.frameSizeRememberSizePosition.tr,
+            onTap: () => frameSize.setRememberSizePosition(
+              !frameSize.configuration.value.rememberSizePosition,
+            ),
+          ),
+          RpMenuItem(
+            icon: frameSize.configuration.value.rememberMargins
+                ? Icons.check
+                : Icons.history,
+            text: LocaleKeys.frameSizeRememberMargins.tr,
+            onTap: () => frameSize.setRememberMargins(
+              !frameSize.configuration.value.rememberMargins,
+            ),
           ),
         ],
       ),

@@ -9,6 +9,8 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
+import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
+import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -37,8 +39,7 @@ class RpVideoScreen extends StatelessWidget {
       return ContextMenuRegion(
         contextMenu: createContextMenu(),
         child: MouseRegion(
-          cursor:
-              SettingsController.to.hideMouseCursorDuringPlayback.value &&
+          cursor: SettingsController.to.hideMouseCursorDuringPlayback.value &&
                   videoController.isVideoPlaying.value
               ? SystemMouseCursors.none
               : MouseCursor.defer,
@@ -50,7 +51,7 @@ class RpVideoScreen extends StatelessWidget {
                 final windowActions = WindowActionsController.to;
                 final fullscreenStretch =
                     windowActions.isFullScreenMode.value &&
-                    windowActions.isFullscreenStretch.value;
+                        windowActions.isFullscreenStretch.value;
                 return LayoutBuilder(
                   builder: (context, constraints) => SizedBox(
                     width: fullscreenStretch
@@ -68,9 +69,7 @@ class RpVideoScreen extends StatelessWidget {
                           },
                           onDoubleTap: () {
                             final doubleClickAction = SettingsController
-                                .to
-                                .settings
-                                .doubleClickAction;
+                                .to.settings.doubleClickAction;
 
                             if (doubleClickAction ==
                                 DoubleClickAction.toggleWindowSize) {
@@ -88,9 +87,9 @@ class RpVideoScreen extends StatelessWidget {
                             if (Get.isRegistered<VideoProcessingController>()) {
                               VideoProcessingController.to
                                   .updateVideo360FromPointer(
-                                    deltaX: details.delta.dx,
-                                    deltaY: details.delta.dy,
-                                  );
+                                deltaX: details.delta.dx,
+                                deltaY: details.delta.dy,
+                              );
                             }
                           },
                           onPanEnd: (_) {
@@ -110,67 +109,74 @@ class RpVideoScreen extends StatelessWidget {
                             }
                           },
                           child: Obx(() {
+                            final mediaVideo = VideoAndControlController
+                                    .to.currentVideoUrl.isEmpty
+                                ? const RpNoMediaPlaceholder()
+                                : SettingsController
+                                            .to.settings.playbackBackend !=
+                                        PlaybackBackendKind.mpv
+                                    ? const NativeBackendVideo()
+                                    : _buildMpvVideo(
+                                        videoController,
+                                        fullscreenStretch,
+                                      );
+
                             if (VideoAndControlController
-                                .to
-                                .currentVideoUrl
-                                .isEmpty) {
-                              return const RpNoMediaPlaceholder();
+                                .to.currentVideoUrl.isEmpty) {
+                              return mediaVideo;
                             }
-
-                            final playbackBackend =
-                                SettingsController.to.settings.playbackBackend;
-                            if (playbackBackend != PlaybackBackendKind.mpv) {
-                              return const NativeBackendVideo();
-                            }
-
-                            // Get subtitle styling controller
-                            final subtitleController =
-                                SubtitleStylingController.to;
 
                             return LayoutBuilder(
                               builder: (context, constraints) {
-                                return Obx(() {
-                                  final processing =
-                                      VideoProcessingController.to;
-                                  final extraSubtitlePadding = processing
-                                      .subtitleOnlyMarginPixels(
-                                        constraints.maxHeight,
-                                      );
-                                  return Video(
-                                    key: ValueKey(
-                                      VideoAndControlController
-                                          .to
-                                          .currentVideoUrl,
+                                final frameSize =
+                                    Get.isRegistered<FrameSizeController>()
+                                        ? FrameSizeController.to
+                                        : null;
+                                final margins = frameSize?.effectiveMargins(
+                                      fullscreen:
+                                          windowActions.isFullScreenMode.value,
+                                    ) ??
+                                    FrameSizeMargins.defaultValue;
+                                final left =
+                                    constraints.maxWidth * margins.left / 100;
+                                final top =
+                                    constraints.maxHeight * margins.top / 100;
+                                final right =
+                                    constraints.maxWidth * margins.right / 100;
+                                final bottom = constraints.maxHeight *
+                                    margins.bottom /
+                                    100;
+                                final transform = frameSize != null &&
+                                        frameSize.presentationTransformSupported
+                                    ? frameSize.transform
+                                    : FrameSizeTransform.defaultValue;
+
+                                return ClipRect(
+                                  child: Padding(
+                                    padding: EdgeInsets.fromLTRB(
+                                      left,
+                                      top,
+                                      right,
+                                      bottom,
                                     ),
-                                    controller:
-                                        videoController.videoPlayerController,
-                                    controls: NoVideoControls,
-                                    fit: fullscreenStretch
-                                        ? BoxFit.fill
-                                        : BoxFit.contain,
-                                    filterQuality:
-                                        VideoProcessingController.displayFilterQuality(
-                                          processing
-                                              .videoDisplayScalingQuality
-                                              .value,
-                                          nativeTexture: false,
+                                    child: LayoutBuilder(
+                                      builder: (context, contentConstraints) =>
+                                          Transform.translate(
+                                        offset: Offset(
+                                          contentConstraints.maxWidth *
+                                              transform.positionX,
+                                          contentConstraints.maxHeight *
+                                              transform.positionY,
                                         ),
-                                    subtitleViewConfiguration:
-                                        SubtitleViewConfiguration(
-                                          padding: subtitleController
-                                              .getSubtitlePadding(
-                                                additionalBottomPadding:
-                                                    extraSubtitlePadding,
-                                              ),
-                                          style: subtitleController
-                                              .getSubtitleTextStyle(),
-                                          textAlign: subtitleController
-                                              .settings
-                                              .value
-                                              .textAlign,
+                                        child: Transform.scale(
+                                          scaleX: transform.scaleX,
+                                          scaleY: transform.scaleY,
+                                          child: mediaVideo,
                                         ),
-                                  );
-                                });
+                                      ),
+                                    ),
+                                  ),
+                                );
                               },
                             );
                           }),
@@ -197,5 +203,39 @@ class RpVideoScreen extends StatelessWidget {
         ),
       );
     });
+  }
+
+  Widget _buildMpvVideo(
+    VideoAndControlController videoController,
+    bool fullscreenStretch,
+  ) {
+    final subtitleController = SubtitleStylingController.to;
+    return LayoutBuilder(
+      builder: (context, constraints) => Obx(() {
+        final processing = VideoProcessingController.to;
+        final extraSubtitlePadding = processing.subtitleOnlyMarginPixels(
+          constraints.maxHeight,
+        );
+        return Video(
+          key: ValueKey(
+            VideoAndControlController.to.currentVideoUrl,
+          ),
+          controller: videoController.videoPlayerController,
+          controls: NoVideoControls,
+          fit: fullscreenStretch ? BoxFit.fill : BoxFit.contain,
+          filterQuality: VideoProcessingController.displayFilterQuality(
+            processing.videoDisplayScalingQuality.value,
+            nativeTexture: false,
+          ),
+          subtitleViewConfiguration: SubtitleViewConfiguration(
+            padding: subtitleController.getSubtitlePadding(
+              additionalBottomPadding: extraSubtitlePadding,
+            ),
+            style: subtitleController.getSubtitleTextStyle(),
+            textAlign: subtitleController.settings.value.textAlign,
+          ),
+        );
+      }),
+    );
   }
 }
