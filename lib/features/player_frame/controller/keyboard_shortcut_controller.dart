@@ -15,6 +15,7 @@ import 'package:rein_player/features/playback/controller/playback_speed_controll
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
+import 'package:rein_player/features/playback/controller/aspect_ratio_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -402,6 +403,24 @@ class KeyboardController extends GetxController {
 
       // Get action context early for context-aware checks
       final actionContext = NavigationContextController.to.currentContext.value;
+
+      if (Platform.isLinux &&
+          !isTextInputFocused &&
+          actionContext == ActionContext.player &&
+          isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed &&
+          Get.isRegistered<AspectRatioController>()) {
+        final aspectRatio = AspectRatioController.to;
+        if (currentKey == keyBindings['cycle_aspect_ratio_mode']) {
+          await aspectRatio.cycleMode();
+          return;
+        }
+        if (currentKey == keyBindings['cycle_aspect_ratio_override']) {
+          await aspectRatio.cycleOverride();
+          return;
+        }
+      }
 
       if (Platform.isLinux &&
           !isTextInputFocused &&

@@ -146,6 +146,30 @@ void main() {
     );
   });
 
+  test('Aspect Ratio shortcuts use distinct remappable Ctrl+F5/F6 bindings',
+      () {
+    const bindings = KeyboardPreferencesController.defaultBindings;
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(bindings);
+
+    expect(bindings['cycle_aspect_ratio_mode'], LogicalKeyboardKey.f5);
+    expect(bindings['cycle_aspect_ratio_override'], LogicalKeyboardKey.f6);
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f5,
+        action: 'cycle_aspect_ratio_mode',
+      ),
+      'cycle_aspect_ratio_mode',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.f6,
+        action: 'cycle_aspect_ratio_override',
+      ),
+      'cycle_aspect_ratio_override',
+    );
+  });
+
   test('custom filter enablement changes without clearing the saved graph',
       () async {
     final controller = SettingsController()

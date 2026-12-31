@@ -791,6 +791,34 @@ class EnTranslations {
         'Scaling and positioning are unavailable with an external GStreamer video sink. Select Flutter texture output.',
     LocaleKeys.frameSizeSaveFailed:
         'Could not save frame-size settings: @error',
+    LocaleKeys.menuAspectRatio: 'Aspect Ratio',
+    LocaleKeys.aspectRatioSettings: 'Aspect Ratio Settings...',
+    LocaleKeys.aspectRatioCycleMode: 'Cycle Aspect Ratio Mode',
+    LocaleKeys.aspectRatioCycleOverride: 'Cycle Aspect Ratio',
+    LocaleKeys.aspectRatioMode: 'Aspect ratio mode',
+    LocaleKeys.aspectRatioOverride: 'Override aspect ratio',
+    LocaleKeys.aspectRatioKeepAspect: 'Keep Aspect Ratio (Recommended)',
+    LocaleKeys.aspectRatioStretchKeepAspect: 'Stretch by Keeping Aspect Ratio',
+    LocaleKeys.aspectRatioStretch: 'Stretch',
+    LocaleKeys.aspectRatioHalfOutputSize:
+        'Keep Video Frame to 0.5x Output Size',
+    LocaleKeys.aspectRatioOutputSize: 'Keep Video Frame to 1.0x Output Size',
+    LocaleKeys.aspectRatioOneAndHalfOutputSize:
+        'Keep Video Frame to 1.5x Output Size',
+    LocaleKeys.aspectRatioDoubleOutputSize:
+        'Keep Video Frame to 2.0x Output Size',
+    LocaleKeys.aspectRatioDisplay: 'Default Display AR',
+    LocaleKeys.aspectRatioOriginal: 'Default Original DAR',
+    LocaleKeys.aspectRatioCustom: 'Custom',
+    LocaleKeys.aspectRatioWidth: 'Width',
+    LocaleKeys.aspectRatioHeight: 'Height',
+    LocaleKeys.aspectRatioInvalid: 'Enter a whole number from 1 to 10000.',
+    LocaleKeys.aspectRatioMpvOnly:
+        'Aspect-ratio presentation controls currently require the mpv backend.',
+    LocaleKeys.aspectRatioSaveFailed:
+        'Could not save aspect-ratio settings: @error',
+    LocaleKeys.kbdAspectRatioCycleMode: 'Cycle aspect-ratio mode',
+    LocaleKeys.kbdAspectRatioCycleOverride: 'Cycle aspect-ratio override',
     LocaleKeys.menuVideoPanScan: 'Pan & Scan (mpv)...',
     LocaleKeys.menuVideoPanScanTitle: 'Pan & Scan',
     LocaleKeys.menuVideoPanScanZoom: 'Zoom',

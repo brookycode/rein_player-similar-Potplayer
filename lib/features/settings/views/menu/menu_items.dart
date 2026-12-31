@@ -22,6 +22,7 @@ import 'package:rein_player/features/playback/controller/subtitle_controller.dar
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
+import 'package:rein_player/features/playback/controller/aspect_ratio_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
@@ -30,6 +31,7 @@ import 'package:rein_player/features/settings/controller/keyboard_preferences_co
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
+import 'package:rein_player/features/settings/models/aspect_ratio_configuration.dart';
 import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
@@ -63,6 +65,7 @@ import 'package:rein_player/features/settings/views/video_sdr_luminance_dialog.d
 import 'package:rein_player/features/settings/views/video_pan_scan_dialog.dart';
 import 'package:rein_player/features/settings/views/frame_size_margins_dialog.dart';
 import 'package:rein_player/features/settings/views/frame_size_preset_manager_dialog.dart';
+import 'package:rein_player/features/settings/views/aspect_ratio_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/video_thumbnail_settings_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
@@ -292,6 +295,32 @@ String _frameSizePresetName(FrameSizePreset preset) => switch (preset.id) {
       _ => preset.name,
     };
 
+String _aspectRatioModeName(AspectRatioMode mode) => switch (mode) {
+      AspectRatioMode.keepAspectRatio => LocaleKeys.aspectRatioKeepAspect.tr,
+      AspectRatioMode.stretchKeepingAspectRatio =>
+        LocaleKeys.aspectRatioStretchKeepAspect.tr,
+      AspectRatioMode.stretch => LocaleKeys.aspectRatioStretch.tr,
+      AspectRatioMode.halfOutputSize => LocaleKeys.aspectRatioHalfOutputSize.tr,
+      AspectRatioMode.outputSize => LocaleKeys.aspectRatioOutputSize.tr,
+      AspectRatioMode.oneAndHalfOutputSize =>
+        LocaleKeys.aspectRatioOneAndHalfOutputSize.tr,
+      AspectRatioMode.doubleOutputSize =>
+        LocaleKeys.aspectRatioDoubleOutputSize.tr,
+    };
+
+String _aspectRatioOverrideName(AspectRatioOverride override) =>
+    switch (override) {
+      AspectRatioOverride.display => LocaleKeys.aspectRatioDisplay.tr,
+      AspectRatioOverride.original => LocaleKeys.aspectRatioOriginal.tr,
+      AspectRatioOverride.ratio4x3 => '4:3',
+      AspectRatioOverride.ratio16x9 => '16:9',
+      AspectRatioOverride.ratio16x10 => '16:10',
+      AspectRatioOverride.ratio185x100 => '1.85:1',
+      AspectRatioOverride.ratio235x100 => '2.35:1',
+      AspectRatioOverride.square => '1:1',
+      AspectRatioOverride.custom => LocaleKeys.aspectRatioCustom.tr,
+    };
+
 Future<void> _toggleMpvCustomFilter({required bool isAudio}) async {
   final settings = SettingsController.to.settings;
   final filter =
@@ -416,6 +445,7 @@ List<RpMenuItem> get defaultMenuData {
   final customFilterSettings = SettingsController.to.settings;
   final videoProcessing = VideoProcessingController.to;
   final frameSize = Platform.isLinux ? FrameSizeController.to : null;
+  final aspectRatio = Platform.isLinux ? AspectRatioController.to : null;
   final keyboardPreferences = KeyboardPreferencesController.to;
   const gammaPresets = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
   const effectPresets = <(double, String)>[
@@ -2411,6 +2441,66 @@ List<RpMenuItem> get defaultMenuData {
                 ),
             ],
           ),
+        ],
+      ),
+
+    if (aspectRatio != null)
+      RpMenuItem(
+        text: LocaleKeys.menuAspectRatio.tr,
+        icon: Icons.aspect_ratio,
+        subMenuItems: [
+          if (!aspectRatio.isSupported)
+            RpMenuItem(
+              icon: Icons.info_outline,
+              text: LocaleKeys.aspectRatioMpvOnly.tr,
+              onTap: aspectRatio.showUnsupportedNotice,
+            )
+          else ...[
+            RpMenuItem(
+              icon: Icons.repeat,
+              text: LocaleKeys.aspectRatioCycleMode.tr,
+              shortcut: 'Ctrl+${videoShortcut('cycle_aspect_ratio_mode')}',
+              onTap: aspectRatio.cycleMode,
+            ),
+            for (final mode in AspectRatioMode.values)
+              RpMenuItem(
+                icon: aspectRatio.configuration.value.mode == mode
+                    ? Icons.check
+                    : null,
+                text: _aspectRatioModeName(mode),
+                onTap: () => aspectRatio.updateConfiguration(
+                  aspectRatio.configuration.value.copyWith(mode: mode),
+                ),
+              ),
+            RpMenuItem(
+              icon: Icons.repeat,
+              text: LocaleKeys.aspectRatioCycleOverride.tr,
+              shortcut: 'Ctrl+${videoShortcut('cycle_aspect_ratio_override')}',
+              onTap: aspectRatio.cycleOverride,
+            ),
+            for (final override in AspectRatioOverride.values)
+              RpMenuItem(
+                icon: aspectRatio.configuration.value.aspectRatioOverride ==
+                        override
+                    ? Icons.check
+                    : null,
+                text: _aspectRatioOverrideName(override),
+                onTap: () => aspectRatio.updateConfiguration(
+                  aspectRatio.configuration.value.copyWith(
+                    aspectRatioOverride: override,
+                  ),
+                ),
+              ),
+            RpMenuItem(
+              icon: Icons.settings,
+              text: LocaleKeys.aspectRatioSettings.tr,
+              onTap: () => Get.dialog(
+                AspectRatioSettingsDialog(
+                  configuration: aspectRatio.configuration.value,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
 

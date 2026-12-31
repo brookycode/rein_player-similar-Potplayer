@@ -6,6 +6,7 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
+import 'package:rein_player/features/settings/models/aspect_ratio_configuration.dart';
 
 class Settings {
   static const minDiscBluRayMinimumTitleLengthSeconds = 0;
@@ -187,6 +188,7 @@ class Settings {
   double videoPanScanX;
   double videoPanScanY;
   FrameSizeConfiguration frameSizeConfiguration;
+  AspectRatioConfiguration aspectRatioConfiguration;
   FfmpegVideoRecordingCodec ffmpegVideoRecordingCodec;
   FfmpegRecordingSegmentDuration ffmpegRecordingSegmentDuration;
   bool ffmpegAudioOnlyRecording;
@@ -392,6 +394,7 @@ class Settings {
     this.videoPanScanX = defaultVideoPanScanOffset,
     this.videoPanScanY = defaultVideoPanScanOffset,
     this.frameSizeConfiguration = FrameSizeConfiguration.defaultValue,
+    this.aspectRatioConfiguration = AspectRatioConfiguration.defaultValue,
     this.ffmpegVideoRecordingCodec = FfmpegVideoRecordingCodec.streamCopy,
     this.ffmpegRecordingSegmentDuration = FfmpegRecordingSegmentDuration.off,
     this.ffmpegAudioOnlyRecording = false,
@@ -865,6 +868,9 @@ class Settings {
       frameSizeConfiguration: FrameSizeConfiguration.fromJson(
         json[RpKeysConstants.frameSizeConfigurationKey],
       ),
+      aspectRatioConfiguration: AspectRatioConfiguration.fromJson(
+        json[RpKeysConstants.aspectRatioConfigurationKey],
+      ),
       ffmpegVideoRecordingCodec: _enumSetting(
         FfmpegVideoRecordingCodec.values,
         json[RpKeysConstants.ffmpegVideoRecordingCodecKey],
@@ -1306,6 +1312,8 @@ class Settings {
       RpKeysConstants.videoPanScanYKey: videoPanScanY,
       RpKeysConstants.frameSizeConfigurationKey:
           frameSizeConfiguration.toJson(),
+      RpKeysConstants.aspectRatioConfigurationKey:
+          aspectRatioConfiguration.toJson(),
       RpKeysConstants.ffmpegVideoRecordingCodecKey:
           ffmpegVideoRecordingCodec.name,
       RpKeysConstants.ffmpegRecordingSegmentDurationKey:

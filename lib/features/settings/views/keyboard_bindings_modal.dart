@@ -339,6 +339,8 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'frame_size_move_up',
       'frame_size_move_down',
       'frame_size_actual_position',
+      'cycle_aspect_ratio_mode',
+      'cycle_aspect_ratio_override',
     ];
     const actionsToHoldCtrlShift = [
       'toggle_bookmark_list',

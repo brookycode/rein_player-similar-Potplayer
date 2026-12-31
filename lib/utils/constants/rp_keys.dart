@@ -283,6 +283,8 @@ class RpKeysConstants {
   static const String videoPanScanXKey = "videoPanScanXKey";
   static const String videoPanScanYKey = "videoPanScanYKey";
   static const String frameSizeConfigurationKey = "frameSizeConfigurationKey";
+  static const String aspectRatioConfigurationKey =
+      "aspectRatioConfigurationKey";
   static const String ffmpegVideoRecordingCodecKey =
       "ffmpegVideoRecordingCodecKey";
   static const String ffmpegRecordingSegmentDurationKey =

@@ -1153,6 +1153,37 @@ class IdTranslations {
           'Penskalaan dan posisi tidak tersedia dengan sink video GStreamer eksternal. Pilih keluaran tekstur Flutter.',
       LocaleKeys.frameSizeSaveFailed:
           'Gagal menyimpan pengaturan ukuran bingkai: @error',
+      LocaleKeys.menuAspectRatio: 'Rasio Aspek',
+      LocaleKeys.aspectRatioSettings: 'Pengaturan Rasio Aspek...',
+      LocaleKeys.aspectRatioCycleMode: 'Ganti Mode Rasio Aspek',
+      LocaleKeys.aspectRatioCycleOverride: 'Ganti Rasio Aspek',
+      LocaleKeys.aspectRatioMode: 'Mode rasio aspek',
+      LocaleKeys.aspectRatioOverride: 'Ganti rasio aspek',
+      LocaleKeys.aspectRatioKeepAspect: 'Pertahankan Rasio Aspek (Disarankan)',
+      LocaleKeys.aspectRatioStretchKeepAspect:
+          'Regangkan dengan Mempertahankan Rasio Aspek',
+      LocaleKeys.aspectRatioStretch: 'Regangkan',
+      LocaleKeys.aspectRatioHalfOutputSize:
+          'Pertahankan Bingkai Video pada Ukuran Output 0,5x',
+      LocaleKeys.aspectRatioOutputSize:
+          'Pertahankan Bingkai Video pada Ukuran Output 1,0x',
+      LocaleKeys.aspectRatioOneAndHalfOutputSize:
+          'Pertahankan Bingkai Video pada Ukuran Output 1,5x',
+      LocaleKeys.aspectRatioDoubleOutputSize:
+          'Pertahankan Bingkai Video pada Ukuran Output 2,0x',
+      LocaleKeys.aspectRatioDisplay: 'Rasio Aspek Layar',
+      LocaleKeys.aspectRatioOriginal: 'Rasio Aspek Asli',
+      LocaleKeys.aspectRatioCustom: 'Kustom',
+      LocaleKeys.aspectRatioWidth: 'Lebar',
+      LocaleKeys.aspectRatioHeight: 'Tinggi',
+      LocaleKeys.aspectRatioInvalid:
+          'Masukkan bilangan bulat dari 1 hingga 10000.',
+      LocaleKeys.aspectRatioMpvOnly:
+          'Kontrol tampilan rasio aspek saat ini memerlukan backend mpv.',
+      LocaleKeys.aspectRatioSaveFailed:
+          'Gagal menyimpan pengaturan rasio aspek: @error',
+      LocaleKeys.kbdAspectRatioCycleMode: 'Ganti mode rasio aspek',
+      LocaleKeys.kbdAspectRatioCycleOverride: 'Ganti rasio aspek tampilan',
       LocaleKeys.menuVideoPanScan: 'Pan & Scan (mpv)...',
       LocaleKeys.menuVideoPanScanTitle: 'Pan & Scan',
       LocaleKeys.menuVideoPanScanZoom: 'Zoom',

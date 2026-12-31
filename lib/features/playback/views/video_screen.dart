@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -10,6 +11,8 @@ import 'package:rein_player/features/playback/controller/controls_controller.dar
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
+import 'package:rein_player/features/playback/controller/aspect_ratio_controller.dart';
+import 'package:rein_player/features/settings/models/aspect_ratio_configuration.dart';
 import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
@@ -49,6 +52,9 @@ class RpVideoScreen extends StatelessWidget {
             child: Center(
               child: Obx(() {
                 final windowActions = WindowActionsController.to;
+                final fullscreenKeepAspectRatio =
+                    windowActions.isFullScreenMode.value &&
+                        !windowActions.isFullscreenStretch.value;
                 final fullscreenStretch =
                     windowActions.isFullScreenMode.value &&
                         windowActions.isFullscreenStretch.value;
@@ -119,6 +125,7 @@ class RpVideoScreen extends StatelessWidget {
                                     : _buildMpvVideo(
                                         videoController,
                                         fullscreenStretch,
+                                        fullscreenKeepAspectRatio,
                                       );
 
                             if (VideoAndControlController
@@ -208,21 +215,44 @@ class RpVideoScreen extends StatelessWidget {
   Widget _buildMpvVideo(
     VideoAndControlController videoController,
     bool fullscreenStretch,
+    bool fullscreenKeepAspectRatio,
   ) {
     final subtitleController = SubtitleStylingController.to;
     return LayoutBuilder(
       builder: (context, constraints) => Obx(() {
         final processing = VideoProcessingController.to;
+        final aspectRatio =
+            Platform.isLinux && Get.isRegistered<AspectRatioController>()
+                ? AspectRatioController.to.configuration.value
+                : AspectRatioConfiguration.defaultValue;
         final extraSubtitlePadding = processing.subtitleOnlyMarginPixels(
           constraints.maxHeight,
         );
-        return Video(
+        final displayAspectRatio = constraints.maxHeight > 0
+            ? constraints.maxWidth / constraints.maxHeight
+            : null;
+        final effectiveMode = aspectRatio.effectiveMode(
+          fullscreenKeepAspectRatio: fullscreenKeepAspectRatio,
+          fullscreenStretch: fullscreenStretch,
+        );
+        final fit = effectiveMode.stretchesToOutput
+            ? BoxFit.fill
+            : effectiveMode.fillsOutputPreservingAspect
+                ? BoxFit.cover
+                : BoxFit.contain;
+        final outputScale = fullscreenStretch || fullscreenKeepAspectRatio
+            ? 1.0
+            : aspectRatio.mode.outputScale;
+        final video = Video(
           key: ValueKey(
             VideoAndControlController.to.currentVideoUrl,
           ),
           controller: videoController.videoPlayerController,
           controls: NoVideoControls,
-          fit: fullscreenStretch ? BoxFit.fill : BoxFit.contain,
+          fit: fit,
+          aspectRatio: aspectRatio.aspectRatio(
+            displayAspectRatio: displayAspectRatio ?? 16 / 9,
+          ),
           filterQuality: VideoProcessingController.displayFilterQuality(
             processing.videoDisplayScalingQuality.value,
             nativeTexture: false,
@@ -235,6 +265,14 @@ class RpVideoScreen extends StatelessWidget {
             textAlign: subtitleController.settings.value.textAlign,
           ),
         );
+        return outputScale == 1
+            ? video
+            : ClipRect(
+                child: Transform.scale(
+                  scale: outputScale,
+                  child: video,
+                ),
+              );
       }),
     );
   }

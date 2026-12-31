@@ -121,6 +121,8 @@ class KeyboardPreferencesController extends GetxController {
     'frame_size_move_up': LogicalKeyboardKey.numpad8,
     'frame_size_move_down': LogicalKeyboardKey.numpad2,
     'frame_size_actual_position': LogicalKeyboardKey.numpad5,
+    'cycle_aspect_ratio_mode': LogicalKeyboardKey.f5,
+    'cycle_aspect_ratio_override': LogicalKeyboardKey.f6,
   };
 
   // Action descriptions for UI
@@ -239,6 +241,9 @@ class KeyboardPreferencesController extends GetxController {
         'frame_size_move_up': LocaleKeys.kbdFrameSizeMoveUp.tr,
         'frame_size_move_down': LocaleKeys.kbdFrameSizeMoveDown.tr,
         'frame_size_actual_position': LocaleKeys.kbdFrameSizeActualPosition.tr,
+        'cycle_aspect_ratio_mode': LocaleKeys.kbdAspectRatioCycleMode.tr,
+        'cycle_aspect_ratio_override':
+            LocaleKeys.kbdAspectRatioCycleOverride.tr,
       };
 
   @override
@@ -350,6 +355,8 @@ class KeyboardPreferencesController extends GetxController {
     'increase_system_volume': 7,
     'toggle_playlist': 1,
     'toggle_fullscreen_stretch': 1,
+    'cycle_aspect_ratio_mode': 1,
+    'cycle_aspect_ratio_override': 1,
     'open_playback_system_info': 1,
     'toggle_developer_log': 1,
     'toggle_keyboard_bindings': 1,
