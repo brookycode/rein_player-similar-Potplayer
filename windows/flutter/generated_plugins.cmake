@@ -6,10 +6,10 @@ list(APPEND FLUTTER_PLUGIN_LIST
   bitsdojo_window_windows
   desktop_drop
   media_kit_libs_windows_video
-  media_kit_video
   screen_brightness_windows
   screen_retriever_windows
   url_launcher_windows
+  media_kit_video
   window_manager
 )
 

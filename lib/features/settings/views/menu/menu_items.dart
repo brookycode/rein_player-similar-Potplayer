@@ -27,6 +27,7 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/views/menu/menu_item.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/about_dialog.dart';
@@ -53,6 +54,7 @@ import 'package:rein_player/features/playlist/views/edit_favorites_modal.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
 import 'package:rein_player/features/settings/views/video_crop_margins_dialog.dart';
 import 'package:rein_player/features/settings/views/video_effects_settings_dialog.dart';
+import 'package:rein_player/features/settings/views/misc_preset_manager_dialog.dart';
 import 'package:rein_player/features/settings/views/gstreamer_shader_stack_dialog.dart';
 import 'package:rein_player/features/settings/views/video_resize_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/video_sdr_luminance_dialog.dart';
@@ -121,8 +123,9 @@ Future<void> _selectCustomGStreamerShader() async {
       return;
     }
     final fragment = await file.readAsString();
-    await NativePlaybackBackendController.to
-        .selectGStreamerCustomShader(fragment);
+    await NativePlaybackBackendController.to.selectGStreamerCustomShader(
+      fragment,
+    );
     await SettingsController.to.updateGStreamerVideoShader(
       GStreamerVideoShader.custom,
       customShaderPath: shaderPath,
@@ -167,8 +170,9 @@ Future<void> _selectGStreamerShaderStack({bool postResize = false}) async {
     if (postResize) {
       await NativePlaybackBackendController.to
           .selectGStreamerPostResizeShaderStackFromPaths(orderedPaths);
-      await SettingsController.to
-          .updateGStreamerVideoPostResizeShaderStack(orderedPaths);
+      await SettingsController.to.updateGStreamerVideoPostResizeShaderStack(
+        orderedPaths,
+      );
     } else {
       await NativePlaybackBackendController.to
           .selectGStreamerShaderStackFromPaths(orderedPaths);
@@ -270,6 +274,111 @@ Future<void> _editMpvVideoPanScan(
   );
 }
 
+Future<void> _toggleMpvCustomFilter({required bool isAudio}) async {
+  final settings = SettingsController.to.settings;
+  final filter =
+      isAudio ? settings.mpvCustomAudioFilter : settings.mpvCustomVideoFilter;
+  if (settings.playbackBackend != PlaybackBackendKind.mpv ||
+      filter.trim().isEmpty) {
+    RpSnackbar.error(
+      message: 'A non-empty custom filter requires the mpv backend.',
+    );
+    return;
+  }
+
+  final enabled = isAudio
+      ? !settings.mpvCustomAudioFilterEnabled
+      : !settings.mpvCustomVideoFilterEnabled;
+  try {
+    if (isAudio) {
+      await VideoProcessingController.to.applyMpvCustomAudioFilter(
+        filter,
+        enabled: enabled,
+      );
+    } else {
+      await VideoProcessingController.to.applyMpvCustomVideoFilter(
+        filter,
+        enabled: enabled,
+      );
+    }
+    await SettingsController.to.updateMpvCustomFilters(
+      videoFilterEnabled: isAudio ? null : enabled,
+      audioFilterEnabled: isAudio ? enabled : null,
+    );
+  } on ArgumentError catch (error) {
+    RpSnackbar.error(message: error.message?.toString() ?? error.toString());
+  } catch (error) {
+    RpSnackbar.error(message: 'Could not toggle custom mpv filter: $error');
+  }
+}
+
+Future<void> _selectPlayerIdleLogo() async {
+  try {
+    final selection = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
+      lockParentWindow: true,
+    );
+    final logoPath = selection?.files.single.path;
+    if (logoPath == null) return;
+
+    final fileSize = await File(logoPath).length();
+    if (fileSize == 0) {
+      RpSnackbar.error(message: LocaleKeys.menuIdleLogoInvalid.tr);
+      return;
+    }
+    if (fileSize > Settings.maxPlayerIdleLogoFileBytes) {
+      RpSnackbar.error(message: LocaleKeys.menuIdleLogoTooLarge.tr);
+      return;
+    }
+
+    await SettingsController.to.updatePlayerIdleLogo(path: logoPath);
+    RpSnackbar.success(message: LocaleKeys.menuIdleLogoUpdated.tr);
+  } on Exception catch (error) {
+    RpSnackbar.error(
+      message: LocaleKeys.menuIdleLogoOperationFailed.trParams({
+        'error': error.toString(),
+      }),
+    );
+  }
+}
+
+Future<void> _clearPlayerIdleLogo() async {
+  try {
+    await SettingsController.to.updatePlayerIdleLogo(path: '');
+  } on Exception catch (error) {
+    RpSnackbar.error(
+      message: LocaleKeys.menuIdleLogoOperationFailed.trParams({
+        'error': error.toString(),
+      }),
+    );
+  }
+}
+
+Future<void> _setPlayerIdleLogoPosition(SkinLogoPosition position) async {
+  try {
+    await SettingsController.to.updatePlayerIdleLogo(position: position);
+  } on Exception catch (error) {
+    RpSnackbar.error(
+      message: LocaleKeys.menuIdleLogoOperationFailed.trParams({
+        'error': error.toString(),
+      }),
+    );
+  }
+}
+
+Future<void> _setPlayerStayOnTopMode(StayOnTopMode mode) async {
+  try {
+    await WindowActionsController.to.setStayOnTopMode(mode);
+  } on Exception catch (error) {
+    RpSnackbar.error(
+      message: LocaleKeys.menuStayOnTopUpdateFailed.trParams({
+        'error': error.toString(),
+      }),
+    );
+  }
+}
+
 List<RpMenuItem> get defaultMenuData {
   final currentType = PlaylistTypeController.to.playlistType.value;
   final availableAudioTracks = AudioTrackController.to.availableAudioTracks;
@@ -283,7 +392,10 @@ List<RpMenuItem> get defaultMenuData {
   final currentLanguage = SettingsController.to.settings.language;
   final defaultOpenAction = SettingsController.to.settings.defaultOpenAction;
   final openFileFilter = SettingsController.to.settings.openFileFilter;
+  final playerIdleLogoSettings = SettingsController.to.settings;
+  final stayOnTopMode = SettingsController.to.settings.stayOnTopMode;
   final playbackRepeatMode = SettingsController.to.settings.playbackRepeatMode;
+  final customFilterSettings = SettingsController.to.settings;
   final videoProcessing = VideoProcessingController.to;
   final keyboardPreferences = KeyboardPreferencesController.to;
   const gammaPresets = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
@@ -295,8 +407,24 @@ List<RpMenuItem> get defaultMenuData {
     (-2, LocaleKeys.menuVideoEffectSharpenHigh),
   ];
 
-  String videoShortcut(String action) => keyboardPreferences
-      .getKeyDisplayName(keyboardPreferences.keyBindings[action]!);
+  String videoShortcut(String action) => keyboardPreferences.getKeyDisplayName(
+        keyboardPreferences.keyBindings[action]!,
+      );
+
+  String playerIdleLogoPositionName(SkinLogoPosition position) =>
+      switch (position) {
+        SkinLogoPosition.center => LocaleKeys.menuIdleLogoCenter.tr,
+        SkinLogoPosition.tile => LocaleKeys.menuIdleLogoTile.tr,
+        SkinLogoPosition.stretch => LocaleKeys.menuIdleLogoStretch.tr,
+        SkinLogoPosition.fit => LocaleKeys.menuIdleLogoFit.tr,
+      };
+
+  String stayOnTopModeName(StayOnTopMode mode) => switch (mode) {
+        StayOnTopMode.never => LocaleKeys.menuStayOnTopNever.tr,
+        StayOnTopMode.whenMediaOpen => LocaleKeys.menuStayOnTopWhenMediaOpen.tr,
+        StayOnTopMode.always => LocaleKeys.menuStayOnTopAlways.tr,
+        StayOnTopMode.whilePlaying => LocaleKeys.menuStayOnTopWhilePlaying.tr,
+      };
 
   String videoTransformName(VideoTransform transform) => switch (transform) {
         VideoTransform.identity => LocaleKeys.menuVideoIdentity.tr,
@@ -355,9 +483,7 @@ List<RpMenuItem> get defaultMenuData {
         VideoResizer.spline => LocaleKeys.menuVideoResizerSpline.tr,
       };
 
-  String ffmpegVideoRecordingCodecName(
-    FfmpegVideoRecordingCodec codec,
-  ) =>
+  String ffmpegVideoRecordingCodecName(FfmpegVideoRecordingCodec codec) =>
       switch (codec) {
         FfmpegVideoRecordingCodec.streamCopy =>
           LocaleKeys.menuVideoRecordingCodecCopy.tr,
@@ -579,8 +705,9 @@ List<RpMenuItem> get defaultMenuData {
               await ControlsController.to.openLinuxDiscFolder();
             } catch (error) {
               RpSnackbar.error(
-                message: LocaleKeys.linuxMediaInputFailed
-                    .trParams({'error': error.toString()}),
+                message: LocaleKeys.linuxMediaInputFailed.trParams({
+                  'error': error.toString(),
+                }),
               );
             }
           },
@@ -593,8 +720,9 @@ List<RpMenuItem> get defaultMenuData {
               await ControlsController.to.openLinuxDiscImage(bluRay: false);
             } catch (error) {
               RpSnackbar.error(
-                message: LocaleKeys.linuxMediaInputFailed
-                    .trParams({'error': error.toString()}),
+                message: LocaleKeys.linuxMediaInputFailed.trParams({
+                  'error': error.toString(),
+                }),
               );
             }
           },
@@ -607,8 +735,9 @@ List<RpMenuItem> get defaultMenuData {
               await ControlsController.to.openLinuxDiscImage(bluRay: true);
             } catch (error) {
               RpSnackbar.error(
-                message: LocaleKeys.linuxMediaInputFailed
-                    .trParams({'error': error.toString()}),
+                message: LocaleKeys.linuxMediaInputFailed.trParams({
+                  'error': error.toString(),
+                }),
               );
             }
           },
@@ -621,8 +750,9 @@ List<RpMenuItem> get defaultMenuData {
               await ControlsController.to.openLinuxDiscFile(bluRay: false);
             } catch (error) {
               RpSnackbar.error(
-                message: LocaleKeys.linuxMediaInputFailed
-                    .trParams({'error': error.toString()}),
+                message: LocaleKeys.linuxMediaInputFailed.trParams({
+                  'error': error.toString(),
+                }),
               );
             }
           },
@@ -635,8 +765,9 @@ List<RpMenuItem> get defaultMenuData {
               await ControlsController.to.openLinuxDiscFile(bluRay: true);
             } catch (error) {
               RpSnackbar.error(
-                message: LocaleKeys.linuxMediaInputFailed
-                    .trParams({'error': error.toString()}),
+                message: LocaleKeys.linuxMediaInputFailed.trParams({
+                  'error': error.toString(),
+                }),
               );
             }
           },
@@ -787,18 +918,12 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuVideoFrameImageFormat.tr,
           subMenuItems: [
             for (final (format, key) in [
-              (
-                VideoFrameImageFormat.png,
-                LocaleKeys.videoFrameImageFormatPng,
-              ),
+              (VideoFrameImageFormat.png, LocaleKeys.videoFrameImageFormatPng),
               (
                 VideoFrameImageFormat.jpeg,
                 LocaleKeys.videoFrameImageFormatJpeg,
               ),
-              (
-                VideoFrameImageFormat.bmp,
-                LocaleKeys.videoFrameImageFormatBmp,
-              ),
+              (VideoFrameImageFormat.bmp, LocaleKeys.videoFrameImageFormatBmp),
               (
                 VideoFrameImageFormat.webp,
                 LocaleKeys.videoFrameImageFormatWebp,
@@ -812,14 +937,13 @@ List<RpMenuItem> get defaultMenuData {
                 text: key.tr,
                 onTap: () async {
                   try {
-                    await SettingsController.to
-                        .updateVideoFrameImageFormat(format);
+                    await SettingsController.to.updateVideoFrameImageFormat(
+                      format,
+                    );
                   } catch (error) {
                     RpSnackbar.error(
-                      message:
-                          LocaleKeys.videoFrameImageFormatSaveFailed.trParams(
-                        {'error': '$error'},
-                      ),
+                      message: LocaleKeys.videoFrameImageFormatSaveFailed
+                          .trParams({'error': '$error'}),
                     );
                   }
                 },
@@ -837,9 +961,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.tune,
           text: LocaleKeys.menuVideoFrameSequenceSettings.tr,
-          onTap: () => Get.dialog(
-            const VideoFrameSequenceSettingsDialog(),
-          ),
+          onTap: () => Get.dialog(const VideoFrameSequenceSettingsDialog()),
         ),
         RpMenuItem(
           icon: Icons.grid_on,
@@ -849,9 +971,7 @@ List<RpMenuItem> get defaultMenuData {
         RpMenuItem(
           icon: Icons.tune,
           text: LocaleKeys.menuVideoThumbnailSettings.tr,
-          onTap: () => Get.dialog(
-            const VideoThumbnailSettingsDialog(),
-          ),
+          onTap: () => Get.dialog(const VideoThumbnailSettingsDialog()),
         ),
         if (!ToolsController.to.isStreamRecording.value)
           RpMenuItem(
@@ -947,8 +1067,9 @@ List<RpMenuItem> get defaultMenuData {
                 await ControlsController.to.openLinuxScreenCapture(pip: true);
               } catch (error) {
                 RpSnackbar.error(
-                  message: LocaleKeys.linuxMediaInputFailed
-                      .trParams({'error': error.toString()}),
+                  message: LocaleKeys.linuxMediaInputFailed.trParams({
+                    'error': error.toString(),
+                  }),
                 );
               }
             },
@@ -1035,8 +1156,9 @@ List<RpMenuItem> get defaultMenuData {
             RpMenuItem(
               icon: Icons.last_page,
               text: LocaleKeys.playbackJumpBeforeEnd.tr,
-              onTap: () => ControlsController.to
-                  .jumpBeforeEnd(const Duration(seconds: 30)),
+              onTap: () => ControlsController.to.jumpBeforeEnd(
+                const Duration(seconds: 30),
+              ),
             ),
             RpMenuItem(
               icon: Icons.replay_5,
@@ -1112,9 +1234,9 @@ List<RpMenuItem> get defaultMenuData {
         ),
         RpMenuItem(
           icon: Icons.speed,
-          text: LocaleKeys.playbackSpeed.trArgsFmt(
-            [PlaybackSpeedController.to.speedText],
-          ),
+          text: LocaleKeys.playbackSpeed.trArgsFmt([
+            PlaybackSpeedController.to.speedText,
+          ]),
           subMenuItems: [
             RpMenuItem(
               icon: Icons.remove,
@@ -1301,8 +1423,9 @@ List<RpMenuItem> get defaultMenuData {
                       }
                       await NativePlaybackBackendController.to
                           .selectGStreamerVideoSink(sink);
-                      await SettingsController.to
-                          .updateGStreamerVideoSink(sink);
+                      await SettingsController.to.updateGStreamerVideoSink(
+                        sink,
+                      );
                     } catch (error) {
                       RpSnackbar.error(message: '$error');
                     }
@@ -1606,9 +1729,8 @@ List<RpMenuItem> get defaultMenuData {
                             ? Icons.check
                             : null,
                     text: videoResizeConditionName(condition),
-                    onTap: () => videoProcessing.updateVideoResize(
-                      condition: condition,
-                    ),
+                    onTap: () =>
+                        videoProcessing.updateVideoResize(condition: condition),
                   ),
               ],
             ),
@@ -1629,9 +1751,8 @@ List<RpMenuItem> get defaultMenuData {
                           ? Icons.check
                           : null,
                       text: videoResizerName(resizer),
-                      onTap: () => videoProcessing.updateVideoResize(
-                        resizer: resizer,
-                      ),
+                      onTap: () =>
+                          videoProcessing.updateVideoResize(resizer: resizer),
                     ),
                 ],
               ),
@@ -1675,7 +1796,8 @@ List<RpMenuItem> get defaultMenuData {
                       : null,
                   text: videoTransformName(transform),
                   onTap: () => videoProcessing.updateVideoTransform(
-                      transform: transform),
+                    transform: transform,
+                  ),
                 ),
               RpMenuItem(
                 icon: Icons.crop,
@@ -1924,9 +2046,8 @@ List<RpMenuItem> get defaultMenuData {
                     ? Icons.check
                     : null,
                 text: LocaleKeys.menuVideoDeinterlace.tr,
-                onTap: () => videoProcessing.updateVideoTransform(
-                  deinterlace: !videoProcessing.deinterlaceEnabled.value,
-                ),
+                shortcut: 'Ctrl+${videoShortcut('toggle_video_deinterlace')}',
+                onTap: videoProcessing.toggleDeinterlacing,
               ),
             ],
           ),
@@ -1938,18 +2059,18 @@ List<RpMenuItem> get defaultMenuData {
             subMenuItems: [
               RpMenuItem(
                 icon: Icons.wb_sunny,
-                text: LocaleKeys.menuVideoGamma.trParams(
-                  {'value': videoProcessing.gamma.value.toStringAsFixed(2)},
-                ),
+                text: LocaleKeys.menuVideoGamma.trParams({
+                  'value': videoProcessing.gamma.value.toStringAsFixed(2),
+                }),
                 subMenuItems: [
                   for (final gamma in gammaPresets)
                     RpMenuItem(
                       icon: (videoProcessing.gamma.value - gamma).abs() < 0.001
                           ? Icons.check
                           : null,
-                      text: LocaleKeys.menuVideoGamma.trParams(
-                        {'value': gamma.toStringAsFixed(2)},
-                      ),
+                      text: LocaleKeys.menuVideoGamma.trParams({
+                        'value': gamma.toStringAsFixed(2),
+                      }),
                       onTap: () => videoProcessing.updateGamma(gamma),
                     ),
                 ],
@@ -1985,73 +2106,57 @@ List<RpMenuItem> get defaultMenuData {
               icon: Icons.remove,
               text: LocaleKeys.menuDecreaseBrightness.tr,
               shortcut: videoShortcut('decrease_video_brightness'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.brightness,
-                -1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.brightness, -1),
             ),
             RpMenuItem(
               icon: Icons.add,
               text: LocaleKeys.menuIncreaseBrightness.tr,
               shortcut: videoShortcut('increase_video_brightness'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.brightness,
-                1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.brightness, 1),
             ),
             RpMenuItem(
               icon: Icons.remove,
               text: LocaleKeys.menuDecreaseContrast.tr,
               shortcut: videoShortcut('decrease_video_contrast'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.contrast,
-                -1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.contrast, -1),
             ),
             RpMenuItem(
               icon: Icons.add,
               text: LocaleKeys.menuIncreaseContrast.tr,
               shortcut: videoShortcut('increase_video_contrast'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.contrast,
-                1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.contrast, 1),
             ),
             RpMenuItem(
               icon: Icons.remove,
               text: LocaleKeys.menuDecreaseSaturation.tr,
               shortcut: videoShortcut('decrease_video_saturation'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.saturation,
-                -1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.saturation, -1),
             ),
             RpMenuItem(
               icon: Icons.add,
               text: LocaleKeys.menuIncreaseSaturation.tr,
               shortcut: videoShortcut('increase_video_saturation'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.saturation,
-                1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.saturation, 1),
             ),
             RpMenuItem(
               icon: Icons.remove,
               text: LocaleKeys.menuDecreaseHue.tr,
               shortcut: videoShortcut('decrease_video_hue'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.hue,
-                -1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.hue, -1),
             ),
             RpMenuItem(
               icon: Icons.add,
               text: LocaleKeys.menuIncreaseHue.tr,
               shortcut: videoShortcut('increase_video_hue'),
-              onTap: () => videoProcessing.adjustColor(
-                VideoColorControl.hue,
-                1,
-              ),
+              onTap: () =>
+                  videoProcessing.adjustColor(VideoColorControl.hue, 1),
             ),
             if (SettingsController.to.settings.playbackBackend ==
                 PlaybackBackendKind.mpv)
@@ -2097,6 +2202,12 @@ List<RpMenuItem> get defaultMenuData {
           ),
         ),
         RpMenuItem(
+          icon: Icons.skip_next,
+          text: LocaleKeys.menuCycleSubtitle.tr,
+          shortcut: 'Alt+${videoShortcut('cycle_subtitle_track')}',
+          onTap: SubtitleController.to.cycleSubtitleTrack,
+        ),
+        RpMenuItem(
           icon: Icons.sync,
           text: LocaleKeys.menuSubtitleSync.tr,
           subMenuItems: _buildSubtitleSyncMenu(supportsSubtitleControls),
@@ -2135,8 +2246,10 @@ List<RpMenuItem> get defaultMenuData {
     RpMenuItem(
       text: LocaleKeys.menuAudio.tr,
       icon: Icons.audiotrack,
-      subMenuItems:
-          _buildAudioTrackMenu(availableAudioTracks, currentAudioTrack),
+      subMenuItems: _buildAudioTrackMenu(
+        availableAudioTracks,
+        currentAudioTrack,
+      ),
     ),
 
     /// Filters
@@ -2144,6 +2257,30 @@ List<RpMenuItem> get defaultMenuData {
       text: 'Filters',
       icon: Icons.tune,
       subMenuItems: [
+        if (customFilterSettings.playbackBackend == PlaybackBackendKind.mpv &&
+            customFilterSettings.mpvCustomVideoFilter.trim().isNotEmpty)
+          RpMenuItem(
+            icon: customFilterSettings.mpvCustomVideoFilterEnabled
+                ? Icons.check
+                : null,
+            text: (customFilterSettings.mpvCustomVideoFilterEnabled
+                    ? LocaleKeys.menuDisableCustomMpvVideoFilter
+                    : LocaleKeys.menuEnableCustomMpvVideoFilter)
+                .tr,
+            onTap: () => _toggleMpvCustomFilter(isAudio: false),
+          ),
+        if (customFilterSettings.playbackBackend == PlaybackBackendKind.mpv &&
+            customFilterSettings.mpvCustomAudioFilter.trim().isNotEmpty)
+          RpMenuItem(
+            icon: customFilterSettings.mpvCustomAudioFilterEnabled
+                ? Icons.check
+                : null,
+            text: (customFilterSettings.mpvCustomAudioFilterEnabled
+                    ? LocaleKeys.menuDisableCustomMpvAudioFilter
+                    : LocaleKeys.menuEnableCustomMpvAudioFilter)
+                .tr,
+            onTap: () => _toggleMpvCustomFilter(isAudio: true),
+          ),
         RpMenuItem(
           icon: Icons.movie_filter,
           text: 'Custom mpv video filter',
@@ -2168,13 +2305,95 @@ List<RpMenuItem> get defaultMenuData {
             await SettingsController.to.updateMpvCustomFilters(
               videoFilter: '',
               audioFilter: '',
+              videoFilterEnabled: false,
+              audioFilterEnabled: false,
             );
-            await VideoProcessingController.to.applyMpvCustomVideoFilter('');
-            await VideoProcessingController.to.applyMpvCustomAudioFilter('');
+            await VideoProcessingController.to.applyMpvCustomVideoFilter(
+              '',
+              enabled: false,
+            );
+            await VideoProcessingController.to.applyMpvCustomAudioFilter(
+              '',
+              enabled: false,
+            );
           },
         ),
       ],
     ),
+
+    if (Platform.isLinux)
+      RpMenuItem(
+        text: LocaleKeys.menuSkins.tr,
+        icon: Icons.palette,
+        subMenuItems: [
+          RpMenuItem(
+            text: LocaleKeys.menuSetIdleLogo.tr,
+            onTap: _selectPlayerIdleLogo,
+          ),
+          if (playerIdleLogoSettings.playerIdleLogoPath.isNotEmpty)
+            RpMenuItem(
+              text: LocaleKeys.menuClearIdleLogo.tr,
+              onTap: _clearPlayerIdleLogo,
+            ),
+          RpMenuItem(
+            text: LocaleKeys.menuIdleLogoPosition.trArgsFmt([
+              playerIdleLogoPositionName(
+                playerIdleLogoSettings.playerIdleLogoPosition,
+              ),
+            ]),
+            subMenuItems: [
+              RpMenuItem(
+                text: LocaleKeys.menuIdleLogoCenter.tr,
+                onTap: () => _setPlayerIdleLogoPosition(
+                  SkinLogoPosition.center,
+                ),
+              ),
+              RpMenuItem(
+                text: LocaleKeys.menuIdleLogoTile.tr,
+                onTap: () => _setPlayerIdleLogoPosition(
+                  SkinLogoPosition.tile,
+                ),
+              ),
+              RpMenuItem(
+                text: LocaleKeys.menuIdleLogoStretch.tr,
+                onTap: () => _setPlayerIdleLogoPosition(
+                  SkinLogoPosition.stretch,
+                ),
+              ),
+              RpMenuItem(
+                text: LocaleKeys.menuIdleLogoFit.tr,
+                onTap: () => _setPlayerIdleLogoPosition(
+                  SkinLogoPosition.fit,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+
+    if (Platform.isLinux)
+      RpMenuItem(
+        text: LocaleKeys.menuMisc.tr,
+        icon: Icons.more_horiz,
+        subMenuItems: [
+          RpMenuItem(
+            icon: Icons.settings,
+            text: LocaleKeys.miscPresetManager.tr,
+            onTap: () => Get.dialog(const MiscPresetManagerDialog()),
+          ),
+          RpMenuItem(
+            text: LocaleKeys.menuStayOnTop.tr,
+            subMenuItems: [
+              for (final mode in StayOnTopMode.values)
+                RpMenuItem(
+                  icon: stayOnTopMode == mode ? Icons.check : null,
+                  text: stayOnTopModeName(mode),
+                  onTap: () => _setPlayerStayOnTopMode(mode),
+                ),
+            ],
+          ),
+        ],
+      ),
 
     /// Window Size
     RpMenuItem(
@@ -2202,6 +2421,18 @@ List<RpMenuItem> get defaultMenuData {
           onTap: WindowActionsController.to.exitFullscreen,
         ),
       ],
+    ),
+
+    RpMenuItem(
+      icon: Icons.fullscreen,
+      text: LocaleKeys.menuFullscreenKeepAspect.tr,
+      onTap: WindowActionsController.to.toggleFullscreenKeepAspectRatio,
+    ),
+    RpMenuItem(
+      icon: Icons.fullscreen,
+      text: LocaleKeys.menuFullscreenStretch.tr,
+      shortcut: 'Ctrl+${videoShortcut('toggle_fullscreen_stretch')}',
+      onTap: WindowActionsController.to.toggleFullscreenStretch,
     ),
 
     // Preferences submenu
@@ -2352,16 +2583,18 @@ List<RpMenuItem> get defaultMenuData {
                   ? Icons.check
                   : null,
               text: LocaleKeys.menuDefault.tr,
-              onTap: () => PlaylistTypeController.to
-                  .changePlaylistType(PlaylistType.defaultPlaylistType),
+              onTap: () => PlaylistTypeController.to.changePlaylistType(
+                PlaylistType.defaultPlaylistType,
+              ),
             ),
             RpMenuItem(
               icon: currentType == PlaylistType.potPlayerPlaylistType
                   ? Icons.check
                   : null,
               text: LocaleKeys.menuPotPlayer.tr,
-              onTap: () => PlaylistTypeController.to
-                  .changePlaylistType(PlaylistType.potPlayerPlaylistType),
+              onTap: () => PlaylistTypeController.to.changePlaylistType(
+                PlaylistType.potPlayerPlaylistType,
+              ),
             ),
           ],
         ),
@@ -2461,6 +2694,31 @@ List<RpMenuItem> get defaultMenuData {
           },
         ),
         RpMenuItem(
+          icon: SettingsController.to.settings.showBookmarkListInMenu
+              ? Icons.check
+              : null,
+          text: LocaleKeys.menuShowBookmarkListInMenu.tr,
+          onTap: () async {
+            await SettingsController.to.updateShowBookmarkListInMenu(
+              !SettingsController.to.settings.showBookmarkListInMenu,
+            );
+          },
+        ),
+        if (SettingsController.to.settings.showBookmarkListInMenu)
+          ...BookmarkController.to.bookmarks.indexed.map((entry) {
+            final (index, bookmark) = entry;
+            final name = bookmark.name.trim();
+            return RpMenuItem(
+              icon: Icons.bookmark,
+              text: name.isEmpty
+                  ? bookmark.formattedTimestamp
+                  : '${bookmark.formattedTimestamp} - $name',
+              onTap: () async {
+                await BookmarkController.to.jumpToBookmark(index);
+              },
+            );
+          }),
+        RpMenuItem(
           icon: Icons.edit_note,
           text: LocaleKeys.bookmarkEditorTitle.tr,
           onTap: () {
@@ -2507,8 +2765,9 @@ List<RpMenuItem> get defaultMenuData {
                       ),
                       TextButton(
                         onPressed: () {
-                          BookmarkController.to
-                              .clearBookmarksForVideo(video.location);
+                          BookmarkController.to.clearBookmarksForVideo(
+                            video.location,
+                          );
                           Navigator.of(context).pop();
                         },
                         child: Text(
@@ -2639,8 +2898,9 @@ List<RpMenuItem> get defaultMenuData {
               allowedExtensions: ['pbf'],
             );
             if (result != null && result.files.single.path != null) {
-              await ABLoopController.to
-                  .importFromPBF(result.files.single.path!);
+              await ABLoopController.to.importFromPBF(
+                result.files.single.path!,
+              );
             }
           },
         ),
@@ -2773,7 +3033,9 @@ RpMenuItem _playbackRepeatModeItem(
 }
 
 List<RpMenuItem> _buildAudioTrackMenu(
-    List<AudioTrack> availableAudioTracks, AudioTrack? currentAudioTrack) {
+  List<AudioTrack> availableAudioTracks,
+  AudioTrack? currentAudioTrack,
+) {
   List<RpMenuItem> audioMenuItems = [];
   // If no tracks are available, show a message
   if (availableAudioTracks.isEmpty) {
@@ -2790,8 +3052,9 @@ List<RpMenuItem> _buildAudioTrackMenu(
     for (int i = 0; i < availableAudioTracks.length; i++) {
       final track = availableAudioTracks[i];
       final isSelected = currentAudioTrack?.id == track.id;
-      final displayName =
-          AudioTrackController.to.getAudioTrackDisplayName(track);
+      final displayName = AudioTrackController.to.getAudioTrackDisplayName(
+        track,
+      );
 
       audioMenuItems.add(
         RpMenuItem(

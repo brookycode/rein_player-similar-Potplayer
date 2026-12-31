@@ -60,7 +60,7 @@ void main() {
     expect(find.text('notes.txt'), findsNothing);
     expect(
       tester
-          .widget<Container>(find.byKey(const ValueKey('navigator-sidebar')))
+          .widget<Material>(find.byKey(const ValueKey('navigator-sidebar')))
           .color,
       const Color(0xFF654321),
     );

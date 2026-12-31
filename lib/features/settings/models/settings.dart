@@ -52,6 +52,7 @@ class Settings {
   static const maxAudioPitchPercent = 200;
   static const defaultAudioPitchPercent = 100;
   static const maxMpvCustomFilterLength = 4096;
+  static const maxPlayerIdleLogoFileBytes = 16 * 1024 * 1024;
   static const minVideoPanScanZoom = 0.0;
   static const maxVideoPanScanZoom = 1.0;
   static const defaultVideoPanScanZoom = 0.0;
@@ -124,6 +125,7 @@ class Settings {
   bool rememberVideoPlaybackPositions;
   bool rememberAudioPlaybackPositions;
   bool showBookmarkMarkers;
+  bool showBookmarkListInMenu;
   bool promptBeforeAddingBookmark;
   bool deleteBookmarkAfterJump;
   bool bookmarkThumbnailView;
@@ -131,6 +133,9 @@ class Settings {
   bool bookmarkPbfStorage;
   AudioTimeStretchMode audioTimeStretchMode;
   bool hideMouseCursorDuringPlayback;
+  String playerIdleLogoPath;
+  SkinLogoPosition playerIdleLogoPosition;
+  StayOnTopMode stayOnTopMode;
   bool seamlessPlayback;
   int abQuickRepeatIntervalMs;
   SectionRepeatPreferences subtitleSectionRepeatPreferences;
@@ -156,6 +161,8 @@ class Settings {
   int audioPitchPercent;
   String mpvCustomVideoFilter;
   String mpvCustomAudioFilter;
+  bool mpvCustomVideoFilterEnabled;
+  bool mpvCustomAudioFilterEnabled;
   bool mpvHardwareDecodingEnabled;
   GStreamerVideoSink gstreamerVideoSink;
   GStreamerVideoShader gstreamerVideoShader;
@@ -311,6 +318,7 @@ class Settings {
     this.rememberVideoPlaybackPositions = true,
     this.rememberAudioPlaybackPositions = false,
     this.showBookmarkMarkers = false,
+    this.showBookmarkListInMenu = true,
     this.promptBeforeAddingBookmark = false,
     this.deleteBookmarkAfterJump = false,
     this.bookmarkThumbnailView = false,
@@ -318,6 +326,9 @@ class Settings {
     this.bookmarkPbfStorage = false,
     this.audioTimeStretchMode = AudioTimeStretchMode.preservePitch,
     this.hideMouseCursorDuringPlayback = false,
+    this.playerIdleLogoPath = '',
+    this.playerIdleLogoPosition = SkinLogoPosition.center,
+    this.stayOnTopMode = StayOnTopMode.never,
     this.seamlessPlayback = false,
     this.abQuickRepeatIntervalMs = 5000,
     this.subtitleSectionRepeatPreferences = const SectionRepeatPreferences(),
@@ -354,6 +365,8 @@ class Settings {
     this.audioPitchPercent = defaultAudioPitchPercent,
     this.mpvCustomVideoFilter = '',
     this.mpvCustomAudioFilter = '',
+    this.mpvCustomVideoFilterEnabled = true,
+    this.mpvCustomAudioFilterEnabled = true,
     this.mpvHardwareDecodingEnabled = false,
     this.gstreamerVideoSink = GStreamerVideoSink.flutterTexture,
     this.gstreamerVideoShader = GStreamerVideoShader.off,
@@ -624,6 +637,8 @@ class Settings {
               false,
       showBookmarkMarkers:
           json[RpKeysConstants.showBookmarkMarkersKey] as bool? ?? false,
+      showBookmarkListInMenu:
+          json[RpKeysConstants.showBookmarkListInMenuKey] as bool? ?? true,
       promptBeforeAddingBookmark:
           json[RpKeysConstants.promptBeforeAddingBookmarkKey] as bool? ?? false,
       deleteBookmarkAfterJump:
@@ -642,6 +657,18 @@ class Settings {
       hideMouseCursorDuringPlayback:
           json[RpKeysConstants.hideMouseCursorDuringPlaybackKey] as bool? ??
               false,
+      playerIdleLogoPath:
+          json[RpKeysConstants.playerIdleLogoPathKey] as String? ?? '',
+      playerIdleLogoPosition: _enumSetting(
+        SkinLogoPosition.values,
+        json[RpKeysConstants.playerIdleLogoPositionKey],
+        SkinLogoPosition.center,
+      ),
+      stayOnTopMode: _enumSetting(
+        StayOnTopMode.values,
+        json[RpKeysConstants.stayOnTopModeKey],
+        StayOnTopMode.never,
+      ),
       seamlessPlayback:
           json[RpKeysConstants.seamlessPlaybackKey] as bool? ?? false,
       abQuickRepeatIntervalMs: _boundedIntegerSetting(
@@ -733,6 +760,10 @@ class Settings {
       mpvCustomAudioFilter: _customFilterSetting(
         json[RpKeysConstants.mpvCustomAudioFilterKey],
       ),
+      mpvCustomVideoFilterEnabled:
+          json[RpKeysConstants.mpvCustomVideoFilterEnabledKey] as bool? ?? true,
+      mpvCustomAudioFilterEnabled:
+          json[RpKeysConstants.mpvCustomAudioFilterEnabledKey] as bool? ?? true,
       mpvHardwareDecodingEnabled:
           json[RpKeysConstants.mpvHardwareDecodingEnabledKey] as bool? ?? false,
       gstreamerVideoSink: _enumSetting(
@@ -1198,6 +1229,7 @@ class Settings {
       RpKeysConstants.rememberAudioPlaybackPositionsKey:
           rememberAudioPlaybackPositions,
       RpKeysConstants.showBookmarkMarkersKey: showBookmarkMarkers,
+      RpKeysConstants.showBookmarkListInMenuKey: showBookmarkListInMenu,
       RpKeysConstants.promptBeforeAddingBookmarkKey: promptBeforeAddingBookmark,
       RpKeysConstants.deleteBookmarkAfterJumpKey: deleteBookmarkAfterJump,
       RpKeysConstants.bookmarkThumbnailViewKey: bookmarkThumbnailView,
@@ -1206,6 +1238,9 @@ class Settings {
       RpKeysConstants.audioTimeStretchModeKey: audioTimeStretchMode.name,
       RpKeysConstants.hideMouseCursorDuringPlaybackKey:
           hideMouseCursorDuringPlayback,
+      RpKeysConstants.playerIdleLogoPathKey: playerIdleLogoPath,
+      RpKeysConstants.playerIdleLogoPositionKey: playerIdleLogoPosition.name,
+      RpKeysConstants.stayOnTopModeKey: stayOnTopMode.name,
       RpKeysConstants.seamlessPlaybackKey: seamlessPlayback,
       RpKeysConstants.abQuickRepeatIntervalMsKey: abQuickRepeatIntervalMs,
       RpKeysConstants.subtitleSectionRepeatPreferencesKey:
@@ -1233,6 +1268,10 @@ class Settings {
       RpKeysConstants.audioPitchPercentKey: audioPitchPercent,
       RpKeysConstants.mpvCustomVideoFilterKey: mpvCustomVideoFilter,
       RpKeysConstants.mpvCustomAudioFilterKey: mpvCustomAudioFilter,
+      RpKeysConstants.mpvCustomVideoFilterEnabledKey:
+          mpvCustomVideoFilterEnabled,
+      RpKeysConstants.mpvCustomAudioFilterEnabledKey:
+          mpvCustomAudioFilterEnabled,
       RpKeysConstants.mpvHardwareDecodingEnabledKey: mpvHardwareDecodingEnabled,
       RpKeysConstants.gstreamerVideoSinkKey: gstreamerVideoSink.name,
       RpKeysConstants.gstreamerVideoShaderKey: gstreamerVideoShader.name,

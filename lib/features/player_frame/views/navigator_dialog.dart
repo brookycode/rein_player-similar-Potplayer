@@ -608,7 +608,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                       children: [
                         SizedBox(
                           width: sidebarWidth,
-                          child: Container(
+                          child: Material(
                             key: const ValueKey('navigator-sidebar'),
                             color: Color(_sidebarColor),
                             child: _buildSectionList(),

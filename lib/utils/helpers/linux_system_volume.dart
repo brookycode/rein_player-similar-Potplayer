@@ -11,17 +11,7 @@ class LinuxSystemVolume {
   final LinuxAudioProcessRunner _runProcess;
 
   Future<int> readPercent() async {
-    final result = await _runProcess(
-      'pactl',
-      ['get-sink-volume', _sink],
-    );
-    if (result.exitCode != 0) {
-      throw StateError(
-        'Could not read the default system audio volume: '
-        '${result.stderr.toString().trim()}',
-      );
-    }
-    final channels = parseChannelVolumes(result.stdout.toString());
+    final channels = await _readChannelVolumes();
     final average =
         channels.reduce((total, volume) => total + volume) / channels.length;
     return average.round().clamp(0, 100).toInt();
@@ -32,6 +22,25 @@ class LinuxSystemVolume {
       throw RangeError.range(percent, 0, 100, 'percent');
     }
 
+    final channels = await _readChannelVolumes();
+    await _setChannelVolumes(percent, channels);
+  }
+
+  Future<void> increasePercent(int increment) async {
+    if (increment <= 0 || increment > 100) {
+      throw RangeError.range(increment, 1, 100, 'increment');
+    }
+
+    final channels = await _readChannelVolumes();
+    final average =
+        channels.reduce((total, volume) => total + volume) / channels.length;
+    if (average >= 100) return;
+
+    final target = (average.round() + increment).clamp(0, 100).toInt();
+    await _setChannelVolumes(target, channels);
+  }
+
+  Future<List<double>> _readChannelVolumes() async {
     final result = await _runProcess(
       'pactl',
       ['get-sink-volume', _sink],
@@ -42,7 +51,10 @@ class LinuxSystemVolume {
         '${result.stderr.toString().trim()}',
       );
     }
-    final channels = parseChannelVolumes(result.stdout.toString());
+    return parseChannelVolumes(result.stdout.toString());
+  }
+
+  Future<void> _setChannelVolumes(int percent, List<double> channels) async {
     final average =
         channels.reduce((total, volume) => total + volume) / channels.length;
     final factor = average == 0 ? null : percent / average;

@@ -126,6 +126,31 @@ void main() {
     );
   });
 
+  test('combines ASS and SSA dialogue as plain-text SRT cues', () {
+    final combined = RpSubtitleCombiner.combine([
+      '[Script Info]\n'
+          'Title: ASS sample\n'
+          '[Events]\n'
+          'Format: Layer, Start, End, Style, Name, MarginL, MarginR, '
+          'MarginV, Effect, Text\n'
+          'Dialogue: 0,0:00:02.50,0:00:04.00,Default,,0,0,0,,'
+          '{\\i1}Second\\Nline{\\i0}',
+      '[Script Info]\n'
+          'Title: SSA sample\n'
+          '[Events]\n'
+          'Format: Marked, Start, End, Style, Name, MarginL, MarginR, '
+          'MarginV, Effect, Text\n'
+          'Dialogue: Marked=0,0:00:01.00,0:00:02.00,Default,,0000,0000,'
+          '0000,,First, with comma',
+    ]);
+
+    expect(
+      combined,
+      '1\n00:00:01,000 --> 00:00:02,000\nFirst, with comma\n\n'
+      '2\n00:00:02,500 --> 00:00:04,000\nSecond\nline',
+    );
+  });
+
   test('subtitle combining rejects files without valid cues', () {
     expect(
       () => RpSubtitleCombiner.combine(['not a subtitle']),

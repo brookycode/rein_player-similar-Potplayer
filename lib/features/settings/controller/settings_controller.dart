@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:get/get.dart';
@@ -77,6 +78,11 @@ class SettingsController extends GetxController {
 
   Future<void> updateBookmarkThumbnailView(bool enabled) async {
     settings.bookmarkThumbnailView = enabled;
+    await _saveSettings();
+  }
+
+  Future<void> updateShowBookmarkListInMenu(bool enabled) async {
+    settings.showBookmarkListInMenu = enabled;
     await _saveSettings();
   }
 
@@ -337,6 +343,8 @@ class SettingsController extends GetxController {
   Future<void> updateMpvCustomFilters({
     String? videoFilter,
     String? audioFilter,
+    bool? videoFilterEnabled,
+    bool? audioFilterEnabled,
   }) async {
     if (videoFilter != null) {
       if (videoFilter.length > Settings.maxMpvCustomFilterLength ||
@@ -350,6 +358,9 @@ class SettingsController extends GetxController {
       }
       settings.mpvCustomVideoFilter = videoFilter.trim();
     }
+    if (videoFilterEnabled != null) {
+      settings.mpvCustomVideoFilterEnabled = videoFilterEnabled;
+    }
     if (audioFilter != null) {
       if (audioFilter.length > Settings.maxMpvCustomFilterLength ||
           audioFilter.contains('\n') ||
@@ -361,6 +372,9 @@ class SettingsController extends GetxController {
         );
       }
       settings.mpvCustomAudioFilter = audioFilter.trim();
+    }
+    if (audioFilterEnabled != null) {
+      settings.mpvCustomAudioFilterEnabled = audioFilterEnabled;
     }
     await _saveSettings();
   }
@@ -665,6 +679,40 @@ class SettingsController extends GetxController {
   Future<void> updateOpenFileFilter(OpenFileFilter filter) async {
     settings.openFileFilter = filter;
     await _saveSettings();
+  }
+
+  Future<void> updatePlayerIdleLogo({
+    String? path,
+    SkinLogoPosition? position,
+  }) async {
+    if (path != null) settings.playerIdleLogoPath = path;
+    if (position != null) settings.playerIdleLogoPosition = position;
+    await _saveSettings();
+  }
+
+  Future<void> updateStayOnTopMode(StayOnTopMode mode) async {
+    settings.stayOnTopMode = mode;
+    await _saveSettings();
+  }
+
+  Future<bool> applyPresetSettingsSnapshot(
+    Map<String, dynamic> snapshot,
+  ) async {
+    final nextSettingsJson = settings.toJson()..addAll(snapshot);
+    final nextSettings = Settings.fromJson(nextSettingsJson);
+    if (jsonEncode(nextSettings.toJson()) == jsonEncode(settings.toJson())) {
+      return false;
+    }
+
+    await storage.saveData(
+      RpKeysConstants.settingsKey,
+      nextSettings.toJson(),
+    );
+    settings = nextSettings;
+    hideMouseCursorDuringPlayback.value =
+        nextSettings.hideMouseCursorDuringPlayback;
+    update();
+    return true;
   }
 
   Future<void> updateDefaultOpenAction(DefaultOpenAction action) async {

@@ -27,7 +27,7 @@
 | 11 | Dialog lanjutan, tab/state metode volume | `Method: Default volume control`; volume step dan startup control terlihat; beberapa checkbox belum dipilih | — | Gambar tidak membuktikan default; periksa sebagai state hanya |
 | 12 | Dialog lanjutan | Individual volume control; prevent clipping; normalisasi/replaygain dan per-channel controls tampak di bagian bawah | — | Clipping/preamp/LFE belum ada |
 | 13 | Dialog volume per-channel lengkap | Master, Left, Right, Center, BackLeft, BackRight, SideLeft, SideRight, LFE masing-masing 100%; pre-amplify AC3/DTS 5.0 dB; ReplayGain choices; Prevent clipping terlihat | — | Per-channel balance belum lengkap; system volume hanya sink Linux |
-| 14 | Menu action/shortcut | `Increase Master Volume`: `Ctrl+Alt+Shift+Up`; halaman juga menangkap submenu volume | — | Up/Down/M mute perlu sinkronisasi hotkey; no exact app shortcut proof beyond screenshot |
+| 14 | Menu action/shortcut | `Increase Master Volume`: `Ctrl+Alt+Shift+Up`; halaman juga menangkap submenu volume | `Ctrl+Alt+Shift+Up` | Implemented on Linux: remappable system-volume increase, 5% per press, capped at 100%; requires the existing `pactl`/PulseAudio-compatible system service |
 | 15 | `Equalizer Presets` terbuka | `(Default)`, Classical, Club, Dance, Full Bass, Full Bass & Treble, Full Treble, Laptop, Large Hall, Live, Loudness, Party, Pop, Reggae, Rock, Ska, Soft, Soft Rock, Techno | — | Semua nama dan 10 band ada; kurva angka PotPlayer tidak terbaca |
 | 16 | `Audio Sync` submenu | `Default Audio Sync` | — | Menu/path belum terimplementasi |
 | 17 | `Audio Sync` > `Adjust Audio Sync...` | Pembuka dialog sync | — | Perlu implementasi delay backend |
@@ -108,6 +108,9 @@
 - Added a direct **Start/Stop audio-only recording** action to the Audio menu.
   It reuses the existing FFmpeg/source-recording implementation and writes
   `.mka`; it does not add a separate Windows-style recorder.
+- Added remappable **Increase system volume** (`Ctrl+Alt+Shift+Up` by default).
+  It raises the default Linux sink by 5 percentage points, preserves relative
+  channel levels, and never lowers a sink already at or above 100%.
 - No new apt dependency was added. Existing `libmpv2`, `ffmpeg`,
   `pulseaudio-utils`, GStreamer, and VLC packages remain sufficient.
 - DirectSound/WASAPI/WaveOut, ASIO-like second-device behavior, DMO/MFT DLL
@@ -141,3 +144,8 @@ selection require feature/API design and runtime evidence first.
 6. Start and stop audio-only recording from the Audio menu. Confirm `.mka`
    output, first audio stream selection, no video subtitle data, and hourly
    segment behavior already provided by the FFmpeg recorder.
+7. On Linux, press `Ctrl+Alt+Shift+Up` and verify the default sink rises by 5
+   percentage points without changing relative channel balance; verify it
+   stops increasing at 100%. Remap the key and confirm plain Up continues to
+   control player volume. With `pactl` unavailable, verify an actionable
+   warning is shown.

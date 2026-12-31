@@ -149,6 +149,9 @@ configurable shortcut dialog for these actions.
   do not offer subtitle-only mode.
   `Ctrl+Alt+B` cycles through the available percentages; it does not open a
   separate dialog.
+  Remappable `Ctrl+I` toggles the existing persisted deinterlace setting on
+  mpv and GStreamer. It does not expose PotPlayer's Auto mode, field-order
+  controls, or software/hardware method choices.
   Video > Geometry > Pan & Scan (mpv only) persists viewport zoom and
   horizontal/vertical pan; it leaves source dimensions unchanged and does not
   independently position stereo eyes or decode MVC. VLC does not expose the
@@ -327,6 +330,18 @@ configurable shortcut dialog for these actions.
    `gstreamer1.0-gl`. Recheck existing mpv ICC/HDR and GStreamer color/effect
    controls; this stage does not claim SDR luminance, YCgCo, HDR10+, or
    automatic display-profile parity.
+
+### Manual checks for deinterlacing shortcut
+
+1. On mpv and GStreamer, play interlaced test media and confirm `Ctrl+I`
+    toggles the same enabled/disabled setting as **Video > Geometry >
+    Deinterlace**. Confirm the menu indicator updates and the setting persists.
+2. Remap the key in Keyboard Bindings and verify the new `Ctrl+` key toggles
+    deinterlacing, while plain `I` retains its existing hue action. Confirm
+    shortcuts do not fire while typing in a text field.
+3. On VLC, verify the shortcut reports that deinterlacing is unavailable.
+    Auto detection, field-order selection, and hardware/software methods remain
+    outside this toggle.
 
 ### Stage 4 headless validation
 

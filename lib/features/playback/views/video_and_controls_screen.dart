@@ -10,26 +10,32 @@ class RpVideoAndControlsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraint) {
-      VideoAndControlController.to.videoAndControlScreenSize.value =
-          constraint.minWidth;
+    return LayoutBuilder(
+      builder: (context, constraint) {
+        VideoAndControlController.to.videoAndControlScreenSize.value =
+            constraint.minWidth;
 
-      return Column(
-        children: [
-          /// video
-          const Expanded(child: RpVideoScreen()),
-          const SizedBox(height: 20),
+        return Column(
+          children: [
+            /// video
+            const Expanded(child: RpVideoScreen()),
+            Obx(
+              () => WindowActionsController.to.isFullScreenMode.value
+                  ? const SizedBox.shrink()
+                  : const SizedBox(height: 20),
+            ),
 
-          /// controls
-          Obx(() {
-            final isFullScreenMode =
-                WindowActionsController.to.isFullScreenMode.value;
-            return isFullScreenMode
-                ? const SizedBox.shrink()
-                : const RpControls();
-          }),
-        ],
-      );
-    });
+            /// controls
+            Obx(() {
+              final isFullScreenMode =
+                  WindowActionsController.to.isFullScreenMode.value;
+              return isFullScreenMode
+                  ? const SizedBox.shrink()
+                  : const RpControls();
+            }),
+          ],
+        );
+      },
+    );
   }
 }

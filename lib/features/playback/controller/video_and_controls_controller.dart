@@ -30,6 +30,7 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/controller/album_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/controller/misc_preset_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/constants/rp_extensions.dart';
@@ -82,6 +83,8 @@ class VideoAndControlController extends GetxController {
   Timer? _positionSaveTimer;
   StreamSubscription<int>? _transitionSubscription;
   StreamSubscription<Playlist>? _mpvPlaylistSubscription;
+  Worker? _windowMediaWorker;
+  Worker? _windowPlaybackWorker;
   final PlaybackShuffleQueue _shuffleQueue = PlaybackShuffleQueue();
   PlaylistItem? _preparedSeamlessNextItem;
   bool _hasPreparedNextSelection = false;
@@ -100,13 +103,43 @@ class VideoAndControlController extends GetxController {
   int? _ignoredBackwardSkipTargetMilliseconds;
 
   @override
+  void onInit() {
+    super.onInit();
+    if (!Platform.isLinux) return;
+    _windowMediaWorker = ever(
+      currentVideoUrl,
+      (_) => _updateWindowStayOnTopState(),
+    );
+    _windowPlaybackWorker = ever(
+      isVideoPlaying,
+      (_) => _updateWindowStayOnTopState(),
+    );
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+    _updateWindowStayOnTopState();
+  }
+
+  @override
   void dispose() async {
     await _stopPositionSaver();
     await _transitionSubscription?.cancel();
     await _mpvPlaylistSubscription?.cancel();
+    _windowMediaWorker?.dispose();
+    _windowPlaybackWorker?.dispose();
     super.dispose();
     await videoPlayerController.player.dispose();
     videoPlayerController.player.dispose();
+  }
+
+  void _updateWindowStayOnTopState() {
+    if (!Get.isRegistered<WindowActionsController>()) return;
+    WindowActionsController.to.updatePlaybackState(
+      hasMedia: currentVideoUrl.value.isNotEmpty,
+      isPlaying: isVideoPlaying.value,
+    );
   }
 
   // Load saved position for a video
@@ -200,9 +233,6 @@ class VideoAndControlController extends GetxController {
         isLiveCapture || media.isDvbTimeshift || media.isV4l2Timeshift;
     final isOpticalDisc = Platform.isLinux &&
         LinuxMediaInputLocations.isOpticalDisc(media.location);
-    final subtitleDisplayEnabled = isOpticalDisc
-        ? SettingsController.to.settings.discSubtitlesEnabled
-        : SettingsController.to.settings.isSubtitleEnabled;
     if (!media.isDvbTimeshift) {
       await LinuxDvbTimeshiftManager.stop();
     }
@@ -211,9 +241,15 @@ class VideoAndControlController extends GetxController {
     }
     await ControlsController.to.releaseDiscImageForPlayback(media.location);
     await SubtitleController.to.resetExternalSubtitleForMediaChange();
-    SubtitleController.to.isSubtitleEnabled.value = subtitleDisplayEnabled;
     // Save position of previous video before switching
     if (saveCurrentPosition) await _saveCurrentPosition();
+    if (Platform.isLinux && Get.isRegistered<MiscPresetController>()) {
+      await MiscPresetController.to.applyMatchingPreset(media);
+    }
+    final subtitleDisplayEnabled = isOpticalDisc
+        ? SettingsController.to.settings.discSubtitlesEnabled
+        : SettingsController.to.settings.isSubtitleEnabled;
+    SubtitleController.to.isSubtitleEnabled.value = subtitleDisplayEnabled;
     _preparedSeamlessNextItem = null;
     _hasPreparedNextSelection = false;
 

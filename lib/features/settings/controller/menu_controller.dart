@@ -29,6 +29,9 @@ class MainMenuController extends GetxController {
   void showSubmenu(
       BuildContext context, Offset position, List<RpMenuItem> submenuItems) {
     hideSubmenusFromLevel(submenuOverlays.length);
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final availableHeight =
+        (screenHeight - position.dy).clamp(0, screenHeight).toDouble();
 
     final overlay = OverlayEntry(
       builder: (context) => Positioned(
@@ -43,7 +46,10 @@ class MainMenuController extends GetxController {
               }
             });
           },
-          child: Submenu(items: submenuItems),
+          child: Submenu(
+            items: submenuItems,
+            maxHeight: availableHeight,
+          ),
         ),
       ),
     );
@@ -85,5 +91,4 @@ class MainMenuController extends GetxController {
     isHoveringMain.value = value;
     showSubmenu(context, position, submenuItems);
   }
-
 }

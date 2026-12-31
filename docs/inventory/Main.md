@@ -1,11 +1,15 @@
-# Inventaris PotPlayer `Main.pdf`
+# Inventaris screenshot PotPlayer Main
 
 ## Sumber dan cara membaca
 
-Sumber: [`PotPlayer/Main.pdf`](../../PotPlayer/Main.pdf), 81 halaman
-screenshot. PDF tidak menyediakan lapisan teks yang dapat dicari. Inventaris
-ini merangkum halaman berurutan; halaman menu/fitur yang juga punya PDF
-tersendiri dirujuk ke inventaris itu agar opsi tidak diduplikasi atau
+Sumber utama: 81 berkas PNG dalam [`PotPlayer/Main/`](../../PotPlayer/Main/).
+Nomor halaman di dokumen ini adalah nomor gambar satu-based dalam urutan nama
+berkas (`sort -V`), sesuai penanda `HALAMAN 001`–`HALAMAN 081` dalam
+[`PotPlayer/Main.txt`](../../PotPlayer/Main.txt). `PotPlayer/Main.pdf` adalah
+berkas terpisah dan tidak digunakan untuk menetapkan nomor atau jumlah halaman
+inventaris ini. OCR teks dipakai sebagai alat bantu pencarian; bila teks OCR
+meragukan, screenshot menjadi bukti utama. Halaman menu/fitur yang juga punya
+inventaris tersendiri dirujuk ke sana agar opsi tidak diduplikasi atau
 dianggap sebagai fitur terpisah.
 
 Tanda centang, radio aktif, sorotan, dan angka pada screenshot hanya
@@ -28,8 +32,8 @@ Menu-menu yang memiliki PDF sendiri dirinci pada inventaris terkait.
 | Playback `>` | Transport, seek, speed, repeat, playlist; lihat [`Playback.md`](Playback.md) | — |
 | Subtitles `>` | Track, gaya, sync, dan pemrosesan subtitle; lihat [`Subtitles.md`](Subtitles.md) | — |
 | Video `>` | Output dan pemrosesan video; lihat [`Video.md`](Video.md) | — |
-| Audio `>` | Track dan pemrosesan audio; lihat [`Audio.pdf`](../../PotPlayer/Audio.pdf) | — |
-| Filters `>` | Decoder/filter; lihat [`Filters.pdf`](../../PotPlayer/Filters.pdf) | — |
+| Audio `>` | Track dan pemrosesan audio; lihat [`Audio.md`](Audio.md) | — |
+| Filters `>` | Filter kustom mpv dan keterbatasan decoder; lihat [`Filters.md`](Filters.md) | — |
 | Skins `>` | Pilihan skin; lihat [`Skins.pdf`](../../PotPlayer/Skins.pdf) | — |
 | Misc `>` | Opsi perilaku lain; lihat [`Misc.pdf`](../../PotPlayer/Misc.pdf) | — |
 | Frame Size `>` | Ukuran frame; lihat [`Frame Size.pdf`](../../PotPlayer/Frame%20Size.pdf) | — |
@@ -45,14 +49,18 @@ Menu-menu yang memiliki PDF sendiri dirinci pada inventaris terkait.
 | Exit | Keluar dari aplikasi | Alt+F4 |
 
 Di Rein Player, F4 menutup playback, F6 membuka/menutup playlist, Ctrl+F1
-membuka Playback/System Info, dan F1 membuka About; keempatnya dapat dipetakan
-ulang dan label menu mengikuti binding. F5 tetap tidak dipetakan karena belum
-ada dialog Preferences umum. Enter tetap menjalankan aksi ukuran jendela yang
-ada pada konteks player, sedangkan fullscreen stretch Ctrl+Enter belum tersedia.
+membuka Playback/System Info, F1 membuka About, dan Ctrl+Enter beralih ke
+fullscreen stretch; aksi tersebut dapat dipetakan ulang sesuai modifier dan
+label menu mengikuti binding. Menu root kini menyediakan aksi **Fullscreen
+(Keep AR)** dan **Fullscreen (Stretch)**. Stretch mengisi seluruh viewport
+fullscreen; backend GStreamer dengan external video sink menolak aksi itu
+dengan pesan yang jelas. Enter tetap menjalankan aksi ukuran jendela yang ada
+pada konteks player, bukan dipetakan ulang ke fullscreen. F5 tetap belum
+dipetakan karena belum ada dialog Preferences umum.
 
-## Rangkaian screenshot dan nilai yang terlihat
+## Urutan screenshot dan nilai yang terlihat
 
-| Halaman | Isi screenshot | Opsi/nilai/keadaan yang dapat dibaca |
+| Gambar | Isi screenshot | Opsi/nilai/keadaan yang dapat dibaca |
 |---|---|---|
 | 1 | Jendela player saat idle | Tidak menetapkan default global. |
 | 2 | Menu utama dan daftar kelompok menu | Shortcut di atas; item bersarang ditandai `>`. |
@@ -95,8 +103,8 @@ ada pada konteks player, sedangkan fullscreen stretch Ctrl+Enter belum tersedia.
   external playlist beserta opsi navigator (pp. 52–58). Detail pengelolaan
   favorit ada di [`Album-or-Favorite.md`](Album-or-Favorite.md); dialog Open
   remote di Linux dirinci di [`Open.md`](Open.md).
-- **Full menu dari p. 2:** halaman detail tiap kelompok terdapat di PDF
-  pendamping; indeks beserta status implementasi Linux ada di
+- **Full menu dari gambar 2:** halaman detail tiap kelompok terdapat di
+  screenshot/PDF pendamping; indeks beserta status implementasi Linux ada di
   [`../FEATURE_GAP.md`](../FEATURE_GAP.md).
 
 ## Pemeriksaan terhadap target Linux `.deb`
@@ -104,30 +112,38 @@ ada pada konteks player, sedangkan fullscreen stretch Ctrl+Enter belum tersedia.
 - Menu Rein Player disusun di
   [`menu_items.dart`](../../lib/features/settings/views/menu/menu_items.dart).
   Saat ini ada Navigate, Open, Album/Favorites, Tools, Playback, Video,
-  Control Panel, Subtitles, Audio, Window Size, Preferences, Playlist,
-  Playback/System Info, About, dan Exit. Entry root PotPlayer **Filters**,
+  Control Panel, Subtitles, Audio, Filters, Window Size, Preferences, Playlist,
+  Fullscreen (Keep AR/Stretch), Playback/System Info, About, dan Exit. Root
   **Skins**, **Misc**, **Frame Size**, dan **Aspect Ratio** belum hadir sebagai
-  kelompok menu tersendiri; sebagian fungsi video yang berdekatan sudah ada
-  di Video > Geometry/Effects dan tidak boleh dibuat ulang.
+  kelompok tersendiri; implementasinya ditahan untuk tahap menu masing-masing.
+  Fungsi yang tumpang-tindih dengan Video > Geometry/Effects tidak boleh dibuat
+  ulang.
 - [`control_panel_modal.dart`](../../lib/features/settings/views/control_panel_modal.dart)
-  saat ini hanya menyediakan slider Brightness, Contrast, Saturation, Hue,
-  Reset, dan Close; belum ada empat tab Control Panel seperti screenshot.
-- Track audio/subtitle, pengaturan video, dan playback telah memiliki
-  controller masing-masing. Panel baru harus memakai controller yang ada dan
-  tidak menduplikasi state atau mengubah perilaku yang sudah berfungsi.
-- UI playlist dan album, navigasi file lokal/remote, penambahan/penghapusan,
-  serta satu helper pengurutan sudah ada. Screenshot Sorting menawarkan lebih
-  banyak mode/shortcut daripada menu yang ditemukan di kode; ini gap, bukan
-  alasan untuk mengganti model playlist.
+  menyediakan empat tab Audio, Video, Subtitle, Playback; tab memakai
+  controller fitur yang ada, termasuk EQ 10-band/preset, track/output audio,
+  kontrol warna video, subtitle, seek/speed, dan A-B. Kontrol yang belum ada
+  jangan diduplikasi sebagai state baru.
+- Playlist/album, navigator lokal/remote, sort/filter, seleksi dan penghapusan
+  item dari daftar sementara sudah ada. Sorting berdasarkan title metadata,
+  folder, release date, urutan antrean persisten, serta sejumlah aksi bulk pada
+  screenshot masih merupakan gap, bukan alasan untuk mengganti model playlist.
 - Pintasan default aplikasi tidak identik dengan PotPlayer. F3 membuka
-  Navigator; F4/F6, Ctrl+F1, F1, dan F7 kini menjalankan aksi menu terkait dan
-  dapat dipetakan ulang. F5 tetap tidak memiliki dialog Preferences umum;
-  Enter masih menjalankan aksi ukuran jendela yang ada, dan Ctrl+Enter stretch
-  belum tersedia pada [`keyboard_shortcut_controller.dart`](../../lib/features/player_frame/controller/keyboard_shortcut_controller.dart).
+  Navigator; F4/F6, Ctrl+F1, F1, F7, dan Ctrl+Enter kini menjalankan aksi menu
+  terkait dan dapat dipetakan ulang. Shortcut stretch tetap memerlukan Ctrl dan
+  tidak mengambil alih Enter, yang masih menjalankan aksi ukuran jendela pada
+  konteks player. F5 tetap tidak memiliki dialog Preferences umum.
   Ctrl+Alt+F1/F4 capture tetap memakai modifier terpisah.
+- Untuk uji manual `.deb`: buka video dengan rasio non-16:9, pilih **Fullscreen
+  (Keep AR)** lalu **Fullscreen (Stretch)** dan pastikan viewport penuh terisi
+  serta rasio gambar memang berubah hanya pada mode Stretch. Tekan Ctrl+Enter
+  lagi atau Escape untuk keluar; pastikan Enter tetap memaksimalkan/memulihkan
+  jendela dalam konteks player dan Ctrl+Enter tidak mengambil Enter di kolom
+  teks. Ulangi pada mpv dan GStreamer/VLC dengan Flutter texture; GStreamer
+  external sink harus menampilkan pesan unsupported tanpa mengubah mode.
 - `.deb` memakai dependency apt yang telah dinyatakan di
-  [`dist/deb/DEBIAN/control`](../../dist/deb/DEBIAN/control). Inventaris ini
-  tidak mengusulkan dependency baru. Kelayakan perilaku yang khusus Windows
+  [`dist/deb/DEBIAN/control`](../../dist/deb/DEBIAN/control). Tahap Main ini
+  tidak menambahkan dependency apt baru.
+  Kelayakan perilaku yang khusus Windows
   (misalnya drive huruf, Wininet, Recycle Bin, DirectShow/VMR/EVR, atau
   binary skin PotPlayer) tidak berarti API tersebut akan ditiru pada Linux;
   gunakan alternatif Linux yang jelas hanya jika ada manfaat dan backend

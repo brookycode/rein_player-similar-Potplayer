@@ -12,15 +12,26 @@ void main() {
     final defaults = Settings.fromJson({});
     expect(defaults.mpvCustomVideoFilter, isEmpty);
     expect(defaults.mpvCustomAudioFilter, isEmpty);
+    expect(defaults.mpvCustomVideoFilterEnabled, isTrue);
+    expect(defaults.mpvCustomAudioFilterEnabled, isTrue);
 
     final restored = Settings.fromJson(
       Settings(
         mpvCustomVideoFilter: 'bwdif=mode=send_field',
         mpvCustomAudioFilter: 'aformat=sample_rates=48000',
+        mpvCustomVideoFilterEnabled: false,
+        mpvCustomAudioFilterEnabled: false,
       ).toJson(),
     );
     expect(restored.mpvCustomVideoFilter, 'bwdif=mode=send_field');
     expect(restored.mpvCustomAudioFilter, 'aformat=sample_rates=48000');
+    expect(restored.mpvCustomVideoFilterEnabled, isFalse);
+    expect(restored.mpvCustomAudioFilterEnabled, isFalse);
+
+    final legacySettings = Settings.fromJson({
+      RpKeysConstants.mpvCustomVideoFilterKey: 'eq=contrast=1.1',
+    });
+    expect(legacySettings.mpvCustomVideoFilterEnabled, isTrue);
 
     expect(
       Settings.fromJson({
@@ -50,6 +61,43 @@ void main() {
     );
     expect(VideoProcessingController.mpvCustomFilterGraph(''), isEmpty);
   });
+
+  test('idle logo settings default safely and persist position and path', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.playerIdleLogoPath, isEmpty);
+    expect(defaults.playerIdleLogoPosition, SkinLogoPosition.center);
+
+    final restored = Settings.fromJson(
+      Settings(
+        playerIdleLogoPath: '/tmp/idle-logo.png',
+        playerIdleLogoPosition: SkinLogoPosition.tile,
+      ).toJson(),
+    );
+    expect(restored.playerIdleLogoPath, '/tmp/idle-logo.png');
+    expect(restored.playerIdleLogoPosition, SkinLogoPosition.tile);
+
+    final invalidPosition = Settings.fromJson({
+      RpKeysConstants.playerIdleLogoPositionKey: 'unsupported',
+    });
+    expect(invalidPosition.playerIdleLogoPosition, SkinLogoPosition.center);
+  });
+
+  test('stay-on-top mode defaults to never and persists safely', () {
+    final defaults = Settings.fromJson({});
+    expect(defaults.stayOnTopMode, StayOnTopMode.never);
+
+    final restored = Settings.fromJson(
+      Settings(stayOnTopMode: StayOnTopMode.whilePlaying).toJson(),
+    );
+    expect(restored.stayOnTopMode, StayOnTopMode.whilePlaying);
+    expect(
+      Settings.fromJson({
+        RpKeysConstants.stayOnTopModeKey: 'unsupported',
+      }).stayOnTopMode,
+      StayOnTopMode.never,
+    );
+  });
+
   test('audio processing settings default and persist safely', () {
     final defaults = Settings.fromJson({});
     expect(defaults.audioChannelMode, AudioChannelMode.both);
@@ -163,6 +211,16 @@ void main() {
     expect(settings.pauseWhenSeekingWithMouse, isFalse);
     expect(settings.showSeekThumbnailPreview, isTrue);
     expect(settings.showSeekTimeTooltip, isTrue);
+    expect(settings.showBookmarkListInMenu, isTrue);
+  });
+
+  test('bookmark menu visibility setting defaults on and persists', () {
+    expect(Settings.fromJson({}).showBookmarkListInMenu, isTrue);
+
+    final restored = Settings.fromJson(
+      Settings(showBookmarkListInMenu: false).toJson(),
+    );
+    expect(restored.showBookmarkListInMenu, isFalse);
   });
 
   test('per-backend audio output choices survive settings serialization', () {

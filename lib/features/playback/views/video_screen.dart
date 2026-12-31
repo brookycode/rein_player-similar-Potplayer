@@ -37,7 +37,8 @@ class RpVideoScreen extends StatelessWidget {
       return ContextMenuRegion(
         contextMenu: createContextMenu(),
         child: MouseRegion(
-          cursor: SettingsController.to.hideMouseCursorDuringPlayback.value &&
+          cursor:
+              SettingsController.to.hideMouseCursorDuringPlayback.value &&
                   videoController.isVideoPlaying.value
               ? SystemMouseCursors.none
               : MouseCursor.defer,
@@ -45,120 +46,152 @@ class RpVideoScreen extends StatelessWidget {
           child: ScrollDetector(
             onPointerScroll: VolumeController.to.onScrollUpdateVolume,
             child: Center(
-              child: SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.width * 9.0 / 16.0,
-                child: Stack(
-                  children: [
-                    /// video
-                    GestureDetector(
-                      onTap: () {
-                        NavigationContextController.to.switchToPlayer();
-                      },
-                      onDoubleTap: () {
-                        final doubleClickAction =
-                            SettingsController.to.settings.doubleClickAction;
-
-                        if (doubleClickAction ==
-                            DoubleClickAction.toggleWindowSize) {
-                          WindowActionsController.to.toggleWindowSize();
-                        } else {
-                          ControlsController.to.pauseOrPlay();
-                        }
-                      },
-                      onTertiaryTapUp: (details) {
-                        if (details.kind == PointerDeviceKind.mouse) {
-                          WindowActionsController.to.toggleWindowSize();
-                        }
-                      },
-                      onPanUpdate: (details) {
-                        if (Get.isRegistered<VideoProcessingController>()) {
-                          VideoProcessingController.to
-                              .updateVideo360FromPointer(
-                            deltaX: details.delta.dx,
-                            deltaY: details.delta.dy,
-                          );
-                        }
-                      },
-                      onPanEnd: (_) {
-                        if (Get.isRegistered<VideoProcessingController>()) {
-                          unawaited(VideoProcessingController.to
-                              .finishVideo360PointerPan());
-                        }
-                      },
-                      onPanCancel: () {
-                        if (Get.isRegistered<VideoProcessingController>()) {
-                          unawaited(VideoProcessingController.to
-                              .finishVideo360PointerPan());
-                        }
-                      },
-                      child: Obx(() {
-                        if (VideoAndControlController
-                            .to.currentVideoUrl.isEmpty) {
-                          return const RpNoMediaPlaceholder();
-                        }
-
-                        final playbackBackend =
-                            SettingsController.to.settings.playbackBackend;
-                        if (playbackBackend != PlaybackBackendKind.mpv) {
-                          return const NativeBackendVideo();
-                        }
-
-                        // Get subtitle styling controller
-                        final subtitleController = SubtitleStylingController.to;
-
-                        return LayoutBuilder(
-                          builder: (context, constraints) {
-                            return Obx(() {
-                              final processing = VideoProcessingController.to;
-                              final extraSubtitlePadding =
-                                  processing.subtitleOnlyMarginPixels(
-                                constraints.maxHeight,
-                              );
-                              return Video(
-                                key: ValueKey(VideoAndControlController
-                                    .to.currentVideoUrl),
-                                controller:
-                                    videoController.videoPlayerController,
-                                controls: NoVideoControls,
-                                filterQuality: VideoProcessingController
-                                    .displayFilterQuality(
-                                  processing.videoDisplayScalingQuality.value,
-                                  nativeTexture: false,
-                                ),
-                                subtitleViewConfiguration:
-                                    SubtitleViewConfiguration(
-                                  padding:
-                                      subtitleController.getSubtitlePadding(
-                                    additionalBottomPadding:
-                                        extraSubtitlePadding,
-                                  ),
-                                  style:
-                                      subtitleController.getSubtitleTextStyle(),
-                                  textAlign: subtitleController
-                                      .settings.value.textAlign,
-                                ),
-                              );
-                            });
+              child: Obx(() {
+                final windowActions = WindowActionsController.to;
+                final fullscreenStretch =
+                    windowActions.isFullScreenMode.value &&
+                    windowActions.isFullscreenStretch.value;
+                return LayoutBuilder(
+                  builder: (context, constraints) => SizedBox(
+                    width: fullscreenStretch
+                        ? constraints.maxWidth
+                        : MediaQuery.of(context).size.width,
+                    height: fullscreenStretch
+                        ? constraints.maxHeight
+                        : MediaQuery.of(context).size.width * 9.0 / 16.0,
+                    child: Stack(
+                      children: [
+                        /// video
+                        GestureDetector(
+                          onTap: () {
+                            NavigationContextController.to.switchToPlayer();
                           },
-                        );
-                      }),
+                          onDoubleTap: () {
+                            final doubleClickAction = SettingsController
+                                .to
+                                .settings
+                                .doubleClickAction;
+
+                            if (doubleClickAction ==
+                                DoubleClickAction.toggleWindowSize) {
+                              WindowActionsController.to.toggleWindowSize();
+                            } else {
+                              ControlsController.to.pauseOrPlay();
+                            }
+                          },
+                          onTertiaryTapUp: (details) {
+                            if (details.kind == PointerDeviceKind.mouse) {
+                              WindowActionsController.to.toggleWindowSize();
+                            }
+                          },
+                          onPanUpdate: (details) {
+                            if (Get.isRegistered<VideoProcessingController>()) {
+                              VideoProcessingController.to
+                                  .updateVideo360FromPointer(
+                                    deltaX: details.delta.dx,
+                                    deltaY: details.delta.dy,
+                                  );
+                            }
+                          },
+                          onPanEnd: (_) {
+                            if (Get.isRegistered<VideoProcessingController>()) {
+                              unawaited(
+                                VideoProcessingController.to
+                                    .finishVideo360PointerPan(),
+                              );
+                            }
+                          },
+                          onPanCancel: () {
+                            if (Get.isRegistered<VideoProcessingController>()) {
+                              unawaited(
+                                VideoProcessingController.to
+                                    .finishVideo360PointerPan(),
+                              );
+                            }
+                          },
+                          child: Obx(() {
+                            if (VideoAndControlController
+                                .to
+                                .currentVideoUrl
+                                .isEmpty) {
+                              return const RpNoMediaPlaceholder();
+                            }
+
+                            final playbackBackend =
+                                SettingsController.to.settings.playbackBackend;
+                            if (playbackBackend != PlaybackBackendKind.mpv) {
+                              return const NativeBackendVideo();
+                            }
+
+                            // Get subtitle styling controller
+                            final subtitleController =
+                                SubtitleStylingController.to;
+
+                            return LayoutBuilder(
+                              builder: (context, constraints) {
+                                return Obx(() {
+                                  final processing =
+                                      VideoProcessingController.to;
+                                  final extraSubtitlePadding = processing
+                                      .subtitleOnlyMarginPixels(
+                                        constraints.maxHeight,
+                                      );
+                                  return Video(
+                                    key: ValueKey(
+                                      VideoAndControlController
+                                          .to
+                                          .currentVideoUrl,
+                                    ),
+                                    controller:
+                                        videoController.videoPlayerController,
+                                    controls: NoVideoControls,
+                                    fit: fullscreenStretch
+                                        ? BoxFit.fill
+                                        : BoxFit.contain,
+                                    filterQuality:
+                                        VideoProcessingController.displayFilterQuality(
+                                          processing
+                                              .videoDisplayScalingQuality
+                                              .value,
+                                          nativeTexture: false,
+                                        ),
+                                    subtitleViewConfiguration:
+                                        SubtitleViewConfiguration(
+                                          padding: subtitleController
+                                              .getSubtitlePadding(
+                                                additionalBottomPadding:
+                                                    extraSubtitlePadding,
+                                              ),
+                                          style: subtitleController
+                                              .getSubtitleTextStyle(),
+                                          textAlign: subtitleController
+                                              .settings
+                                              .value
+                                              .textAlign,
+                                        ),
+                                  );
+                                });
+                              },
+                            );
+                          }),
+                        ),
+
+                        /// playback speed overlay
+                        const PlaybackSpeedOverlay(),
+
+                        /// bookmark overlay
+                        const BookmarkOverlay(),
+
+                        /// A-B loop overlay
+                        const ABLoopOverlay(),
+
+                        /// real-time generated subtitle overlay
+                        const LiveSubtitleOverlay(),
+                      ],
                     ),
-
-                    /// playback speed overlay
-                    const PlaybackSpeedOverlay(),
-
-                    /// bookmark overlay
-                    const BookmarkOverlay(),
-
-                    /// A-B loop overlay
-                    const ABLoopOverlay(),
-
-                    /// real-time generated subtitle overlay
-                    const LiveSubtitleOverlay(),
-                  ],
-                ),
-              ),
+                  ),
+                );
+              }),
             ),
           ),
         ),

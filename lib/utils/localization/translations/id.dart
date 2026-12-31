@@ -35,6 +35,88 @@ class IdTranslations {
       LocaleKeys.clearAll: 'Hapus Semua',
       LocaleKeys.noVideoPlaying: 'Tidak ada video yang sedang diputar',
       LocaleKeys.menuNavigate: 'Navigasi',
+      LocaleKeys.menuSkins: 'Tampilan',
+      LocaleKeys.menuSetIdleLogo: 'Pilih Logo Saat Diam...',
+      LocaleKeys.menuClearIdleLogo: 'Hapus Logo Saat Diam',
+      LocaleKeys.menuIdleLogoPosition: 'Posisi Logo Saat Diam: %s',
+      LocaleKeys.menuIdleLogoCenter: 'Tengah',
+      LocaleKeys.menuIdleLogoTile: 'Ubin',
+      LocaleKeys.menuIdleLogoStretch: 'Regangkan',
+      LocaleKeys.menuIdleLogoFit: 'Sesuaikan',
+      LocaleKeys.menuIdleLogoUpdated: 'Logo saat diam diperbarui.',
+      LocaleKeys.menuIdleLogoInvalid:
+          'Pilih file gambar PNG, JPEG, atau WebP yang tidak kosong.',
+      LocaleKeys.menuIdleLogoTooLarge:
+          'Ukuran gambar logo saat diam harus 16 MiB atau lebih kecil.',
+      LocaleKeys.menuIdleLogoLoadFailed:
+          'Gambar logo saat diam tidak dapat dimuat.',
+      LocaleKeys.menuIdleLogoOperationFailed:
+          'Tidak dapat memperbarui pengaturan logo saat diam: @error',
+      LocaleKeys.menuMisc: 'Lainnya',
+      LocaleKeys.menuStayOnTop: 'Selalu di atas',
+      LocaleKeys.menuStayOnTopNever: 'Jangan pernah',
+      LocaleKeys.menuStayOnTopWhenMediaOpen: 'Saat media terbuka',
+      LocaleKeys.menuStayOnTopAlways: 'Selalu',
+      LocaleKeys.menuStayOnTopWhilePlaying: 'Saat diputar',
+      LocaleKeys.menuStayOnTopUpdateFailed:
+          'Tidak dapat mengubah mode selalu di atas: @error',
+      LocaleKeys.miscPresetManager: 'Pengelolaan Konfigurasi',
+      LocaleKeys.miscPresetAdd: 'Tambah pengaturan saat ini',
+      LocaleKeys.miscPresetDuplicate: 'Duplikat',
+      LocaleKeys.miscPresetActivate: 'Aktifkan',
+      LocaleKeys.miscPresetMoveUp: 'Pindah ke Atas',
+      LocaleKeys.miscPresetMoveDown: 'Pindah ke Bawah',
+      LocaleKeys.miscPresetRename: 'Ganti Nama',
+      LocaleKeys.miscPresetDelete: 'Hapus',
+      LocaleKeys.miscPresetUpdateCurrent: 'Perbarui dari pengaturan saat ini',
+      LocaleKeys.miscPresetAutoRule: 'Aturan Otomatis...',
+      LocaleKeys.miscPresetAutoRuleEnabled: 'Aturan otomatis dikonfigurasi',
+      LocaleKeys.miscPresetNoRule: 'Tidak ada aturan otomatis',
+      LocaleKeys.miscPresetNoPresets:
+          'Belum ada preset. Tambahkan untuk menyimpan pengaturan saat ini.',
+      LocaleKeys.miscPresetName: 'Nama preset',
+      LocaleKeys.miscPresetDefaultName: 'Preset default',
+      LocaleKeys.miscPresetNamePrompt: 'Masukkan nama untuk preset ini.',
+      LocaleKeys.miscPresetNameInvalid:
+          'Masukkan nama dengan panjang 1 hingga 64 karakter.',
+      LocaleKeys.miscPresetRuleTitle: 'Aturan preset otomatis',
+      LocaleKeys.miscPresetRuleHelp:
+          'Semua kondisi yang diisi harus cocok. Jika beberapa aturan cocok, preset paling atas di daftar dipilih. Kondisi metadata memakai file lokal dan ffprobe.',
+      LocaleKeys.miscPresetFileNameContains: 'Nama file mengandung',
+      LocaleKeys.miscPresetDuration: 'Durasi (detik)',
+      LocaleKeys.miscPresetMinDuration: 'Durasi minimum',
+      LocaleKeys.miscPresetMaxDuration: 'Durasi maksimum',
+      LocaleKeys.miscPresetVideoWidth: 'Lebar video (piksel)',
+      LocaleKeys.miscPresetMinWidth: 'Lebar minimum',
+      LocaleKeys.miscPresetMaxWidth: 'Lebar maksimum',
+      LocaleKeys.miscPresetVideoHeight: 'Tinggi video (piksel)',
+      LocaleKeys.miscPresetMinHeight: 'Tinggi minimum',
+      LocaleKeys.miscPresetMaxHeight: 'Tinggi maksimum',
+      LocaleKeys.miscPresetFps: 'Kecepatan frame (FPS)',
+      LocaleKeys.miscPresetMinFps: 'FPS minimum',
+      LocaleKeys.miscPresetMaxFps: 'FPS maksimum',
+      LocaleKeys.miscPresetAspectRatio: 'Rasio aspek (lebar / tinggi)',
+      LocaleKeys.miscPresetMinAspectRatio: 'Rasio minimum',
+      LocaleKeys.miscPresetMaxAspectRatio: 'Rasio maksimum',
+      LocaleKeys.miscPresetStorageCorrupt:
+          'Penyimpanan preset tidak dapat dibaca: @error',
+      LocaleKeys.miscPresetResetStorage: 'Atur ulang penyimpanan preset',
+      LocaleKeys.miscPresetResetConfirm:
+          'Daftar preset yang tidak dapat dibaca akan dihapus. Pengaturan pemutar saat ini tidak berubah.',
+      LocaleKeys.miscPresetDeleteConfirm: 'Hapus preset "@name"?',
+      LocaleKeys.miscPresetUpdateConfirm:
+          'Ganti preset ini dengan pengaturan aplikasi saat ini?',
+      LocaleKeys.miscPresetRuleInvalid:
+          'Masukkan minimal satu kondisi yang valid. Nilai minimum tidak boleh melebihi maksimum.',
+      LocaleKeys.miscPresetOperationFailed: 'Operasi preset gagal: @error',
+      LocaleKeys.miscPresetActivated:
+          '"@name" diaktifkan. Beberapa pengaturan mungkin memerlukan mulai ulang aplikasi.',
+      LocaleKeys.miscPresetAutoActivated:
+          'Preset otomatis "@name" cocok. Beberapa pengaturan mungkin memerlukan mulai ulang aplikasi.',
+      LocaleKeys.miscPresetMetadataUnavailable:
+          'Tidak dapat membaca metadata media lokal untuk preset otomatis: @error',
+      LocaleKeys.miscPresetRestartNotice:
+          'Pengaturan preset disimpan. Mulai ulang ReinPlayer agar semua pengaturan yang disimpan di controller diterapkan.',
       LocaleKeys.menuOpenFile: 'Buka File',
       LocaleKeys.menuOpenRemote: 'Buka Penyimpanan Jarak Jauh',
       LocaleKeys.menuLoadSubtitle: 'Muat Subtitle',
@@ -255,7 +337,7 @@ class IdTranslations {
           'Pemuatan subtitle memerlukan backend pemutaran mpv.',
       LocaleKeys.subtitleLoadFailed: 'Tidak dapat memuat subtitle: @error',
       LocaleKeys.subtitleCombineSelectTwo:
-          'Pilih setidaknya dua file subtitle SRT atau WebVTT.',
+          'Pilih setidaknya dua file subtitle SRT, WebVTT, ASS, atau SSA.',
       LocaleKeys.subtitleTrackBackendRequired:
           'Kontrol track subtitle tidak tersedia untuk backend pemutaran ini.',
       LocaleKeys.subtitleOperationFailed:
@@ -440,10 +522,13 @@ class IdTranslations {
       LocaleKeys.menuOpenUrl: 'Buka URL',
       LocaleKeys.menuOpenFolder: 'Buka Folder',
       LocaleKeys.menuOpenClipboard: 'Buka File/URL dari Clipboard',
+      LocaleKeys.menuShowBookmarkListInMenu:
+          'Tampilkan daftar bookmark di menu ini',
       LocaleKeys.menuLoadExternalAudio: 'Muat Audio Eksternal',
       LocaleKeys.menuReopenCurrentItem: 'Buka Ulang Item Terakhir',
       LocaleKeys.keyboardHoldAlt: 'Tekan Alt + tombol',
       LocaleKeys.keyboardHoldCtrlAlt: 'Tekan Ctrl + Alt + tombol',
+      LocaleKeys.keyboardHoldCtrlAltShift: 'Tekan Ctrl + Alt + Shift + tombol',
       LocaleKeys.kbdOpenFile: 'Buka File',
       LocaleKeys.kbdRemoveUnavailablePlaylistItems:
           'Hapus Item Lokal Playlist yang Tidak Tersedia',
@@ -468,12 +553,15 @@ class IdTranslations {
       LocaleKeys.kbdDecreaseVideoHue: 'Kurangi Rona 1%',
       LocaleKeys.kbdIncreaseVideoHue: 'Tambah Rona 1%',
       LocaleKeys.kbdCycleVideoBottomMargin: 'Ganti margin bawah video',
+      LocaleKeys.kbdToggleVideoDeinterlace:
+          'Aktifkan/nonaktifkan deinterlace video',
       LocaleKeys.kbdOpenUrl: 'Buka URL',
       LocaleKeys.kbdOpenFolder: 'Buka Folder',
       LocaleKeys.kbdOpenRemote: 'Buka Penyimpanan Jarak Jauh',
       LocaleKeys.kbdOpenClipboard: 'Buka File/URL dari Clipboard',
       LocaleKeys.kbdReopenCurrentItem: 'Buka Ulang Item Saat Ini/Terakhir',
       LocaleKeys.kbdLoadSubtitle: 'Muat Subtitle',
+      LocaleKeys.kbdCycleSubtitleTrack: 'Ganti Track Subtitle',
       LocaleKeys.kbdReloadSubtitle: 'Muat Ulang Subtitle',
       LocaleKeys.kbdToggleSubtitleBold: 'Ubah Ketebalan Subtitle',
       LocaleKeys.kbdIncreaseSubtitleSize: 'Perbesar Ukuran Subtitle',
@@ -483,6 +571,7 @@ class IdTranslations {
       LocaleKeys.kbdOpenControlPanel: 'Buka Panel Kontrol',
       LocaleKeys.kbdToggleAudioEqualizer:
           'Aktifkan/nonaktifkan equalizer audio',
+      LocaleKeys.kbdIncreaseSystemVolume: 'Naikkan volume sistem',
       LocaleKeys.kbdOpenMenuNavigator: 'Buka Navigator Menu',
       LocaleKeys.kbdOpenSubtitleNavigator: 'Buka Navigator Subtitle',
       LocaleKeys.kbdScreenCaptureSettings: 'Pengaturan Tangkapan Layar',
@@ -697,8 +786,21 @@ class IdTranslations {
       LocaleKeys.menuVideoRecordingSegmentsOff: 'Mati (satu file Matroska)',
       LocaleKeys.menuVideoRecordingSegmentsHour: 'Setiap 60 menit',
       LocaleKeys.menuClosePlayback: 'Tutup Pemutaran',
+      LocaleKeys.menuFullscreenKeepAspect: 'Layar Penuh (Pertahankan Rasio)',
+      LocaleKeys.menuFullscreenStretch: 'Layar Penuh (Regangkan)',
+      LocaleKeys.kbdFullscreenStretch: 'Layar Penuh (Regangkan)',
+      LocaleKeys.fullscreenStretchUnavailableWithExternalSink:
+          'Layar penuh regang tidak tersedia dengan keluaran video eksternal.',
       LocaleKeys.menuPlayback: 'Pemutaran',
       LocaleKeys.menuControlPanel: 'Panel Kontrol',
+      LocaleKeys.menuEnableCustomMpvVideoFilter:
+          'Aktifkan filter video mpv kustom',
+      LocaleKeys.menuDisableCustomMpvVideoFilter:
+          'Nonaktifkan filter video mpv kustom',
+      LocaleKeys.menuEnableCustomMpvAudioFilter:
+          'Aktifkan filter audio mpv kustom',
+      LocaleKeys.menuDisableCustomMpvAudioFilter:
+          'Nonaktifkan filter audio mpv kustom',
       LocaleKeys.menuAudio: 'Audio',
       LocaleKeys.controlPanelVolume: 'Volume',
       LocaleKeys.controlPanelSystemVolume: 'Volume sistem',
@@ -711,6 +813,8 @@ class IdTranslations {
       LocaleKeys.controlPanelUnavailableAudioOutput: 'Perangkat tidak tersedia',
       LocaleKeys.controlPanelSystemVolumeUnavailable:
           'Volume sistem memerlukan pactl dan server yang kompatibel dengan PulseAudio.',
+      LocaleKeys.kbdSystemVolumeLinuxOnly:
+          'Pintasan volume sistem hanya tersedia di Linux.',
       LocaleKeys.controlPanelRefreshAudioOutputs: 'Muat ulang perangkat audio',
       LocaleKeys.controlPanelBrightness: 'Kecerahan',
       LocaleKeys.controlPanelContrast: 'Kontras',
@@ -1167,6 +1271,8 @@ class IdTranslations {
       LocaleKeys.menuVideoTranspose: 'Transpose',
       LocaleKeys.menuVideoTransverse: 'Transverse',
       LocaleKeys.menuVideoDeinterlace: 'Deinterlace',
+      LocaleKeys.videoDeinterlaceBackendRequired:
+          'Deinterlace video hanya tersedia dengan mpv dan GStreamer.',
       LocaleKeys.menuColorAdjustments: 'Penyesuaian Warna',
       LocaleKeys.menuDisableRestoreColorControls:
           'Nonaktifkan/Pulihkan Kontrol Warna',
@@ -1183,6 +1289,7 @@ class IdTranslations {
       LocaleKeys.menuDisableSubtitle: 'Nonaktifkan Subtitle',
       LocaleKeys.menuSubtitleTrack: 'Track Subtitle',
       LocaleKeys.menuSubtitleTrackAuto: 'Otomatis',
+      LocaleKeys.menuCycleSubtitle: 'Ganti Subtitle',
       LocaleKeys.menuSubtitleSync: 'Sinkronisasi Subtitle',
       LocaleKeys.menuSubtitleSyncEarlier: 'Tampilkan lebih awal (-0,5 dtk)',
       LocaleKeys.menuSubtitleSyncLater: 'Tampilkan lebih lambat (+0,5 dtk)',

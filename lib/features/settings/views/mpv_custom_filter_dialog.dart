@@ -63,11 +63,19 @@ class _MpvCustomFilterDialogState extends State<MpvCustomFilterDialog> {
       await SettingsController.to.updateMpvCustomFilters(
         videoFilter: widget.isAudio ? null : filter,
         audioFilter: widget.isAudio ? filter : null,
+        videoFilterEnabled: widget.isAudio ? null : true,
+        audioFilterEnabled: widget.isAudio ? true : null,
       );
       if (widget.isAudio) {
-        await VideoProcessingController.to.applyMpvCustomAudioFilter(filter);
+        await VideoProcessingController.to.applyMpvCustomAudioFilter(
+          filter,
+          enabled: true,
+        );
       } else {
-        await VideoProcessingController.to.applyMpvCustomVideoFilter(filter);
+        await VideoProcessingController.to.applyMpvCustomVideoFilter(
+          filter,
+          enabled: true,
+        );
       }
       Get.back();
     } on ArgumentError catch (error) {

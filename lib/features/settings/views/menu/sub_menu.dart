@@ -6,8 +6,9 @@ import 'menu_item.dart';
 
 class Submenu extends StatelessWidget {
   final List<RpMenuItem> items;
+  final double maxHeight;
 
-  const Submenu({super.key, required this.items});
+  const Submenu({super.key, required this.items, required this.maxHeight});
 
   @override
   Widget build(BuildContext context) {
@@ -24,9 +25,14 @@ class Submenu extends StatelessWidget {
       },
       child: Material(
         color: RpColors.gray_800,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: items,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: maxHeight),
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: items,
+            ),
+          ),
         ),
       ),
     );

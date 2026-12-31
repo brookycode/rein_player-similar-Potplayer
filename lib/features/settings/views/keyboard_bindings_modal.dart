@@ -22,9 +22,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
     if (!Get.isRegistered<KeyboardPreferencesController>()) {
       return Dialog(
         backgroundColor: Colors.grey[900],
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         child: Container(
           width: 400,
           height: 200,
@@ -48,9 +46,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
 
     return Dialog(
       backgroundColor: Colors.grey[900],
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Container(
         width: MediaQuery.of(context).size.width * 0.8,
         height: MediaQuery.of(context).size.height * 0.8,
@@ -91,7 +87,9 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                                 ? LocaleKeys.keyboardEnabled.tr
                                 : LocaleKeys.keyboardDisabled.tr,
                             style: const TextStyle(
-                                color: RpColors.white, fontSize: 14),
+                              color: RpColors.white,
+                              fontSize: 14,
+                            ),
                           ),
                           const SizedBox(width: 6),
                           Transform.scale(
@@ -142,18 +140,24 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                     color: RpColors.orange.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                     border: Border.all(
-                        color: RpColors.orange.withValues(alpha: 0.5)),
+                      color: RpColors.orange.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.warning_amber_rounded,
-                          color: RpColors.orange, size: 18),
+                      const Icon(
+                        Icons.warning_amber_rounded,
+                        color: RpColors.orange,
+                        size: 18,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           LocaleKeys.keyboardDisabledWarning.tr,
                           style: const TextStyle(
-                              color: RpColors.orange, fontSize: 12),
+                            color: RpColors.orange,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -183,8 +187,10 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                 const SizedBox(width: 10),
                 if (isListeningForKey)
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: RpColors.accent.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(4),
@@ -246,7 +252,9 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                             onTap: () => _startEditingKey(action),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: editingAction == action
                                     ? RpColors.accent.withValues(alpha: 0.2)
@@ -309,6 +317,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
     ];
     const actionsToHoldCtrl = [
       'toggle_playlist',
+      'toggle_fullscreen_stretch',
       'toggle_developer_log',
       'toggle_keyboard_bindings',
       'remove_missing_playlist_items',
@@ -324,6 +333,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'open_analog_tv',
       'open_dvb',
       'open_menu_navigator',
+      'toggle_video_deinterlace',
     ];
     const actionsToHoldCtrlShift = [
       'toggle_bookmark_list',
@@ -340,13 +350,22 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'capture_pip_area1',
       'capture_pip_area2',
     ];
+    const actionsToHoldCtrlAltShift = [
+      'increase_system_volume',
+    ];
     const actionsToHoldAlt = [
       'open_remote',
       'load_subtitle',
+      'cycle_subtitle_track',
       'add_current_item_to_favorites',
     ];
 
-    if (actionsToHoldCtrlShift.contains(action)) {
+    if (actionsToHoldCtrlAltShift.contains(action)) {
+      return Text(
+        LocaleKeys.keyboardHoldCtrlAltShift.tr,
+        style: const TextStyle(color: RpColors.black_500, fontSize: 11),
+      );
+    } else if (actionsToHoldCtrlShift.contains(action)) {
       return Text(
         LocaleKeys.keyboardHoldCtrlShift.tr,
         style: const TextStyle(color: RpColors.black_500, fontSize: 11),
@@ -401,8 +420,10 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
 
             // Update the binding
             if (editingAction != null) {
-              KeyboardPreferencesController.to
-                  .updateKeyBinding(editingAction!, logicalKey);
+              KeyboardPreferencesController.to.updateKeyBinding(
+                editingAction!,
+                logicalKey,
+              );
             }
 
             // Close dialog and reset state
@@ -415,19 +436,13 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
         },
         child: Dialog(
           backgroundColor: Colors.grey[900],
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.keyboard,
-                  size: 48,
-                  color: RpColors.accent,
-                ),
+                const Icon(Icons.keyboard, size: 48, color: RpColors.accent),
                 const SizedBox(height: 16),
                 Text(
                   LocaleKeys.keyboardPressKeyFor.tr,

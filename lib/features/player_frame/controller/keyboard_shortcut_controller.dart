@@ -36,7 +36,22 @@ import 'package:rein_player/features/settings/views/linux_media_input_dialog.dar
 import 'package:rein_player/features/settings/views/linux_dvb_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
+import 'package:rein_player/utils/helpers/linux_system_volume.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+
+bool matchesFullscreenStretchShortcut({
+  required LogicalKeyboardKey pressedKey,
+  required LogicalKeyboardKey? configuredKey,
+  required bool controlPressed,
+  required bool altPressed,
+  required bool shiftPressed,
+  required bool textInputFocused,
+}) =>
+    !textInputFocused &&
+    controlPressed &&
+    !altPressed &&
+    !shiftPressed &&
+    pressedKey == configuredKey;
 
 class KeyboardController extends GetxController {
   static KeyboardController get to => Get.find();
@@ -57,6 +72,43 @@ class KeyboardController extends GetxController {
       final keyBindings = keyPrefs.keyBindings;
       final isTextInputFocused =
           FocusManager.instance.primaryFocus?.context?.widget is EditableText;
+
+      if (!isTextInputFocused &&
+          isCtrlPressed &&
+          isAltPressed &&
+          isShiftPressed &&
+          currentKey == keyBindings['increase_system_volume']) {
+        if (!Platform.isLinux) {
+          RpSnackbar.warning(
+            message: LocaleKeys.kbdSystemVolumeLinuxOnly.tr,
+          );
+          return;
+        }
+        try {
+          await LinuxSystemVolume().increasePercent(5);
+        } on ProcessException {
+          RpSnackbar.warning(
+            message: LocaleKeys.controlPanelSystemVolumeUnavailable.tr,
+          );
+        } on StateError catch (error) {
+          RpSnackbar.error(message: error.message);
+        } on FormatException catch (error) {
+          RpSnackbar.error(message: error.message);
+        }
+        return;
+      }
+
+      if (matchesFullscreenStretchShortcut(
+        pressedKey: currentKey,
+        configuredKey: keyBindings['toggle_fullscreen_stretch'],
+        controlPressed: isCtrlPressed,
+        altPressed: isAltPressed,
+        shiftPressed: isShiftPressed,
+        textInputFocused: isTextInputFocused,
+      )) {
+        await WindowActionsController.to.toggleFullscreenStretch();
+        return;
+      }
 
       if (!isTextInputFocused && !isAltPressed && !isShiftPressed) {
         if (!isCtrlPressed && currentKey == keyBindings['close_playback']) {
@@ -159,6 +211,14 @@ class KeyboardController extends GetxController {
           await VideoProcessingController.to.cycleVideoBottomMargin();
           return;
         }
+      }
+      if (!isTextInputFocused &&
+          isCtrlPressed &&
+          !isAltPressed &&
+          !isShiftPressed &&
+          currentKey == keyBindings['toggle_video_deinterlace']) {
+        await VideoProcessingController.to.toggleDeinterlacing();
+        return;
       }
       if (!isTextInputFocused &&
           !isCtrlPressed &&
@@ -267,6 +327,13 @@ class KeyboardController extends GetxController {
           SubtitleController.to.loadSubtitle();
           return;
         }
+        if (isAltPressed &&
+            !isCtrlPressed &&
+            !isShiftPressed &&
+            currentKey == keyBindings['cycle_subtitle_track']) {
+          await SubtitleController.to.cycleSubtitleTrack();
+          return;
+        }
         if (isCtrlPressed &&
             isAltPressed &&
             currentKey == keyBindings['reload_subtitle']) {
@@ -285,10 +352,7 @@ class KeyboardController extends GetxController {
             currentKey == keyBindings['open_video_device']) {
           final context = Get.context;
           if (context != null) {
-            LinuxMediaInputDialog.showVideoDevices(
-              context,
-              analogTuner: false,
-            );
+            LinuxMediaInputDialog.showVideoDevices(context, analogTuner: false);
           }
           return;
         }
@@ -298,10 +362,7 @@ class KeyboardController extends GetxController {
             currentKey == keyBindings['open_analog_tv']) {
           final context = Get.context;
           if (context != null) {
-            LinuxMediaInputDialog.showVideoDevices(
-              context,
-              analogTuner: true,
-            );
+            LinuxMediaInputDialog.showVideoDevices(context, analogTuner: true);
           }
           return;
         }
@@ -411,36 +472,18 @@ class KeyboardController extends GetxController {
         final videoColorActions = <String, Future<void> Function()>{
           'toggle_video_color_controls': () =>
               VideoProcessingController.to.toggleColorControls(),
-          'decrease_video_brightness': () =>
-              VideoProcessingController.to.adjustColor(
-                VideoColorControl.brightness,
-                -1,
-              ),
-          'increase_video_brightness': () =>
-              VideoProcessingController.to.adjustColor(
-                VideoColorControl.brightness,
-                1,
-              ),
-          'decrease_video_contrast': () =>
-              VideoProcessingController.to.adjustColor(
-                VideoColorControl.contrast,
-                -1,
-              ),
-          'increase_video_contrast': () =>
-              VideoProcessingController.to.adjustColor(
-                VideoColorControl.contrast,
-                1,
-              ),
-          'decrease_video_saturation': () =>
-              VideoProcessingController.to.adjustColor(
-                VideoColorControl.saturation,
-                -1,
-              ),
-          'increase_video_saturation': () =>
-              VideoProcessingController.to.adjustColor(
-                VideoColorControl.saturation,
-                1,
-              ),
+          'decrease_video_brightness': () => VideoProcessingController.to
+              .adjustColor(VideoColorControl.brightness, -1),
+          'increase_video_brightness': () => VideoProcessingController.to
+              .adjustColor(VideoColorControl.brightness, 1),
+          'decrease_video_contrast': () => VideoProcessingController.to
+              .adjustColor(VideoColorControl.contrast, -1),
+          'increase_video_contrast': () => VideoProcessingController.to
+              .adjustColor(VideoColorControl.contrast, 1),
+          'decrease_video_saturation': () => VideoProcessingController.to
+              .adjustColor(VideoColorControl.saturation, -1),
+          'increase_video_saturation': () => VideoProcessingController.to
+              .adjustColor(VideoColorControl.saturation, 1),
           'decrease_video_hue': () => VideoProcessingController.to.adjustColor(
                 VideoColorControl.hue,
                 -1,

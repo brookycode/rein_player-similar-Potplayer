@@ -168,6 +168,45 @@ class SubtitleController extends GetxController {
     return parts.join(' - ');
   }
 
+  static SubtitleTrack? nextSubtitleTrack({
+    required List<SubtitleTrack> availableTracks,
+    required SubtitleTrack? currentTrack,
+    required bool supportsAutomaticTrack,
+  }) {
+    final noTrackId = SubtitleTrack.no().id;
+    final tracks = <SubtitleTrack>[
+      if (supportsAutomaticTrack) SubtitleTrack.auto(),
+      ...availableTracks.where(
+        (track) => track.id != SubtitleTrack.auto().id && track.id != noTrackId,
+      ),
+      SubtitleTrack.no(),
+    ];
+    if (!supportsAutomaticTrack && tracks.length == 1) return null;
+
+    final currentIndex = tracks.indexWhere(
+      (track) => track.id == currentTrack?.id,
+    );
+    return tracks[(currentIndex + 1) % tracks.length];
+  }
+
+  Future<void> cycleSubtitleTrack() async {
+    if (!_requireSubtitleControls()) return;
+    final isMpv = SettingsController.to.settings.playbackBackend ==
+        PlaybackBackendKind.mpv;
+    final nextTrack = nextSubtitleTrack(
+      availableTracks: availableSubtitleTracks,
+      currentTrack: currentSubtitleTrack.value,
+      supportsAutomaticTrack: isMpv,
+    );
+    if (nextTrack == null) {
+      RpSnackbar.info(message: LocaleKeys.menuNoAdditionalTracks.tr);
+    } else if (nextTrack.id == SubtitleTrack.no().id) {
+      await disableSubtitle();
+    } else {
+      await selectSubtitleTrack(nextTrack);
+    }
+  }
+
   Future<void> selectAutomaticSubtitleTrack() {
     if (SettingsController.to.settings.playbackBackend !=
         PlaybackBackendKind.mpv) {
@@ -495,7 +534,7 @@ class SubtitleController extends GetxController {
     if (!_requireMpvBackend()) return;
     final result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      allowedExtensions: ['srt', 'vtt'],
+      allowedExtensions: ['srt', 'vtt', 'ass', 'ssa'],
       allowMultiple: true,
     );
     final paths = result?.files.map((file) => file.path).whereType<String>();

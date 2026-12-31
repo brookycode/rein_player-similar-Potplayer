@@ -6,6 +6,7 @@ class RpKeysConstants {
   static const String defaultAlbumKey = "default_album";
 
   static const String settingsKey = "settingsKey";
+  static const String miscPresetsKey = "miscPresetsKey";
 
   /// language
   static const String languageKey = "languageKey";
@@ -79,6 +80,7 @@ class RpKeysConstants {
   static const String rememberAudioPlaybackPositionsKey =
       "rememberAudioPlaybackPositionsKey";
   static const String showBookmarkMarkersKey = "showBookmarkMarkersKey";
+  static const String showBookmarkListInMenuKey = "showBookmarkListInMenuKey";
   static const String promptBeforeAddingBookmarkKey =
       "promptBeforeAddingBookmarkKey";
   static const String deleteBookmarkAfterJumpKey = "deleteBookmarkAfterJumpKey";
@@ -88,6 +90,9 @@ class RpKeysConstants {
   static const String audioTimeStretchModeKey = "audioTimeStretchModeKey";
   static const String hideMouseCursorDuringPlaybackKey =
       "hideMouseCursorDuringPlaybackKey";
+  static const String playerIdleLogoPathKey = "playerIdleLogoPathKey";
+  static const String playerIdleLogoPositionKey = "playerIdleLogoPositionKey";
+  static const String stayOnTopModeKey = "stayOnTopModeKey";
   static const String seamlessPlaybackKey = "seamlessPlaybackKey";
   static const String pauseWhenSeekingWithMouseKey =
       "pauseWhenSeekingWithMouseKey";
@@ -125,6 +130,10 @@ class RpKeysConstants {
   static const String audioPitchPercentKey = "audioPitchPercentKey";
   static const String mpvCustomVideoFilterKey = "mpvCustomVideoFilterKey";
   static const String mpvCustomAudioFilterKey = "mpvCustomAudioFilterKey";
+  static const String mpvCustomVideoFilterEnabledKey =
+      "mpvCustomVideoFilterEnabledKey";
+  static const String mpvCustomAudioFilterEnabledKey =
+      "mpvCustomAudioFilterEnabledKey";
   static const String gstreamerVideoSinkKey = "gstreamerVideoSinkKey";
   static const String gstreamerVideoShaderKey = "gstreamerVideoShaderKey";
   static const String gstreamerVideoShaderPathKey =

@@ -537,10 +537,78 @@ class LocaleKeys {
   static const menuPlayback = 'menu.playback';
   static const menuPreviousItem = 'menu.previousItem';
   static const menuNextItem = 'menu.nextItem';
+  static const menuSkins = 'menu.skins';
+  static const menuSetIdleLogo = 'menu.setIdleLogo';
+  static const menuClearIdleLogo = 'menu.clearIdleLogo';
+  static const menuIdleLogoPosition = 'menu.idleLogoPosition';
+  static const menuIdleLogoCenter = 'menu.idleLogoCenter';
+  static const menuIdleLogoTile = 'menu.idleLogoTile';
+  static const menuIdleLogoStretch = 'menu.idleLogoStretch';
+  static const menuIdleLogoFit = 'menu.idleLogoFit';
+  static const menuIdleLogoUpdated = 'menu.idleLogoUpdated';
+  static const menuIdleLogoInvalid = 'menu.idleLogoInvalid';
+  static const menuIdleLogoTooLarge = 'menu.idleLogoTooLarge';
+  static const menuIdleLogoLoadFailed = 'menu.idleLogoLoadFailed';
+  static const menuIdleLogoOperationFailed = 'menu.idleLogoOperationFailed';
+  static const menuMisc = 'menu.misc';
+  static const menuStayOnTop = 'menu.stayOnTop';
+  static const menuStayOnTopNever = 'menu.stayOnTopNever';
+  static const menuStayOnTopWhenMediaOpen = 'menu.stayOnTopWhenMediaOpen';
+  static const menuStayOnTopAlways = 'menu.stayOnTopAlways';
+  static const menuStayOnTopWhilePlaying = 'menu.stayOnTopWhilePlaying';
+  static const menuStayOnTopUpdateFailed = 'menu.stayOnTopUpdateFailed';
+  static const miscPresetManager = 'miscPreset.manager';
+  static const miscPresetAdd = 'miscPreset.add';
+  static const miscPresetDuplicate = 'miscPreset.duplicate';
+  static const miscPresetActivate = 'miscPreset.activate';
+  static const miscPresetMoveUp = 'miscPreset.moveUp';
+  static const miscPresetMoveDown = 'miscPreset.moveDown';
+  static const miscPresetRename = 'miscPreset.rename';
+  static const miscPresetDelete = 'miscPreset.delete';
+  static const miscPresetUpdateCurrent = 'miscPreset.updateCurrent';
+  static const miscPresetAutoRule = 'miscPreset.autoRule';
+  static const miscPresetAutoRuleEnabled = 'miscPreset.autoRuleEnabled';
+  static const miscPresetNoRule = 'miscPreset.noRule';
+  static const miscPresetNoPresets = 'miscPreset.noPresets';
+  static const miscPresetName = 'miscPreset.name';
+  static const miscPresetDefaultName = 'miscPreset.defaultName';
+  static const miscPresetNamePrompt = 'miscPreset.namePrompt';
+  static const miscPresetNameInvalid = 'miscPreset.nameInvalid';
+  static const miscPresetRuleTitle = 'miscPreset.ruleTitle';
+  static const miscPresetRuleHelp = 'miscPreset.ruleHelp';
+  static const miscPresetFileNameContains = 'miscPreset.fileNameContains';
+  static const miscPresetDuration = 'miscPreset.duration';
+  static const miscPresetMinDuration = 'miscPreset.minDuration';
+  static const miscPresetMaxDuration = 'miscPreset.maxDuration';
+  static const miscPresetVideoWidth = 'miscPreset.videoWidth';
+  static const miscPresetMinWidth = 'miscPreset.minWidth';
+  static const miscPresetMaxWidth = 'miscPreset.maxWidth';
+  static const miscPresetVideoHeight = 'miscPreset.videoHeight';
+  static const miscPresetMinHeight = 'miscPreset.minHeight';
+  static const miscPresetMaxHeight = 'miscPreset.maxHeight';
+  static const miscPresetFps = 'miscPreset.fps';
+  static const miscPresetMinFps = 'miscPreset.minFps';
+  static const miscPresetMaxFps = 'miscPreset.maxFps';
+  static const miscPresetAspectRatio = 'miscPreset.aspectRatio';
+  static const miscPresetMinAspectRatio = 'miscPreset.minAspectRatio';
+  static const miscPresetMaxAspectRatio = 'miscPreset.maxAspectRatio';
+  static const miscPresetStorageCorrupt = 'miscPreset.storageCorrupt';
+  static const miscPresetResetStorage = 'miscPreset.resetStorage';
+  static const miscPresetResetConfirm = 'miscPreset.resetConfirm';
+  static const miscPresetDeleteConfirm = 'miscPreset.deleteConfirm';
+  static const miscPresetUpdateConfirm = 'miscPreset.updateConfirm';
+  static const miscPresetRuleInvalid = 'miscPreset.ruleInvalid';
+  static const miscPresetOperationFailed = 'miscPreset.operationFailed';
+  static const miscPresetActivated = 'miscPreset.activated';
+  static const miscPresetAutoActivated = 'miscPreset.autoActivated';
+  static const miscPresetMetadataUnavailable = 'miscPreset.metadataUnavailable';
+  static const miscPresetRestartNotice = 'miscPreset.restartNotice';
   static const menuWindowSize = 'menu.windowSize';
   static const menuMinimize = 'menu.minimize';
   static const menuMaximizeRestore = 'menu.maximizeRestore';
   static const menuFullscreen = 'menu.fullscreen';
+  static const menuFullscreenKeepAspect = 'menu.fullscreenKeepAspect';
+  static const menuFullscreenStretch = 'menu.fullscreenStretch';
   static const menuExitFullscreen = 'menu.exitFullscreen';
   static const menuControlPanel = 'menu.controlPanel';
   static const controlPanelVolume = 'controlPanel.volume';
@@ -556,6 +624,7 @@ class LocaleKeys {
       'controlPanel.unavailableAudioOutput';
   static const controlPanelSystemVolumeUnavailable =
       'controlPanel.systemVolumeUnavailable';
+  static const kbdSystemVolumeLinuxOnly = 'kbd.systemVolumeLinuxOnly';
   static const controlPanelRefreshAudioOutputs =
       'controlPanel.refreshAudioOutputs';
   static const controlPanelBrightness = 'controlPanel.brightness';
@@ -565,6 +634,14 @@ class LocaleKeys {
   static const controlPanelReset = 'controlPanel.reset';
   static const controlPanelPlaybackSpeed = 'controlPanel.playbackSpeed';
   static const menuVideo = 'menu.video';
+  static const menuEnableCustomMpvVideoFilter =
+      'menu.enableCustomMpvVideoFilter';
+  static const menuDisableCustomMpvVideoFilter =
+      'menu.disableCustomMpvVideoFilter';
+  static const menuEnableCustomMpvAudioFilter =
+      'menu.enableCustomMpvAudioFilter';
+  static const menuDisableCustomMpvAudioFilter =
+      'menu.disableCustomMpvAudioFilter';
   static const menuMpvHardwareDecoding = 'menu.mpvHardwareDecoding';
   static const menuMpvHardwareDecodingOff = 'menu.mpvHardwareDecodingOff';
   static const menuMpvHardwareDecodingAutoSafe =
@@ -781,6 +858,8 @@ class LocaleKeys {
   static const menuVideoTranspose = 'menu.videoTranspose';
   static const menuVideoTransverse = 'menu.videoTransverse';
   static const menuVideoDeinterlace = 'menu.videoDeinterlace';
+  static const videoDeinterlaceBackendRequired =
+      'video.deinterlaceBackendRequired';
   static const menuColorAdjustments = 'menu.colorAdjustments';
   static const menuDisableRestoreColorControls =
       'menu.disableRestoreColorControls';
@@ -799,6 +878,7 @@ class LocaleKeys {
   static const menuDisableSubtitle = 'menu.disableSubtitle';
   static const menuSubtitleTrack = 'menu.subtitleTrack';
   static const menuSubtitleTrackAuto = 'menu.subtitleTrackAuto';
+  static const menuCycleSubtitle = 'menu.cycleSubtitle';
   static const menuSubtitleSync = 'menu.subtitleSync';
   static const menuSubtitleSyncEarlier = 'menu.subtitleSyncEarlier';
   static const menuSubtitleSyncLater = 'menu.subtitleSyncLater';
@@ -978,6 +1058,7 @@ class LocaleKeys {
   static const menuBookmarks = 'menu.bookmarks';
   static const menuAddBookmark = 'menu.addBookmark';
   static const menuShowBookmarks = 'menu.showBookmarks';
+  static const menuShowBookmarkListInMenu = 'menu.showBookmarkListInMenu';
   static const menuNextBookmark = 'menu.nextBookmark';
   static const menuPreviousBookmark = 'menu.previousBookmark';
   static const menuClearAllBookmarks = 'menu.clearAllBookmarks';
@@ -1271,9 +1352,13 @@ class LocaleKeys {
   static const keyboardHoldCtrl = 'keyboard.holdCtrl';
   static const keyboardHoldAlt = 'keyboard.holdAlt';
   static const keyboardHoldCtrlAlt = 'keyboard.holdCtrlAlt';
+  static const keyboardHoldCtrlAltShift = 'keyboard.holdCtrlAltShift';
   static const keyboardPressKeyFor = 'keyboard.pressKeyFor';
   static const kbdPlayPause = 'kbd.playPause';
   static const kbdEnterFullscreen = 'kbd.enterFullscreen';
+  static const kbdFullscreenStretch = 'kbd.fullscreenStretch';
+  static const fullscreenStretchUnavailableWithExternalSink =
+      'fullscreen.stretchUnavailableWithExternalSink';
   static const kbdToggleMaximize = 'kbd.toggleMaximize';
   static const kbdSeekBackward = 'kbd.seekBackward';
   static const kbdSeekForward = 'kbd.seekForward';
@@ -1325,12 +1410,14 @@ class LocaleKeys {
   static const kbdDecreaseVideoHue = 'kbd.decreaseVideoHue';
   static const kbdIncreaseVideoHue = 'kbd.increaseVideoHue';
   static const kbdCycleVideoBottomMargin = 'kbd.cycleVideoBottomMargin';
+  static const kbdToggleVideoDeinterlace = 'kbd.toggleVideoDeinterlace';
   static const kbdOpenUrl = 'kbd.openUrl';
   static const kbdOpenFolder = 'kbd.openFolder';
   static const kbdOpenRemote = 'kbd.openRemote';
   static const kbdOpenClipboard = 'kbd.openClipboard';
   static const kbdReopenCurrentItem = 'kbd.reopenCurrentItem';
   static const kbdLoadSubtitle = 'kbd.loadSubtitle';
+  static const kbdCycleSubtitleTrack = 'kbd.cycleSubtitleTrack';
   static const kbdReloadSubtitle = 'kbd.reloadSubtitle';
   static const kbdToggleSubtitleBold = 'kbd.toggleSubtitleBold';
   static const kbdIncreaseSubtitleSize = 'kbd.increaseSubtitleSize';
@@ -1339,6 +1426,7 @@ class LocaleKeys {
   static const kbdBrowserWindow = 'kbd.browserWindow';
   static const kbdOpenControlPanel = 'kbd.openControlPanel';
   static const kbdToggleAudioEqualizer = 'kbd.toggleAudioEqualizer';
+  static const kbdIncreaseSystemVolume = 'kbd.increaseSystemVolume';
   static const kbdOpenMenuNavigator = 'kbd.openMenuNavigator';
   static const kbdOpenSubtitleNavigator = 'kbd.openSubtitleNavigator';
   static const kbdScreenCaptureSettings = 'kbd.screenCaptureSettings';

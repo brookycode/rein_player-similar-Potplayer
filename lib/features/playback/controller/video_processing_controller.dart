@@ -375,6 +375,18 @@ class VideoProcessingController extends GetxController {
     }
   }
 
+  Future<void> toggleDeinterlacing() async {
+    final backend = SettingsController.to.settings.playbackBackend;
+    if (backend != PlaybackBackendKind.mpv &&
+        backend != PlaybackBackendKind.gstreamer) {
+      RpSnackbar.warning(
+        message: LocaleKeys.videoDeinterlaceBackendRequired.tr,
+      );
+      return;
+    }
+    await updateVideoTransform(deinterlace: !deinterlaceEnabled.value);
+  }
+
   Future<void> updateMpvVideoPanScan({
     required double zoom,
     required double panX,
@@ -1268,17 +1280,25 @@ class VideoProcessingController extends GetxController {
     return 'lavfi=[$trimmed]';
   }
 
-  Future<void> applyMpvCustomVideoFilter(String filter) => _applyMpvFilter(
+  Future<void> applyMpvCustomVideoFilter(
+    String filter, {
+    bool enabled = true,
+  }) =>
+      _applyMpvFilter(
         name: 'reinplayer-custom-video',
         graph: mpvCustomFilterGraph(filter),
-        enabled: filter.trim().isNotEmpty,
+        enabled: enabled && filter.trim().isNotEmpty,
         filterType: 'vf',
       );
 
-  Future<void> applyMpvCustomAudioFilter(String filter) => _applyMpvFilter(
+  Future<void> applyMpvCustomAudioFilter(
+    String filter, {
+    bool enabled = true,
+  }) =>
+      _applyMpvFilter(
         name: 'reinplayer-custom-audio',
         graph: mpvCustomFilterGraph(filter),
-        enabled: filter.trim().isNotEmpty,
+        enabled: enabled && filter.trim().isNotEmpty,
         filterType: 'af',
       );
 
@@ -1781,9 +1801,11 @@ class VideoProcessingController extends GetxController {
         );
         await applyMpvCustomVideoFilter(
           audioSettings.mpvCustomVideoFilter,
+          enabled: audioSettings.mpvCustomVideoFilterEnabled,
         );
         await applyMpvCustomAudioFilter(
           audioSettings.mpvCustomAudioFilter,
+          enabled: audioSettings.mpvCustomAudioFilterEnabled,
         );
         if (mpvIccProfilePath.value.isNotEmpty) {
           if (await File(mpvIccProfilePath.value).exists()) {

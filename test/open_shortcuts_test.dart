@@ -55,6 +55,7 @@ void main() {
     expect(bindings['open_clipboard'], LogicalKeyboardKey.keyV);
     expect(bindings['reopen_current_item'], LogicalKeyboardKey.keyY);
     expect(bindings['load_subtitle'], LogicalKeyboardKey.keyO);
+    expect(bindings['cycle_subtitle_track'], LogicalKeyboardKey.keyL);
     expect(bindings['reload_subtitle'], LogicalKeyboardKey.keyY);
     expect(bindings['toggle_subtitle_bold'], LogicalKeyboardKey.keyB);
     expect(bindings['increase_subtitle_size'], LogicalKeyboardKey.pageUp);
@@ -63,6 +64,10 @@ void main() {
     expect(bindings['open_browser_window'], LogicalKeyboardKey.f9);
     expect(bindings['open_control_panel'], LogicalKeyboardKey.f7);
     expect(bindings['toggle_audio_equalizer'], LogicalKeyboardKey.keyE);
+    expect(
+      bindings['increase_system_volume'],
+      LogicalKeyboardKey.arrowUp,
+    );
     expect(bindings['open_menu_navigator'], LogicalKeyboardKey.f12);
     expect(bindings['open_subtitle_navigator'], LogicalKeyboardKey.keyS);
     expect(
@@ -92,6 +97,10 @@ void main() {
       bindings['cycle_video_bottom_margin'],
       LogicalKeyboardKey.keyB,
     );
+    expect(
+      bindings['toggle_video_deinterlace'],
+      LogicalKeyboardKey.keyI,
+    );
     expect(bindings['sort_playlist_ascending'], LogicalKeyboardKey.digit1);
     expect(bindings['sort_playlist_descending'], LogicalKeyboardKey.digit2);
     expect(bindings['sort_playlist_by_name'], LogicalKeyboardKey.digit4);
@@ -107,6 +116,25 @@ void main() {
       bindings['remove_missing_playlist_items'],
       LogicalKeyboardKey.keyT,
     );
+  });
+
+  test('custom filter enablement changes without clearing the saved graph',
+      () async {
+    final controller = SettingsController()
+      ..settings = Settings(
+        mpvCustomVideoFilter: 'eq=contrast=1.1',
+        mpvCustomAudioFilter: 'volume=0.8',
+      );
+
+    await controller.updateMpvCustomFilters(
+      videoFilterEnabled: false,
+      audioFilterEnabled: false,
+    );
+
+    expect(controller.settings.mpvCustomVideoFilter, 'eq=contrast=1.1');
+    expect(controller.settings.mpvCustomAudioFilter, 'volume=0.8');
+    expect(controller.settings.mpvCustomVideoFilterEnabled, isFalse);
+    expect(controller.settings.mpvCustomAudioFilterEnabled, isFalse);
   });
 
   test('deleting a URL history entry preserves the other URLs', () async {
@@ -544,6 +572,62 @@ void main() {
       isNull,
     );
   });
+
+  test('subtitle cycling uses its remappable Alt+L binding', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyL,
+        action: 'cycle_subtitle_track',
+      ),
+      'cycle_subtitle_track',
+    );
+  });
+
+  test('video deinterlacing uses a distinct remappable Ctrl+I binding', () {
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyI,
+        action: 'toggle_video_deinterlace',
+      ),
+      'toggle_video_deinterlace',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.keyI,
+        action: 'decrease_video_hue',
+      ),
+      'decrease_video_hue',
+    );
+  });
+
+  test(
+    'system volume increase keeps a distinct remappable Ctrl+Alt+Shift chord',
+    () {
+      final controller = KeyboardPreferencesController()
+        ..keyBindings.addAll(KeyboardPreferencesController.defaultBindings);
+
+      expect(
+        controller.getActionForKey(
+          LogicalKeyboardKey.arrowUp,
+          action: 'increase_system_volume',
+        ),
+        'increase_system_volume',
+      );
+      expect(
+        controller.getActionForKey(
+          LogicalKeyboardKey.arrowUp,
+          action: 'volume_up',
+        ),
+        'volume_up',
+      );
+    },
+  );
 
   test('Ctrl+F12 is the remappable Menu Navigator shortcut', () {
     final controller = KeyboardPreferencesController()

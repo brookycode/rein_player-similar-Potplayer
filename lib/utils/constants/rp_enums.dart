@@ -68,6 +68,20 @@ enum DiscResumeBehavior {
   startFromBeginning,
 }
 
+enum SkinLogoPosition {
+  center,
+  tile,
+  stretch,
+  fit,
+}
+
+enum StayOnTopMode {
+  never,
+  whenMediaOpen,
+  always,
+  whilePlaying,
+}
+
 enum SubtitleAutoLoadMode {
   off,
   exact,

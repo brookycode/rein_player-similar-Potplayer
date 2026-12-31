@@ -56,14 +56,15 @@ features and are inventoried in their respective feature groups.
   and navigation. The editor now provides list/grid thumbnails, current-file
   or current-playlist filtering, search, name/time editing, batch time shifts,
   delete, and manual Up/Down ordering. Prompt-before-add, delete after
-  jumping, and optional sidecar storage are settings. PotPlayer bookmark
+  jumping, optional sidecar storage, and showing current bookmarks in this
+  menu are settings. The bookmark-list option defaults on and each listed item
+  jumps to its saved timestamp. PotPlayer bookmark
   sections are read and written as UTF-16LE with BOM, CRLF, millisecond
   positions, `index=milliseconds*title*` records, the trailing next-index slot,
   and a final blank line. Import retains millisecond precision and duplicate
   timestamps. Existing `[PlayRepeat]` and other sections are preserved when
   updating bookmarks or A-B data; older Rein Player UTF-8 sidecars remain
-  readable. Bookmark type titles and showing the complete bookmark list
-  directly in the Playback menu remain gaps.
+  readable. Bookmark type titles remain a gap.
 
 ## Pages 7–9: Jump (to)
 
@@ -398,7 +399,7 @@ Windows priority or shell deletion to Linux process/nuke operations.
 | Jump submenu, frame/keyframe, exact-time dialog, subtitle position and scene browsers | Sebagian | Time jump/dialog, relative positions, remappable `G`, and Linux/mpv frame-step are implemented. Linux local-file keyframes are indexed by ffprobe and sought through all three backends; scene categories include chapter, bookmark, subtitle cue, and keyframe. Remote keyframe indexing and subtitle-position shortcut parity are not claimed. |
 | Playback-rate step controls | Sebagian | Backend rate controls and reset/direct choices exist; persistence is opt-in. mpv offers pitch preservation, pitch shifting, Rubber Band, and FFmpeg `atempo`; GStreamer/VLC keep native rate behavior. |
 | Time-based intro/outro and chapter navigation | Sebagian | Intro/outro values and per-backend chapter navigation remain; custom intervals support forward skipping and optional reverse-seek skipping. Reverse-speed playback and chapter-title matching in Skip Setup remain absent. |
-| Bookmark storage and editor | Sebagian (editor expanded) | Existing per-video storage now supports file/playlist filter, search, rename, time edit, selected batch shift, delete, thumbnails, auto-delete, prompt, manual sort, and PotPlayer-format PBF read/write. UTF-16 fixtures cover encoding, millisecond positions, duplicate times, and section preservation; a real PotPlayer-exported file is still needed to verify external compatibility. Bookmark-type titles and full menu listing remain absent. |
+| Bookmark storage and editor | Sebagian (editor expanded) | Existing per-video storage now supports file/playlist filter, search, rename, time edit, selected batch shift, delete, thumbnails, auto-delete, prompt, manual sort, and PotPlayer-format PBF read/write. An enabled-by-default menu option lists current bookmarks directly and jumps to the selected timestamp. UTF-16 fixtures cover encoding, millisecond positions, duplicate times, and section preservation; a real PotPlayer-exported file is still needed to verify external compatibility. Bookmark-type titles remain absent. |
 | A-B segment playback | Sebagian | Segment duration/count/delay/title/import/export remain; temporary mpv-only quick-repeat and A/B point nudging are added. Subtitle-cue and marked-section repeat now use the shared position/seek path with persisted independent loop/delay/shift/advance settings. General A-B still uses its existing per-segment policy, not a second global settings group. |
 | Playlist/current-item repeat and shuffle | Ada (with different surface) | Off/playlist/current-item repeat and persistent random-next policy work; separate stream-level video/audio repeat/shuffle are absent. |
 | Seamless transition | Sebagian | Opt-in mpv, GStreamer, and VLC next-item queues are reconciled with the app playlist; VLC uses libVLC media-list playback. No multi-file preload/combine controls or universal gapless guarantee. |

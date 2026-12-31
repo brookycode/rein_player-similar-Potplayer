@@ -42,7 +42,7 @@ tracks the Open submenu and its related dialogs.
 | Open Blu-ray files (*.MPLS)... | — | Selects an MPLS file and locates its containing `BDMV` root. mpv opens the selected numeric playlist ID directly using `bd://mpls/<ID>`; VLC retains its disc-level title behavior and cannot guarantee the exact playlist. |
 | Load Subtitle... | Alt+O | Loads SRT/VTT/ASS/SSA subtitles with the mpv backend. |
 | Add Subtitle... | — | Existing subtitle-load action is available in the Subtitles menu. |
-| Combine Subtitle... | — | Combines multiple SRT/WebVTT files into one time-sorted SRT track with mpv. ASS/SSA combination is not implemented. |
+| Combine Subtitle... | — | Combines multiple SRT, WebVTT, ASS, or SSA files into one time-sorted SRT track with mpv. ASS/SSA dialogue is converted to plain text; inline override styling is not preserved. |
 | Reload Subtitle | Ctrl+Alt+Y | Reloads the last subtitle file loaded in the current app session (mpv backend). |
 | Reopen Current/Last Item | Ctrl+Y | Reopens the active media item, the most recently successfully loaded item from the current session, or the last successfully loaded absolute local path after an app restart. URL and other scheme-based sources are not persisted. |
 | Load External Audio... | — | Existing action; available with the mpv backend. |
@@ -183,8 +183,9 @@ the URL as media.
   loading requires mpv. Reload Subtitle re-fetches the last remote subtitle
   URL; changing media clears that remote reload target. No apt package was
   added (`http` is already an application dependency).
-- Subtitle combination currently supports SRT and WebVTT only, and is limited
-  to the mpv backend.
+- Subtitle combination accepts SRT, WebVTT, ASS, and SSA, and is limited to the
+  mpv backend. ASS/SSA dialogue and timestamps are converted to SRT; inline
+  override styling and non-dialogue event effects are not preserved.
 - DVB opens the selected service without changing the user's persisted playback
   backend. `dvbv5-zap --record --all-pids` feeds both the EIT parser and FFmpeg;
   FFmpeg stream-copies the selected program into four-second MPEG-TS segments.

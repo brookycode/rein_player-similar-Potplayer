@@ -32,7 +32,7 @@ menunjukkan halaman yang memuat lebih dari satu menu/dialog atau toolbar.
 | 97–123 | Browser/toolbar: sync, navigasi cue, edit, insert/delete, pilihan track, serta saving |
 
 Fitur yang bertumpang-tindih digabung di gap analysis: menu utama juga tampak
-di `Main.pdf` pp. 3–14; tab Subtitles Browser ada di `Tools.pdf` p. 6;
+di Main screenshots 3–14; tab Subtitles Browser ada di `Tools.pdf` p. 6;
 pengulangan bagian subtitle ada di `Playback.pdf` pp. 57–59; dan alur buka
 subtitle juga dirujuk `Open.pdf` p. 1. Rujukan ini bukan implementasi tambahan
 yang terpisah.
@@ -369,8 +369,11 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
     styling tersedia pada jalur mpv di
   [`video_screen.dart`](../../lib/features/playback/views/video_screen.dart).
 - Menu Linux sekarang menampilkan track subtitle yang tersedia dan pilihan
-  otomatis pada mpv, serta tindakan sync ±0,5/±5/±50 detik dan reset pada
-  ketiga backend. Tombol dan shortcut lama tetap ±0,5 detik. mpv memakai `sub-delay`; GStreamer memakai properti playbin
+  otomatis pada mpv, serta tindakan **Cycle Subtitle** (`Alt+L`) yang berputar
+  melalui track hingga disabled dan kembali ke awal. Pintasan siklus dapat
+  di-remap. Menu juga menawarkan sync ±0,5/±5/±50 detik dan reset pada ketiga
+  backend. Tombol dan shortcut lama tetap ±0,5 detik. mpv memakai `sub-delay`;
+  GStreamer memakai properti playbin
   `current-text`/`subtitle-offset`; VLC memakai API libVLC `spu`/`spu_delay`.
   Menu ada di
   [`menu_items.dart`](../../lib/features/settings/views/menu/menu_items.dart),
@@ -389,9 +392,9 @@ dan toolbar. Tooltip toolbar (pp. 97–104, 108–113) menunjukkan:
   Opsi **Reload selected subtitle when changed** default nonaktif dan
   memantau file subtitle eksternal yang dimuat manual (termasuk file gabungan)
   selama mpv aktif dan track itu dipilih.
-- Shortcut aplikasi yang terkait: load subtitle `Alt+O`, reload `Ctrl+Alt+Y`,
-  dan toggle subtitle `H` (konfigurasi default yang dapat di-remap); berbeda
-  dari sebagian shortcut PotPlayer pada p. 1.
+- Shortcut aplikasi yang terkait: load subtitle `Alt+O`, siklus track `Alt+L`,
+  reload `Ctrl+Alt+Y`, dan toggle subtitle `H` (konfigurasi default yang dapat
+  di-remap); berbeda dari sebagian shortcut PotPlayer pada p. 1.
 
 **Belum ada atau hanya sebagian:**
 

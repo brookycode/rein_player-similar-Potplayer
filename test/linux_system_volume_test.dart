@@ -46,6 +46,55 @@ void main() {
     ]);
   });
 
+  test('increasing system volume preserves relative channel levels', () async {
+    final calls = <List<String>>[];
+    final volume = LinuxSystemVolume(
+      runProcess: (executable, arguments) async {
+        calls.add([executable, ...arguments]);
+        if (arguments.first == 'get-sink-volume') {
+          return ProcessResult(
+            1,
+            0,
+            'front-left: 1 / 40% / 0.00 dB\n'
+                'front-right: 1 / 60% / 0.00 dB\n',
+            '',
+          );
+        }
+        return ProcessResult(1, 0, '', '');
+      },
+    );
+
+    await volume.increasePercent(5);
+
+    expect(calls, [
+      ['pactl', 'get-sink-volume', '@DEFAULT_SINK@'],
+      ['pactl', 'set-sink-volume', '@DEFAULT_SINK@', '44%', '66%'],
+    ]);
+  });
+
+  test('system volume increase does not lower a sink already at its cap',
+      () async {
+    final calls = <List<String>>[];
+    final volume = LinuxSystemVolume(
+      runProcess: (executable, arguments) async {
+        calls.add([executable, ...arguments]);
+        return ProcessResult(
+          1,
+          0,
+          'front-left: 1 / 100% / 0.00 dB\n'
+              'front-right: 1 / 100% / 0.00 dB\n',
+          '',
+        );
+      },
+    );
+
+    await volume.increasePercent(5);
+
+    expect(calls, [
+      ['pactl', 'get-sink-volume', '@DEFAULT_SINK@'],
+    ]);
+  });
+
   test('rejects malformed volume output and out-of-range values', () async {
     expect(
       () => LinuxSystemVolume.parseChannelVolumes('Volume: unavailable'),

@@ -123,7 +123,7 @@ unchecked on p. 13 and checked on p. 15.
   remains available separately.
 - **Control Panel distinction:** the surrounding menu shows Control Panel
   (F7). Rein Player now has Audio, Video, Subtitle, and Playback tabs, matching
-  the four-tab structure visible in `Main.pdf` pp. 15–18 and 25–48. The tabs
+  the four-tab structure visible in Main screenshots 15–18 and 25–48. The tabs
   reuse current track, volume, video-adjustment, subtitle, seek, speed, and
   A-B controls; the screenshot's full set of equalizer presets and detailed
   settings is not implemented. Do not treat this partial coverage as a reason

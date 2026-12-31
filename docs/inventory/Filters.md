@@ -14,7 +14,7 @@
 
 | Halaman | Konten/tab | Opsi/dialog/pilihan terlihat | Pintasan | Status Linux |
 |---:|---|---|---|---|
-| 1 | Menu `Filters` / start state | `Built-in DTV/TV Video Decoder`; `Manage filter` context | `Ctrl+F` | Menu entry absent in Rein Player; DTV/TV is Windows-specific |
+| 1 | Menu `Filters` / start state | `Built-in DTV/TV Video Decoder`; `Manage filter` context | `Ctrl+F` | Rein Player has a Filters root menu with persisted custom mpv video/audio graphs and enable/disable actions; DTV/TV and the PotPlayer filter manager are Windows-specific |
 | 2 | Menu/filter context state | Filter-related context list | — | No DirectShow equivalent |
 | 3 | Filter menu state | Filter context remains open | — | No exact Windows menu mapping |
 | 4 | `Filter Management > Built-in Transform Filter` | Built-in Video Transform Filter settings; Built-in Audio Transform Filter checked; stream switcher choices | — | Some Linux mpv/GStreamer alternatives exist, not the Windows built-in transform filter |
@@ -164,6 +164,9 @@
 
 - Rein Player now has a root `Filters` menu.
 - It exposes separate persisted custom mpv video and audio filter strings.
+- Each non-empty custom graph can be enabled or disabled from the Filters menu
+  without deleting the saved graph. Enablement is persisted separately, and
+  legacy custom graphs default to enabled to preserve their prior behavior.
 - Empty strings clear their respective filter and preserve normal playback.
 - Filter text is one line, limited to 4096 characters, and is either a direct
   `lavfi=[...]` graph or a simple graph wrapped automatically.
@@ -177,9 +180,12 @@
 
 1. Switch to mpv and open `Filters > Custom mpv video filter`.
 2. Apply `bwdif=mode=send_field` or a known benign filter to a test clip.
-   Confirm existing playback is changed only as requested and Clear removes it.
-3. Apply an audio filter such as `aformat=sample_rates=48000` and verify
-   playback restarts with the new audio format. Clear it and restore input rate.
+   Confirm existing playback is changed only as requested. Disable and
+   re-enable the graph from the Filters menu; confirm the saved text remains
+   available and the state persists after restarting. Clear removes the graph.
+3. Apply an audio filter such as `aformat=sample_rates=48000`; disable and
+   re-enable it without losing its graph text. Verify playback uses the new
+   audio format. Clear it and restore input rate.
 4. Use invalid filter syntax and confirm mpv/filter errors are visible rather
    than silently reported success.
 5. Switch to GStreamer or VLC and confirm custom filter actions report that

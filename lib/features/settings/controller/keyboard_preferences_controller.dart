@@ -20,6 +20,7 @@ class KeyboardPreferencesController extends GetxController {
   static const Map<String, LogicalKeyboardKey> defaultBindings = {
     'play_pause': LogicalKeyboardKey.space,
     'toggle_fullscreen': LogicalKeyboardKey.escape,
+    'toggle_fullscreen_stretch': LogicalKeyboardKey.enter,
     'toggle_maximize_window': LogicalKeyboardKey.enter,
     'seek_backward': LogicalKeyboardKey.arrowLeft,
     'seek_forward': LogicalKeyboardKey.arrowRight,
@@ -70,6 +71,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_clipboard': LogicalKeyboardKey.keyV, // With Ctrl
     'reopen_current_item': LogicalKeyboardKey.keyY, // With Ctrl
     'load_subtitle': LogicalKeyboardKey.keyO, // With Alt
+    'cycle_subtitle_track': LogicalKeyboardKey.keyL, // With Alt
     'reload_subtitle': LogicalKeyboardKey.keyY, // With Ctrl+Alt
     'toggle_subtitle_bold': LogicalKeyboardKey.keyB, // With Alt
     'increase_subtitle_size': LogicalKeyboardKey.pageUp, // With Alt
@@ -78,6 +80,7 @@ class KeyboardPreferencesController extends GetxController {
     'open_browser_window': LogicalKeyboardKey.f9,
     'open_control_panel': LogicalKeyboardKey.f7,
     'toggle_audio_equalizer': LogicalKeyboardKey.keyE, // With Shift
+    'increase_system_volume': LogicalKeyboardKey.arrowUp, // With Ctrl+Alt+Shift
     'close_playback': LogicalKeyboardKey.f4,
     'toggle_playlist_window': LogicalKeyboardKey.f6,
     'open_about': LogicalKeyboardKey.f1,
@@ -105,12 +108,14 @@ class KeyboardPreferencesController extends GetxController {
     'decrease_video_hue': LogicalKeyboardKey.keyI,
     'increase_video_hue': LogicalKeyboardKey.keyO,
     'cycle_video_bottom_margin': LogicalKeyboardKey.keyB,
+    'toggle_video_deinterlace': LogicalKeyboardKey.keyI, // With Ctrl
   };
 
   // Action descriptions for UI
   static Map<String, String> get actionDescriptions => {
         'play_pause': LocaleKeys.kbdPlayPause.tr,
         'toggle_fullscreen': LocaleKeys.kbdEnterFullscreen.tr,
+        'toggle_fullscreen_stretch': LocaleKeys.kbdFullscreenStretch.tr,
         'toggle_maximize_window': LocaleKeys.kbdToggleMaximize.tr,
         'seek_backward': LocaleKeys.kbdSeekBackward.tr,
         'seek_forward': LocaleKeys.kbdSeekForward.tr,
@@ -167,6 +172,7 @@ class KeyboardPreferencesController extends GetxController {
         'open_clipboard': LocaleKeys.kbdOpenClipboard.tr,
         'reopen_current_item': LocaleKeys.kbdReopenCurrentItem.tr,
         'load_subtitle': LocaleKeys.kbdLoadSubtitle.tr,
+        'cycle_subtitle_track': LocaleKeys.kbdCycleSubtitleTrack.tr,
         'reload_subtitle': LocaleKeys.kbdReloadSubtitle.tr,
         'toggle_subtitle_bold': LocaleKeys.kbdToggleSubtitleBold.tr,
         'increase_subtitle_size': LocaleKeys.kbdIncreaseSubtitleSize.tr,
@@ -175,6 +181,7 @@ class KeyboardPreferencesController extends GetxController {
         'open_browser_window': LocaleKeys.kbdBrowserWindow.tr,
         'open_control_panel': LocaleKeys.kbdOpenControlPanel.tr,
         'toggle_audio_equalizer': LocaleKeys.kbdToggleAudioEqualizer.tr,
+        'increase_system_volume': LocaleKeys.kbdIncreaseSystemVolume.tr,
         'close_playback': LocaleKeys.menuClosePlayback.tr,
         'toggle_playlist_window': LocaleKeys.menuPlaylist.tr,
         'open_about': LocaleKeys.menuAbout.tr,
@@ -203,6 +210,7 @@ class KeyboardPreferencesController extends GetxController {
         'decrease_video_hue': LocaleKeys.kbdDecreaseVideoHue.tr,
         'increase_video_hue': LocaleKeys.kbdIncreaseVideoHue.tr,
         'cycle_video_bottom_margin': LocaleKeys.kbdCycleVideoBottomMargin.tr,
+        'toggle_video_deinterlace': LocaleKeys.kbdToggleVideoDeinterlace.tr,
       };
 
   @override
@@ -213,12 +221,14 @@ class KeyboardPreferencesController extends GetxController {
 
   Future<void> loadKeyBindings() async {
     try {
-      final savedBindings =
-          storage.readData<Map>(RpKeysConstants.keyboardBindingsKey);
+      final savedBindings = storage.readData<Map>(
+        RpKeysConstants.keyboardBindingsKey,
+      );
 
       // Load shortcuts enabled state
-      final savedEnabled =
-          storage.readData<bool>(RpKeysConstants.keyboardShortcutsEnabledKey);
+      final savedEnabled = storage.readData<bool>(
+        RpKeysConstants.keyboardShortcutsEnabledKey,
+      );
       shortcutsEnabled.value = savedEnabled ?? true;
 
       if (savedBindings != null) {
@@ -309,7 +319,9 @@ class KeyboardPreferencesController extends GetxController {
     'big_seek_backward': 2,
     'big_seek_forward': 2,
     'toggle_audio_equalizer': 2,
+    'increase_system_volume': 7,
     'toggle_playlist': 1,
+    'toggle_fullscreen_stretch': 1,
     'open_playback_system_info': 1,
     'toggle_developer_log': 1,
     'toggle_keyboard_bindings': 1,
@@ -324,6 +336,7 @@ class KeyboardPreferencesController extends GetxController {
     'sort_playlist_by_duration': 1,
     'sort_playlist_by_modified_date': 1,
     'sort_playlist_randomly': 1,
+    'toggle_video_deinterlace': 1,
     'add_bookmark': 1,
     'add_ab_loop_segment': 1,
     'open_file': 1,
@@ -351,6 +364,7 @@ class KeyboardPreferencesController extends GetxController {
     'capture_pip_area2': 5,
     'open_remote': 4,
     'load_subtitle': 4,
+    'cycle_subtitle_track': 4,
     'add_current_item_to_favorites': 4,
     'toggle_subtitle_bold': 4,
     'increase_subtitle_size': 4,
@@ -405,7 +419,9 @@ class KeyboardPreferencesController extends GetxController {
   Future<void> toggleShortcuts(bool enabled) async {
     shortcutsEnabled.value = enabled;
     await storage.saveData(
-        RpKeysConstants.keyboardShortcutsEnabledKey, enabled);
+      RpKeysConstants.keyboardShortcutsEnabledKey,
+      enabled,
+    );
     update();
   }
 }
