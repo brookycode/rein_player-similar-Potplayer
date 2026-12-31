@@ -7,6 +7,7 @@ import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
 import 'package:rein_player/features/playback/models/video_audio_item.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/helpers/linux_power_source_reader.dart';
 import 'package:rein_player/features/settings/helpers/misc_preset_metadata_loader.dart';
 import 'package:rein_player/features/settings/models/misc_preset.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -22,6 +23,8 @@ class MiscPresetController extends GetxController {
   final RpLocalStorage _storage = RpLocalStorage();
   final MiscPresetMetadataLoader _metadataLoader =
       const MiscPresetMetadataLoader();
+  final LinuxPowerSourceReader _powerSourceReader =
+      const LinuxPowerSourceReader();
   final RxList<MiscPreset> presets = <MiscPreset>[].obs;
   final RxString activePresetId = ''.obs;
   final RxString loadError = ''.obs;
@@ -47,10 +50,8 @@ class MiscPresetController extends GetxController {
       throw StateError('A maximum of $maxPresets presets is supported.');
     }
     _ensureUniqueName(normalizedName);
-    final now = DateTime.now().microsecondsSinceEpoch;
-    final id = '$now-${Random.secure().nextInt(1 << 32)}';
     final preset = MiscPreset(
-      id: id,
+      id: _newPresetId(),
       name: normalizedName,
       settings: capturePresetSettings(SettingsController.to.settings),
     );
@@ -64,9 +65,8 @@ class MiscPresetController extends GetxController {
     }
     final source = _findPreset(id);
     final copyName = _uniqueCopyName(source.name);
-    final now = DateTime.now().microsecondsSinceEpoch;
     final copy = MiscPreset(
-      id: '$now-${Random.secure().nextInt(1 << 32)}',
+      id: _newPresetId(),
       name: copyName,
       settings: source.settings,
       autoRule: source.autoRule,
@@ -141,6 +141,26 @@ class MiscPresetController extends GetxController {
     await _savePresets(updated);
   }
 
+  String exportPreset(String id) {
+    _ensureStorageAvailable();
+    return MiscPresetTransfer.encode(_findPreset(id));
+  }
+
+  Future<MiscPreset> importPreset(String contents) async {
+    _ensureStorageAvailable();
+    if (presets.length >= maxPresets) {
+      throw StateError('A maximum of $maxPresets presets is supported.');
+    }
+    final preset = MiscPresetTransfer.decode(
+      contents,
+      id: _newPresetId(),
+      currentSettings: SettingsController.to.settings,
+    );
+    _ensureUniqueName(preset.name);
+    await _savePresets([...presets, preset]);
+    return preset;
+  }
+
   Future<bool> activatePreset(String id, {bool automatic = false}) async {
     _ensureStorageAvailable();
     final preset = _findPreset(id);
@@ -170,6 +190,8 @@ class MiscPresetController extends GetxController {
 
     final needsMetadata =
         candidates.any((preset) => preset.autoRule!.requiresVideoMetadata);
+    final needsPowerSource =
+        candidates.any((preset) => preset.autoRule!.requiresPowerSource);
     var metadata = MediaPresetMetadata(fileName: media.name);
     final canProbeLocalMedia = media.sourceDevice == null &&
         media.audioCaptureDevice == null &&
@@ -186,6 +208,18 @@ class MiscPresetController extends GetxController {
         _logMetadataFailure(media, error);
       }
     }
+    final onAcPower =
+        needsPowerSource ? await _powerSourceReader.readOnAcPower() : null;
+    metadata = MediaPresetMetadata(
+      fileName: metadata.fileName,
+      albumName: metadata.albumName,
+      videoFourCc: metadata.videoFourCc,
+      durationSeconds: metadata.durationSeconds,
+      width: metadata.width,
+      height: metadata.height,
+      framesPerSecond: metadata.framesPerSecond,
+      onAcPower: onAcPower,
+    );
 
     for (final preset in candidates) {
       if (preset.autoRule!.matches(metadata)) {
@@ -212,6 +246,15 @@ class MiscPresetController extends GetxController {
       if (preset.id == id) return preset;
     }
     throw StateError('The selected preset no longer exists.');
+  }
+
+  String _newPresetId() {
+    String id;
+    do {
+      id =
+          '${DateTime.now().microsecondsSinceEpoch}-${Random.secure().nextInt(1 << 32)}';
+    } while (presets.any((preset) => preset.id == id));
+    return id;
   }
 
   void _restore(Object stored) {

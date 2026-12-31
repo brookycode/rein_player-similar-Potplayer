@@ -566,6 +566,10 @@ class LocaleKeys {
   static const miscPresetRename = 'miscPreset.rename';
   static const miscPresetDelete = 'miscPreset.delete';
   static const miscPresetUpdateCurrent = 'miscPreset.updateCurrent';
+  static const miscPresetImport = 'miscPreset.import';
+  static const miscPresetExport = 'miscPreset.export';
+  static const miscPresetImportSuccess = 'miscPreset.importSuccess';
+  static const miscPresetExportSuccess = 'miscPreset.exportSuccess';
   static const miscPresetAutoRule = 'miscPreset.autoRule';
   static const miscPresetAutoRuleEnabled = 'miscPreset.autoRuleEnabled';
   static const miscPresetNoRule = 'miscPreset.noRule';
@@ -577,6 +581,12 @@ class LocaleKeys {
   static const miscPresetRuleTitle = 'miscPreset.ruleTitle';
   static const miscPresetRuleHelp = 'miscPreset.ruleHelp';
   static const miscPresetFileNameContains = 'miscPreset.fileNameContains';
+  static const miscPresetAlbumNameContains = 'miscPreset.albumNameContains';
+  static const miscPresetPowerSource = 'miscPreset.powerSource';
+  static const miscPresetAnyPowerSource = 'miscPreset.anyPowerSource';
+  static const miscPresetOnAcPower = 'miscPreset.onAcPower';
+  static const miscPresetOnBattery = 'miscPreset.onBattery';
+  static const miscPresetFourCc = 'miscPreset.fourCc';
   static const miscPresetDuration = 'miscPreset.duration';
   static const miscPresetMinDuration = 'miscPreset.minDuration';
   static const miscPresetMaxDuration = 'miscPreset.maxDuration';

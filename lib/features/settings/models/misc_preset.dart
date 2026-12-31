@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 
+enum PresetPowerSource { ac, battery }
+
 class MiscPreset {
   const MiscPreset({
     required this.id,
@@ -54,7 +56,8 @@ class MiscPreset {
     }
     if (name is! String ||
         name.trim().isEmpty ||
-        name.trim().length > maxNameLength) {
+        name.trim().length > maxNameLength ||
+        name.contains(RegExp(r'[\r\n]'))) {
       throw const FormatException('Preset name is invalid.');
     }
     if (rawSettings is! Map) {
@@ -77,9 +80,65 @@ class MiscPreset {
   }
 }
 
+class MiscPresetTransfer {
+  const MiscPresetTransfer._();
+
+  static const format = 'rein_player.misc_preset';
+  static const schemaVersion = 1;
+  static const maxFileBytes = 1024 * 1024;
+
+  static String encode(MiscPreset preset) {
+    final contents = const JsonEncoder.withIndent('  ').convert({
+      'format': format,
+      'schemaVersion': schemaVersion,
+      'preset': {
+        'name': preset.name,
+        'settings': preset.settings,
+        'autoRule': preset.autoRule?.toJson(),
+      },
+    });
+    if (utf8.encode(contents).length > maxFileBytes) {
+      throw const FormatException('Preset export exceeds the 1 MiB limit.');
+    }
+    return contents;
+  }
+
+  static MiscPreset decode(
+    String contents, {
+    required String id,
+    required Settings currentSettings,
+  }) {
+    if (utf8.encode(contents).length > maxFileBytes) {
+      throw const FormatException('Preset import exceeds the 1 MiB limit.');
+    }
+    final decoded = jsonDecode(contents);
+    if (decoded is! Map ||
+        decoded['format'] != format ||
+        decoded['schemaVersion'] != schemaVersion) {
+      throw const FormatException('Preset file has an unsupported format.');
+    }
+    final rawPreset = decoded['preset'];
+    if (rawPreset is! Map) {
+      throw const FormatException('Preset file does not contain a preset.');
+    }
+    final presetData = <String, dynamic>{
+      for (final entry in rawPreset.entries)
+        if (entry.key is String) entry.key as String: entry.value,
+      'id': id,
+    };
+    return MiscPreset.fromJson(
+      presetData,
+      currentSettings: currentSettings,
+    );
+  }
+}
+
 class MiscPresetRule {
   const MiscPresetRule({
     this.fileNameContains = '',
+    this.albumNameContains = '',
+    this.videoFourCc = '',
+    this.powerSource,
     this.minDurationSeconds,
     this.maxDurationSeconds,
     this.minWidth,
@@ -93,6 +152,9 @@ class MiscPresetRule {
   });
 
   final String fileNameContains;
+  final String albumNameContains;
+  final String videoFourCc;
+  final PresetPowerSource? powerSource;
   final double? minDurationSeconds;
   final double? maxDurationSeconds;
   final int? minWidth;
@@ -106,6 +168,9 @@ class MiscPresetRule {
 
   bool get hasConditions =>
       fileNameContains.trim().isNotEmpty ||
+      albumNameContains.trim().isNotEmpty ||
+      videoFourCc.trim().isNotEmpty ||
+      powerSource != null ||
       minDurationSeconds != null ||
       maxDurationSeconds != null ||
       minWidth != null ||
@@ -118,6 +183,8 @@ class MiscPresetRule {
       maxAspectRatio != null;
 
   bool get requiresVideoMetadata =>
+      albumNameContains.trim().isNotEmpty ||
+      videoFourCc.trim().isNotEmpty ||
       minDurationSeconds != null ||
       maxDurationSeconds != null ||
       minWidth != null ||
@@ -129,12 +196,29 @@ class MiscPresetRule {
       minAspectRatio != null ||
       maxAspectRatio != null;
 
+  bool get requiresPowerSource => powerSource != null;
+
   bool matches(MediaPresetMetadata metadata) {
     if (!hasConditions) return false;
     if (fileNameContains.trim().isNotEmpty &&
         !metadata.fileName
             .toLowerCase()
             .contains(fileNameContains.trim().toLowerCase())) {
+      return false;
+    }
+    if (albumNameContains.trim().isNotEmpty &&
+        !(metadata.albumName ?? '')
+            .toLowerCase()
+            .contains(albumNameContains.trim().toLowerCase())) {
+      return false;
+    }
+    if (videoFourCc.trim().isNotEmpty &&
+        (metadata.videoFourCc ?? '').toLowerCase() !=
+            videoFourCc.trim().toLowerCase()) {
+      return false;
+    }
+    if (powerSource != null &&
+        metadata.onAcPower != (powerSource == PresetPowerSource.ac)) {
       return false;
     }
     return _matchesRange(
@@ -158,6 +242,9 @@ class MiscPresetRule {
 
   Map<String, dynamic> toJson() => {
         'fileNameContains': fileNameContains,
+        'albumNameContains': albumNameContains,
+        'videoFourCc': videoFourCc,
+        'powerSource': powerSource?.name,
         'minDurationSeconds': minDurationSeconds,
         'maxDurationSeconds': maxDurationSeconds,
         'minWidth': minWidth,
@@ -179,8 +266,32 @@ class MiscPresetRule {
       throw const FormatException(
           'Automatic rule file-name condition is invalid.');
     }
+    final albumNameContains = value['albumNameContains'] ?? '';
+    if (albumNameContains is! String || albumNameContains.length > 256) {
+      throw const FormatException(
+        'Automatic rule album-name condition is invalid.',
+      );
+    }
+    final videoFourCc = value['videoFourCc'] ?? '';
+    if (videoFourCc is! String ||
+        videoFourCc.length > 16 ||
+        videoFourCc.contains(RegExp(r'[\r\n]'))) {
+      throw const FormatException('Automatic rule video FourCC is invalid.');
+    }
+    final rawPowerSource = value['powerSource'];
+    final PresetPowerSource? powerSource = switch (rawPowerSource) {
+      null => null,
+      'ac' => PresetPowerSource.ac,
+      'battery' => PresetPowerSource.battery,
+      _ => throw const FormatException(
+          'Automatic rule power source is invalid.',
+        ),
+    };
     final rule = MiscPresetRule(
       fileNameContains: fileNameContains,
+      albumNameContains: albumNameContains,
+      videoFourCc: videoFourCc.trim(),
+      powerSource: powerSource,
       minDurationSeconds: _optionalDouble(
         value['minDurationSeconds'],
         min: 0,
@@ -228,6 +339,9 @@ class MiscPresetRule {
 class MediaPresetMetadata {
   const MediaPresetMetadata({
     required this.fileName,
+    this.albumName,
+    this.videoFourCc,
+    this.onAcPower,
     this.durationSeconds,
     this.width,
     this.height,
@@ -235,6 +349,9 @@ class MediaPresetMetadata {
   });
 
   final String fileName;
+  final String? albumName;
+  final String? videoFourCc;
+  final bool? onAcPower;
   final double? durationSeconds;
   final int? width;
   final int? height;

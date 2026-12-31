@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/misc_preset_controller.dart';
@@ -92,6 +95,61 @@ class _MiscPresetManagerDialogState extends State<MiscPresetManagerDialog> {
       if (mounted && _controller.presets.isNotEmpty) {
         setState(() => _selectedPresetId = _controller.presets.last.id);
       }
+    });
+  }
+
+  Future<void> _importPreset() async {
+    await _run(() async {
+      final selection = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+        lockParentWindow: true,
+      );
+      if (selection == null) return;
+      final path = selection.files.single.path;
+      if (path == null) {
+        throw StateError('The selected preset file has no local path.');
+      }
+      final file = File(path);
+      if (await file.length() > MiscPresetTransfer.maxFileBytes) {
+        throw const FormatException('Preset import exceeds the 1 MiB limit.');
+      }
+      final imported =
+          await _controller.importPreset(await file.readAsString());
+      if (!mounted) return;
+      setState(() => _selectedPresetId = imported.id);
+      RpSnackbar.success(
+        message: LocaleKeys.miscPresetImportSuccess.trParams({
+          'name': imported.name,
+        }),
+      );
+    });
+  }
+
+  Future<void> _exportPreset(MiscPreset preset) async {
+    await _run(() async {
+      final safeName = preset.name.replaceAll(
+        RegExp(r'[\\/:*?"<>|\x00-\x1F]'),
+        '_',
+      );
+      final path = await FilePicker.platform.saveFile(
+        dialogTitle: LocaleKeys.miscPresetExport.tr,
+        fileName: '$safeName.rpreset.json',
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+      );
+      if (path == null) return;
+      final exportPath =
+          path.toLowerCase().endsWith('.json') ? path : '$path.rpreset.json';
+      await File(exportPath).writeAsString(
+        _controller.exportPreset(preset.id),
+        flush: true,
+      );
+      RpSnackbar.success(
+        message: LocaleKeys.miscPresetExportSuccess.trParams({
+          'file': exportPath.split(Platform.pathSeparator).last,
+        }),
+      );
     });
   }
 
@@ -256,6 +314,24 @@ class _MiscPresetManagerDialogState extends State<MiscPresetManagerDialog> {
                           : _addPreset,
                       icon: const Icon(Icons.add),
                       label: Text(LocaleKeys.miscPresetAdd.tr),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _busy ||
+                              _controller.loadError.isNotEmpty ||
+                              presets.length >= MiscPresetController.maxPresets
+                          ? null
+                          : _importPreset,
+                      icon: const Icon(Icons.file_open),
+                      label: Text(LocaleKeys.miscPresetImport.tr),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _busy ||
+                              selected == null ||
+                              _controller.loadError.isNotEmpty
+                          ? null
+                          : () => _exportPreset(selected),
+                      icon: const Icon(Icons.file_download_outlined),
+                      label: Text(LocaleKeys.miscPresetExport.tr),
                     ),
                     FilledButton.icon(
                       onPressed: _busy || selected == null
@@ -538,6 +614,8 @@ class _MiscPresetRuleDialogState extends State<MiscPresetRuleDialog> {
 
   static const _fieldKeys = [
     'fileNameContains',
+    'albumNameContains',
+    'videoFourCc',
     'minDurationSeconds',
     'maxDurationSeconds',
     'minWidth',
@@ -549,6 +627,9 @@ class _MiscPresetRuleDialogState extends State<MiscPresetRuleDialog> {
     'minAspectRatio',
     'maxAspectRatio',
   ];
+
+  late String _powerSourceValue =
+      widget.initialRule?.powerSource?.name ?? 'any';
 
   @override
   void initState() {
@@ -585,6 +666,42 @@ class _MiscPresetRuleDialogState extends State<MiscPresetRuleDialog> {
                   'fileNameContains',
                   LocaleKeys.miscPresetFileNameContains,
                   numeric: false,
+                ),
+                _textField(
+                  'albumNameContains',
+                  LocaleKeys.miscPresetAlbumNameContains,
+                  numeric: false,
+                ),
+                _textField(
+                  'videoFourCc',
+                  LocaleKeys.miscPresetFourCc,
+                  numeric: false,
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: _powerSourceValue,
+                  decoration: InputDecoration(
+                    labelText: LocaleKeys.miscPresetPowerSource.tr,
+                  ),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'any',
+                      child: Text(LocaleKeys.miscPresetAnyPowerSource.tr),
+                    ),
+                    DropdownMenuItem(
+                      value: PresetPowerSource.ac.name,
+                      child: Text(LocaleKeys.miscPresetOnAcPower.tr),
+                    ),
+                    DropdownMenuItem(
+                      value: PresetPowerSource.battery.name,
+                      child: Text(LocaleKeys.miscPresetOnBattery.tr),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _powerSourceValue = value);
+                    }
+                  },
                 ),
                 _rangeFields(
                   LocaleKeys.miscPresetDuration,
@@ -699,7 +816,10 @@ class _MiscPresetRuleDialogState extends State<MiscPresetRuleDialog> {
     try {
       final values = <String, dynamic>{
         'fileNameContains': _fields['fileNameContains']!.text.trim(),
-        for (final key in _fieldKeys.skip(1))
+        'albumNameContains': _fields['albumNameContains']!.text.trim(),
+        'videoFourCc': _fields['videoFourCc']!.text.trim(),
+        'powerSource': _powerSourceValue == 'any' ? null : _powerSourceValue,
+        for (final key in _fieldKeys.skip(3))
           key: _parseNumber(
             key,
             _fields[key]!.text,

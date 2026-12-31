@@ -21,10 +21,10 @@ class MiscPresetMetadataLoader {
     final arguments = [
       '-v',
       'error',
-      '-select_streams',
-      'v:0',
       '-show_entries',
-      'format=duration:stream=width,height,avg_frame_rate,r_frame_rate',
+      'format=duration:format_tags=album:'
+          'stream=codec_type,width,height,avg_frame_rate,r_frame_rate,codec_tag_string:'
+          'stream_tags=album',
       '-of',
       'json',
       filePath,
@@ -62,13 +62,23 @@ class MiscPresetMetadataLoader {
     final rawStreams = decoded['streams'];
     final format = rawFormat is Map ? rawFormat : const <Object?, Object?>{};
     final streams = rawStreams is List ? rawStreams : const <Object?>[];
+    final streamMaps = streams.whereType<Map>().toList();
     Map? videoStream;
-    for (final stream in streams) {
-      if (stream is Map) {
+    for (final stream in streamMaps) {
+      if (stream['codec_type'] == 'video') {
         videoStream = stream;
         break;
       }
     }
+    videoStream ??= streamMaps.cast<Map?>().firstWhere(
+          (stream) => stream?['width'] != null || stream?['height'] != null,
+          orElse: () => null,
+        );
+    final albumName = _readTag(format['tags'], 'album') ??
+        _firstStreamTag(streamMaps, 'album');
+    final rawFourCc = videoStream?['codec_tag_string'];
+    final videoFourCc =
+        rawFourCc is String && rawFourCc.trim().isNotEmpty ? rawFourCc : null;
     final width = _positiveInteger(videoStream?['width']);
     final height = _positiveInteger(videoStream?['height']);
     final fps = _parseFrameRate(videoStream?['avg_frame_rate']) ??
@@ -76,12 +86,35 @@ class MiscPresetMetadataLoader {
 
     return MediaPresetMetadata(
       fileName: fileName,
+      albumName: albumName,
+      videoFourCc: videoFourCc,
       durationSeconds: _positiveDouble(format['duration']),
       width: width,
       height: height,
       framesPerSecond: fps,
     );
   }
+}
+
+String? _firstStreamTag(List<Map> streams, String name) {
+  for (final stream in streams) {
+    final value = _readTag(stream['tags'], name);
+    if (value != null) return value;
+  }
+  return null;
+}
+
+String? _readTag(Object? tags, String name) {
+  if (tags is! Map) return null;
+  for (final entry in tags.entries) {
+    if (entry.key is String &&
+        (entry.key as String).toLowerCase() == name.toLowerCase() &&
+        entry.value is String &&
+        (entry.value as String).trim().isNotEmpty) {
+      return (entry.value as String).trim();
+    }
+  }
+  return null;
 }
 
 int? _positiveInteger(Object? value) {
