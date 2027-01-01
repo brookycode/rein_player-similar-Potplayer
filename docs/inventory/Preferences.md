@@ -97,28 +97,38 @@ duplicating working features or changing them for visual parity.
 
 | Preference family | Linux status / feasibility from this repository |
 |---|---|
-| General, startup, playlist, and file handling | Some behaviors map to existing Flutter/player settings and desktop integration, but PotPlayer taskbar/tray controls, Windows startup behavior, `.ini` storage, and Windows path values are not evidence of Linux behavior. Reuse existing settings only where they already provide the behavior; no parity change is proposed. |
-| Keyboard, mouse, touch, XInput | `lib/features/settings/views/keyboard_bindings_modal.dart` and `lib/features/settings/controller/keyboard_preferences_controller.dart` implement remappable in-app shortcuts. `lib/features/player_frame/controller/keyboard_shortcut_controller.dart` handles Flutter keyboard events; it does not establish system-wide/global-hotkey support. Flutter input events can provide Linux mouse/keyboard behavior, but the pictured Windows touch and Xbox 360/XInput integrations are not portable API contracts. No global-shortcut dependency or feature is proposed. |
-| Playback and navigation | Existing settings are in `lib/features/settings/views/playback_settings_modal.dart`, `lib/features/player_frame/views/navigator_settings_dialog.dart`, and `lib/features/player_frame/views/navigator_dialog.dart`; stored settings and defaults are in `lib/features/settings/models/settings.dart`. This repository already includes playback, scene/navigation, bookmarks/chapters, seek, playlist, and preference controls. The screenshots' many playback preferences do not justify adding duplicate controls. |
+| General, startup, playlist, and file handling | Linux Preferences now includes persisted theme choice, update notices (release page only; users install through apt), play-last-local-media, pause-on-minimize/focus-loss, restore-last-size/maximized-state, and optional system media/tray integration. Existing language, double-click, open-action, backend, stay-on-top, and playlist settings remain in place. Window position restore, Windows `.ini`/Registry/startup behavior, and the captured Windows paths are not claimed. |
+| Keyboard, mouse, touch, XInput | `lib/features/settings/views/keyboard_bindings_modal.dart` and `lib/features/settings/controller/keyboard_preferences_controller.dart` retain remappable in-app shortcuts. The optional global media keys use the desktop GlobalShortcuts portal only; no X11 fallback is used. Mouse single-click/wheel actions and one-finger touch swipes are configurable. Xbox/XInput and the screenshot's larger Windows gesture/button action matrix are not claimed. Portal/global controls require a supporting desktop portal and the user may reject shortcut binding. |
+| Playback and navigation | Existing settings are in `lib/features/settings/views/playback_settings_modal.dart`, `lib/features/player_frame/views/navigator_settings_dialog.dart`, and `lib/features/player_frame/views/navigator_dialog.dart`; stored values are in `lib/features/settings/models/settings.dart`. The settings surface includes repeat/shuffle, position retention, external audio, seek previews/tooltips, pause-on-seek, screen-saver inhibition, startup/window policies, scene/navigation, bookmarks/chapters, and the Linux-specific dialogs. Windows worker-thread/process priority, shell actions, and independent audio-stream/video-stream repeat remain unimplemented or inapplicable. |
 | Subtitles | Existing Linux-capable subtitle settings and actions are in `lib/features/settings/views/subtitle_settings_modal.dart`, `subtitle_browser_dialog.dart`, `subtitle_translation_dialog.dart`, and the subtitle controller/models. The PotPlayer GDI renderer, VMR/EVR placement, Windows font/rendering details, extension scripts, and provider/account states are not exact Linux equivalents. Reuse the current subtitle styling, search, translation, and loading controls; provider setup is separate from the screenshot list. |
 | Device capture, TV and disc | The captured DXGI screen-capture method and WDM/BDA/EPG controls are Windows-specific. Linux has separate implementation surfaces (`linux_media_input_dialog.dart`, `linux_dvb_dialog.dart`, `linux_disc_settings_dialog.dart`, and `linux_disc_navigation_dialog.dart`); these are Linux alternatives, not DXGI/WDM/BDA parity. The native backend also contains portal/PipeWire capture code in `linux/rein_player_backend_plugin.cc`. |
-| Filters, codecs, rendering, audio | DirectShow, OpenCodec vendor paths, DXVA/D3D11, Direct3D render devices, VMR/EVR, DirectSound, and WASAPI are Windows APIs or Windows-specific components. They cannot be carried across as Linux APIs. Existing alternatives include the MPV, GStreamer, and VLC backend settings in `lib/features/settings/models/settings.dart`, GStreamer shader controls in `gstreamer_shader_stack_dialog.dart`, MPV video effects in `video_effects_settings_dialog.dart`, and Linux backend code in `linux/rein_player_backend_plugin.cc`. These are Linux-native equivalents where supported, not one-to-one DirectShow/DXVA choices. |
-| Extensions, paths, screen saver | PotPlayer AngelCode/Winamp extensions and `C:\\Users\\...` storage locations are not assumed to work on Linux. The screenshot does not establish which extension scripts are safe, compatible, or needed. A Linux desktop/screen-saver integration would need to follow the desktop session's facilities rather than the Windows dialog; none is proposed here. |
+| Filters, codecs, rendering, audio | DirectShow, OpenCodec vendor paths, DXVA/D3D11, Direct3D render devices, VMR/EVR, DirectSound, and WASAPI are Windows APIs or Windows-specific components. Linux Preferences links to the existing MPV/GStreamer/VLC video and audio settings, MPV video effects, resizing/cropping, and frame/thumbnail options. These are Linux-native alternatives, not one-to-one DirectShow/DXVA choices. |
+| Extensions, paths, screen saver | PotPlayer AngelCode/Winamp scripts are not run: the screenshots do not establish their safety or Linux compatibility. Linux Locations links expose existing navigator home-folder, subtitle search-path, and capture-output-directory settings; temporary/cache paths remain app/platform managed. Screen-saver inhibition uses the active Linux desktop session and reports unsupported services. The Windows `C:\\Users\\...` values are not imported. |
 
 ### Dependencies and scope
 
-Rein Player now has a Linux-capable Preferences hub opened by **F5** or the
-Preferences menu entry. General settings reuse the existing persisted language,
-double-click, default-open-action, playback-backend, and Linux stay-on-top
-settings; the other sections link to existing keyboard, playback, subtitle,
-frame-size, audio, window/navigation, Linux device, capture, and preset dialogs.
-The hub is an index and convenience surface, not a port of all 742 captured
-PotPlayer pages. The existing **Ctrl+F5** aspect-ratio shortcut is preserved.
-Options tied to Windows APIs or unsupported by current Linux backends remain
-gaps rather than being represented as available controls.
+Rein Player's Linux Preferences hub opens with **F5** or the Preferences menu.
+It includes General, Keyboard, Playback, Subtitles, Video, Audio, Window,
+Locations, Linux Devices, and Advanced sections and links to the owning settings
+dialogs rather than duplicating their state. New opt-in controls cover update
+notices, local-media/window restoration, focus/minimize pause, screen-saver
+inhibition, MPRIS, portal global media shortcuts, StatusNotifier tray behavior,
+mouse/touch actions, and theme mode. Video and audio links expose the existing
+Linux-capable renderer/backend controls. The hub is not a port of all 742
+captured PotPlayer pages. Window position restore, the optional tray requires a
+compatible StatusNotifier host (GNOME may require its AppIndicator extension),
+and global shortcuts require desktop-portal support. The existing **Ctrl+F5**
+aspect-ratio shortcut is preserved. Windows-only APIs and unsupported backend
+controls remain gaps, not fabricated controls. Theme mode switches Flutter's
+Material theme; custom player surfaces still use the existing dark palette and
+are not claimed as a complete light-theme redesign.
 
-No dependency is introduced, and this documentation does not ask users to
-install packages. Existing Linux code/build evidence includes `gtk+-3.0`,
+New Dart dependencies are `dbus` (apt package: none; it speaks to the user's
+existing session bus) and `tray_manager` (apt package: none at runtime).
+Building the tray plugin on Linux requires the build-only apt packages
+`libx11-dev` and `libxi-dev`; `libgtk-3-dev` is already part of the build
+requirements. The `.deb` adds no runtime apt dependency for these preference
+features. Existing Linux code/build evidence includes `gtk+-3.0`,
 GStreamer, VLC, libsecret, libbluray, and WebKitGTK pkg-config modules in
 `linux/CMakeLists.txt`. Native backend comments identify optional GStreamer
 elements and their apt packages when those corresponding capture/recording
@@ -132,11 +142,58 @@ runtime `.deb` dependencies. In particular, do not add DirectShow, DXVA,
 Direct3D, DirectSound, WASAPI, Windows path, or XInput assumptions to the
 Linux package.
 
+### Validation and manual checks
+
+Validation used the repository's Flutter 3.50.4 Linux CI SDK and Linux build
+dependencies:
+
+- `flutter test --concurrency=1`: all 355 tests passed, including
+  `linux_preferences_test.dart`. Serial execution avoids an existing
+  cross-suite storage teardown race observed with parallel test workers.
+- `flutter analyze`: no warnings or errors; 115 informational notices remain,
+  primarily Flutter Material API deprecations across existing UI files.
+- `flutter build linux --release`: passed.
+- `./dist/build.sh deb`: passed; `dpkg-deb` confirmed the package metadata and
+  dependency list. No new runtime apt package was added. `libx11-dev` and
+  `libxi-dev` are build-only packages required by the tray plugin.
+
+Manual desktop validation is still required on actual Linux sessions:
+
+1. Open Preferences with F5 and the Main menu. Change theme and General
+   settings, restart, and confirm persisted values and unchanged Ctrl+F5
+   aspect-ratio behavior.
+2. Enable screen-saver inhibition, play and pause media, then verify the
+   desktop's screen saver resumes after playback pauses or stops. Test on a
+   session exposing a supported inhibition service.
+3. Enable global shortcuts on a portal-capable desktop; approve and reject
+   the request in separate runs. Verify media and volume actions when enabled
+   and that the setting is reset after rejection.
+4. On a StatusNotifier desktop, enable the tray, hide the window by closing it,
+   show it from the tray menu, test playback actions, and quit from the tray.
+   Also verify graceful failure when no tray host is available. GNOME may
+   require its AppIndicator extension.
+5. Test startup restoration for normal, resized, and maximized windows and
+   optional local-file playback; verify a missing last file does not prevent
+   app startup. Check window behavior under both X11 and Wayland.
+6. Exercise mouse click/wheel and touch swipe settings, update checks, and
+   MPRIS from the desktop media controls. Confirm unsupported portal/backend
+   behavior is surfaced and existing playback defaults remain intact.
+
 ## Verifiable source references
 
 - Settings values and Linux/backend-specific options:
   `lib/features/settings/models/settings.dart`,
   `lib/features/settings/controller/settings_controller.dart`.
+- Preferences hub and Linux desktop integrations:
+  `lib/features/settings/views/preferences_dialog.dart`,
+  `lib/features/settings/controller/linux_mpris_controller.dart`,
+  `lib/features/settings/controller/linux_global_shortcuts_controller.dart`,
+  `lib/features/settings/controller/linux_tray_controller.dart`,
+  `lib/features/settings/controller/linux_update_check_service.dart`.
+- Startup/window behavior and screen-saver integration:
+  `lib/main.dart`, `lib/features/player_frame/controller/window_controller.dart`,
+  `lib/features/playback/controller/video_and_controls_controller.dart`,
+  `linux/rein_player_backend_plugin.cc`.
 - Keyboard preferences and event handling:
   `lib/features/settings/views/keyboard_bindings_modal.dart`,
   `lib/features/settings/controller/keyboard_preferences_controller.dart`,

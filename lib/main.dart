@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:bitsdojo_window/bitsdojo_window.dart';
@@ -13,6 +14,7 @@ import 'package:rein_player/utils/constants/rp_sizes.dart';
 import 'package:rein_player/utils/constants/app_info.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/developer/controller/developer_log_controller.dart';
+import 'package:rein_player/features/settings/controller/linux_update_check_service.dart';
 
 import 'app.dart';
 
@@ -37,11 +39,42 @@ void main(List<String> args) async {
     enableHardwareDecoding: enableHardwareDecoding,
   );
 
+  final restoreLastWindowState = Platform.isLinux &&
+      persistedSettings is Map &&
+      persistedSettings[RpKeysConstants.restoreLastWindowStateKey] == true;
+  final storedWindowWidth = persistedSettings is Map
+      ? persistedSettings[RpKeysConstants.lastWindowWidthKey]
+      : null;
+  final storedWindowHeight = persistedSettings is Map
+      ? persistedSettings[RpKeysConstants.lastWindowHeightKey]
+      : null;
+  final lastWindowWidth = storedWindowWidth is num && storedWindowWidth.isFinite
+      ? storedWindowWidth.toDouble()
+      : null;
+  final lastWindowHeight =
+      storedWindowHeight is num && storedWindowHeight.isFinite
+          ? storedWindowHeight.toDouble()
+          : null;
+  final initialWindowSize = restoreLastWindowState
+      ? Size(
+          (lastWindowWidth ?? RpSizes.initialAppWindowSize.width)
+              .clamp(RpSizes.initialAppWindowSize.width, 16384)
+              .toDouble(),
+          (lastWindowHeight ?? RpSizes.initialAppWindowSize.height)
+              .clamp(RpSizes.initialAppWindowSize.height, 16384)
+              .toDouble(),
+        )
+      : RpSizes.initialAppWindowSize;
+  final restoreMaximizedWindow = restoreLastWindowState &&
+      persistedSettings[RpKeysConstants.lastWindowMaximizedKey] == true;
+
   doWhenWindowReady(() {
-    windowManager.setSize(RpSizes.initialAppWindowSize);
-    windowManager.setMinimumSize(RpSizes.initialAppWindowSize);
-    appWindow.alignment = Alignment.center;
-    windowManager.show();
+    unawaited(
+      _showInitialWindow(
+        initialWindowSize,
+        restoreMaximizedWindow: restoreMaximizedWindow,
+      ),
+    );
   });
 
   runApp(RpApp());
@@ -71,7 +104,26 @@ void main(List<String> args) async {
   DeveloperLogController.to.log("arms $args");
   if (args.isNotEmpty) {
     await VideoAndControlController.to.handleCommandLineArgs(args);
+  } else if (Platform.isLinux &&
+      persistedSettings is Map &&
+      persistedSettings[RpKeysConstants.playLastLocalMediaAtStartupKey] ==
+          true) {
+    await VideoAndControlController.to.playLastLocalMediaAtStartup();
   }
+  if (Platform.isLinux) {
+    unawaited(LinuxUpdateCheckService.instance.checkAtStartup());
+  }
+}
+
+Future<void> _showInitialWindow(
+  Size size, {
+  required bool restoreMaximizedWindow,
+}) async {
+  await windowManager.setSize(size);
+  await windowManager.setMinimumSize(RpSizes.initialAppWindowSize);
+  appWindow.alignment = Alignment.center;
+  await windowManager.show();
+  if (restoreMaximizedWindow) await windowManager.maximize();
 }
 
 /// Handle CLI flags like --version and --help

@@ -1026,8 +1026,67 @@ class LocaleKeys {
   static const preferencesVideo = 'preferences.video';
   static const preferencesAudio = 'preferences.audio';
   static const preferencesWindow = 'preferences.window';
+  static const preferencesLocations = 'preferences.locations';
   static const preferencesDevices = 'preferences.devices';
   static const preferencesAdvanced = 'preferences.advanced';
+  static const preferencesPlayLastLocalMedia = 'preferences.playLastLocalMedia';
+  static const preferencesPlayLastLocalMediaHelp =
+      'preferences.playLastLocalMediaHelp';
+  static const preferencesPauseOnMinimize = 'preferences.pauseOnMinimize';
+  static const preferencesPauseOnFocusLost = 'preferences.pauseOnFocusLost';
+  static const preferencesRestoreLastWindowState =
+      'preferences.restoreLastWindowState';
+  static const preferencesRestoreLastWindowStateHelp =
+      'preferences.restoreLastWindowStateHelp';
+  static const preferencesWindowStateSaveFailed =
+      'preferences.windowStateSaveFailed';
+  static const preferencesWindowPauseFailed = 'preferences.windowPauseFailed';
+  static const preferencesCheckUpdatesAtStartup =
+      'preferences.checkUpdatesAtStartup';
+  static const preferencesCheckUpdatesNow = 'preferences.checkUpdatesNow';
+  static const preferencesUpdateAvailable = 'preferences.updateAvailable';
+  static const preferencesUpdateAvailableHelp =
+      'preferences.updateAvailableHelp';
+  static const preferencesUpdateCurrent = 'preferences.updateCurrent';
+  static const preferencesUpdateCheckFailed = 'preferences.updateCheckFailed';
+  static const preferencesUpdateOpenFailed = 'preferences.updateOpenFailed';
+  static const preferencesOpenRelease = 'preferences.openRelease';
+  static const preferencesTrayIcon = 'preferences.trayIcon';
+  static const preferencesTrayIconHelp = 'preferences.trayIconHelp';
+  static const preferencesTrayFailed = 'preferences.trayFailed';
+  static const preferencesTrayQuit = 'preferences.trayQuit';
+  static const preferencesPreventScreenSaver = 'preferences.preventScreenSaver';
+  static const preferencesPreventScreenSaverHelp =
+      'preferences.preventScreenSaverHelp';
+  static const preferencesScreenSaverInhibitFailed =
+      'preferences.screenSaverInhibitFailed';
+  static const preferencesSystemMediaControls =
+      'preferences.systemMediaControls';
+  static const preferencesSystemMediaControlsHelp =
+      'preferences.systemMediaControlsHelp';
+  static const preferencesSystemMediaFailed = 'preferences.systemMediaFailed';
+  static const preferencesMouseClickAction = 'preferences.mouseClickAction';
+  static const preferencesMouseDoNothing = 'preferences.mouseDoNothing';
+  static const preferencesMouseSwitchToPlayer =
+      'preferences.mouseSwitchToPlayer';
+  static const preferencesMouseWheelAction = 'preferences.mouseWheelAction';
+  static const preferencesMouseWheelVolume = 'preferences.mouseWheelVolume';
+  static const preferencesMouseWheelSeek = 'preferences.mouseWheelSeek';
+  static const preferencesGlobalMediaShortcuts =
+      'preferences.globalMediaShortcuts';
+  static const preferencesGlobalMediaShortcutsHelp =
+      'preferences.globalMediaShortcutsHelp';
+  static const preferencesGlobalShortcutsFailed =
+      'preferences.globalShortcutsFailed';
+  static const preferencesTheme = 'preferences.theme';
+  static const preferencesThemeDark = 'preferences.themeDark';
+  static const preferencesThemeLight = 'preferences.themeLight';
+  static const preferencesThemeSystem = 'preferences.themeSystem';
+  static const preferencesTouchGestures = 'preferences.touchGestures';
+  static const preferencesTouchGesturesHelp = 'preferences.touchGesturesHelp';
+  static const preferencesTouchGesturesDuringPlayback =
+      'preferences.touchGesturesDuringPlayback';
+  static const preferencesTouchGestureFailed = 'preferences.touchGestureFailed';
   static const menuKeyboardBindings = 'menu.keyboardBindings';
   static const menuDoubleClickAction = 'menu.doubleClickAction';
   static const menuMaximizeMinimizeWindow = 'menu.maximizeMinimizeWindow';

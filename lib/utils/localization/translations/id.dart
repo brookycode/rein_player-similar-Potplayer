@@ -1104,8 +1104,79 @@ class IdTranslations {
       LocaleKeys.preferencesVideo: 'Video',
       LocaleKeys.preferencesAudio: 'Audio',
       LocaleKeys.preferencesWindow: 'Jendela & Navigasi',
+      LocaleKeys.preferencesLocations: 'Lokasi & Penyimpanan',
       LocaleKeys.preferencesDevices: 'Perangkat Linux',
       LocaleKeys.preferencesAdvanced: 'Lanjutan',
+      LocaleKeys.preferencesPlayLastLocalMedia:
+          'Putar media lokal terakhir saat startup',
+      LocaleKeys.preferencesPlayLastLocalMediaHelp:
+          'Hanya memulihkan berkas lokal; item dari baris perintah dan desktop didahulukan.',
+      LocaleKeys.preferencesPauseOnMinimize:
+          'Jeda pemutaran saat jendela diminimalkan',
+      LocaleKeys.preferencesPauseOnFocusLost:
+          'Jeda pemutaran saat jendela kehilangan fokus',
+      LocaleKeys.preferencesRestoreLastWindowState:
+          'Pulihkan ukuran dan status maksimum jendela terakhir saat startup',
+      LocaleKeys.preferencesRestoreLastWindowStateHelp:
+          'Posisi jendela tidak dipulihkan karena pengaturannya dikendalikan oleh compositor Wayland.',
+      LocaleKeys.preferencesWindowStateSaveFailed:
+          'Tidak dapat menyimpan status jendela saat ini: @error',
+      LocaleKeys.preferencesWindowPauseFailed:
+          'Tidak dapat menjeda pemutaran: @error',
+      LocaleKeys.preferencesCheckUpdatesAtStartup:
+          'Periksa pembaruan otomatis (instal dengan apt)',
+      LocaleKeys.preferencesCheckUpdatesNow: 'Periksa pembaruan sekarang',
+      LocaleKeys.preferencesUpdateAvailable: 'Pembaruan tersedia',
+      LocaleKeys.preferencesUpdateAvailableHelp:
+          'Rein Player @version tersedia. Buka halaman rilis untuk meninjau pembaruan; instal melalui pengelola paket sistem.',
+      LocaleKeys.preferencesUpdateCurrent: 'Rein Player sudah mutakhir.',
+      LocaleKeys.preferencesUpdateCheckFailed:
+          'Tidak dapat memeriksa pembaruan: @error',
+      LocaleKeys.preferencesUpdateOpenFailed:
+          'Tidak dapat membuka halaman rilis.',
+      LocaleKeys.preferencesOpenRelease: 'Buka halaman rilis',
+      LocaleKeys.preferencesTrayIcon:
+          'Tampilkan ikon tray; menutup jendela akan menyembunyikan aplikasi',
+      LocaleKeys.preferencesTrayIconHelp:
+          'Menggunakan Linux StatusNotifier. Panel yang kompatibel diperlukan; GNOME mungkin memerlukan ekstensi AppIndicator.',
+      LocaleKeys.preferencesTrayFailed:
+          'Tidak dapat mengaktifkan tray sistem: @error',
+      LocaleKeys.preferencesTrayQuit: 'Keluar dari Rein Player',
+      LocaleKeys.preferencesPreventScreenSaver:
+          'Cegah screensaver saat media diputar',
+      LocaleKeys.preferencesPreventScreenSaverHelp:
+          'Menggunakan layanan inhibisi sesi desktop yang aktif; desktop yang tidak mendukung akan melaporkan kesalahan.',
+      LocaleKeys.preferencesScreenSaverInhibitFailed:
+          'Tidak dapat memperbarui inhibisi screensaver: @error',
+      LocaleKeys.preferencesSystemMediaControls:
+          'Integrasikan dengan kontrol media desktop (MPRIS)',
+      LocaleKeys.preferencesSystemMediaControlsHelp:
+          'Mengizinkan tombol media dan panel desktop mengontrol pemutaran. Memerlukan D-Bus sesi.',
+      LocaleKeys.preferencesSystemMediaFailed:
+          'Tidak dapat mengaktifkan kontrol media desktop: @error',
+      LocaleKeys.preferencesMouseClickAction: 'Aksi klik tunggal',
+      LocaleKeys.preferencesMouseDoNothing: 'Tidak melakukan apa pun',
+      LocaleKeys.preferencesMouseSwitchToPlayer: 'Beralih ke tampilan pemutar',
+      LocaleKeys.preferencesMouseWheelAction: 'Aksi roda mouse',
+      LocaleKeys.preferencesMouseWheelVolume: 'Atur volume',
+      LocaleKeys.preferencesMouseWheelSeek: 'Geser 5 detik',
+      LocaleKeys.preferencesGlobalMediaShortcuts:
+          'Aktifkan pintasan media global (portal desktop)',
+      LocaleKeys.preferencesGlobalMediaShortcutsHelp:
+          'Portal desktop meminta Anda mengikat pintasan putar/jeda, berikutnya, sebelumnya, dan volume. Tidak ada fallback X11.',
+      LocaleKeys.preferencesGlobalShortcutsFailed:
+          'Tidak dapat mengaktifkan pintasan global: @error',
+      LocaleKeys.preferencesTheme: 'Tampilan',
+      LocaleKeys.preferencesThemeDark: 'Gelap',
+      LocaleKeys.preferencesThemeLight: 'Terang',
+      LocaleKeys.preferencesThemeSystem: 'Ikuti tema sistem',
+      LocaleKeys.preferencesTouchGestures: 'Aktifkan aksi usap layar sentuh',
+      LocaleKeys.preferencesTouchGesturesHelp:
+          'Usap kiri/kanan untuk menggeser 5 detik dan atas/bawah untuk mengatur volume.',
+      LocaleKeys.preferencesTouchGesturesDuringPlayback:
+          'Jalankan usap sentuh hanya saat pemutaran',
+      LocaleKeys.preferencesTouchGestureFailed:
+          'Tidak dapat menerapkan gestur sentuh: @error',
       LocaleKeys.menuMpvHardwareDecoding:
           'Dekode perangkat keras (mpv; perlu dimulai ulang)',
       LocaleKeys.menuMpvHardwareDecodingOff: 'Mati (dekode perangkat lunak)',

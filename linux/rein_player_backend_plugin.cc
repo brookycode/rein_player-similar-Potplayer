@@ -50,6 +50,7 @@ struct FrameUpdate {
 struct PortalCaptureRequest;
 
 enum class Backend { kMpv, kGStreamer, kVlc };
+enum class ScreenSaverInhibitService { kNone, kFreedesktop, kGnome, kKde };
 
 struct Plugin {
   FlMethodChannel* channel = nullptr;
@@ -141,6 +142,9 @@ struct Plugin {
   std::string v4l2_timeshift_directory;
   std::string v4l2_timeshift_error;
   PortalCaptureRequest* active_portal_capture_request = nullptr;
+  ScreenSaverInhibitService screen_saver_service =
+      ScreenSaverInhibitService::kNone;
+  guint screen_saver_cookie = 0;
 };
 
 constexpr std::array<double, 10> kAudioEqualizerFrequencies = {
@@ -4502,8 +4506,142 @@ void capture_screen(FlMethodCall* call, FlValue* arguments) {
   }
 }
 
+struct ScreenSaverEndpoint {
+  ScreenSaverInhibitService service;
+  const char* bus_name;
+  const char* object_path;
+  const char* interface_name;
+  bool uses_gnome_signature;
+};
+
+constexpr ScreenSaverEndpoint kScreenSaverEndpoints[] = {
+    {ScreenSaverInhibitService::kFreedesktop,
+     "org.freedesktop.ScreenSaver",
+     "/org/freedesktop/ScreenSaver",
+     "org.freedesktop.ScreenSaver",
+     false},
+    {ScreenSaverInhibitService::kGnome,
+     "org.gnome.SessionManager",
+     "/org/gnome/SessionManager",
+     "org.gnome.SessionManager",
+     true},
+    {ScreenSaverInhibitService::kKde,
+     "org.freedesktop.PowerManagement.Inhibit",
+     "/org/freedesktop/PowerManagement/Inhibit",
+     "org.freedesktop.PowerManagement.Inhibit",
+     false},
+};
+
+const ScreenSaverEndpoint* screen_saver_endpoint(
+    ScreenSaverInhibitService service) {
+  for (const auto& endpoint : kScreenSaverEndpoints) {
+    if (endpoint.service == service) {
+      return &endpoint;
+    }
+  }
+  return nullptr;
+}
+
+bool set_screen_saver_inhibited(Plugin* plugin,
+                                bool inhibited,
+                                std::string* error_message) {
+  if (inhibited && plugin->screen_saver_cookie != 0) {
+    return true;
+  }
+  if (!inhibited && plugin->screen_saver_cookie == 0) {
+    return true;
+  }
+
+  g_autoptr(GError) connection_error = nullptr;
+  g_autoptr(GDBusConnection) connection =
+      g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &connection_error);
+  if (connection == nullptr) {
+    if (error_message != nullptr) {
+      *error_message = connection_error == nullptr
+                           ? "The desktop session bus is unavailable."
+                           : connection_error->message;
+    }
+    return false;
+  }
+
+  if (!inhibited) {
+    const auto* endpoint =
+        screen_saver_endpoint(plugin->screen_saver_service);
+    if (endpoint == nullptr) {
+      if (error_message != nullptr) {
+        *error_message = "The screen saver inhibition service is unknown.";
+      }
+      return false;
+    }
+
+    g_autoptr(GError) call_error = nullptr;
+    g_autoptr(GVariant) result = g_dbus_connection_call_sync(
+        connection, endpoint->bus_name, endpoint->object_path,
+        endpoint->interface_name, "UnInhibit",
+        g_variant_new("(u)", plugin->screen_saver_cookie),
+        G_VARIANT_TYPE("()"), G_DBUS_CALL_FLAGS_NONE, 2000, nullptr,
+        &call_error);
+    if (result == nullptr) {
+      if (error_message != nullptr) {
+        *error_message = call_error == nullptr
+                             ? "The desktop could not release screen saver "
+                               "inhibition."
+                             : call_error->message;
+      }
+      return false;
+    }
+
+    plugin->screen_saver_cookie = 0;
+    plugin->screen_saver_service = ScreenSaverInhibitService::kNone;
+    return true;
+  }
+
+  std::string last_error = "No supported desktop screen saver service was "
+                           "available.";
+  for (const auto& endpoint : kScreenSaverEndpoints) {
+    GError* call_error = nullptr;
+    GVariant* parameters = endpoint.uses_gnome_signature
+                               ? g_variant_new("(susu)", "ReinPlayer", 0u,
+                                               "Media playback", 0u)
+                               : g_variant_new("(ss)", "ReinPlayer",
+                                               "Media playback");
+    GVariant* result = g_dbus_connection_call_sync(
+        connection, endpoint.bus_name, endpoint.object_path,
+        endpoint.interface_name, "Inhibit", parameters,
+        G_VARIANT_TYPE("(u)"), G_DBUS_CALL_FLAGS_NONE, 2000, nullptr,
+        &call_error);
+    if (result != nullptr) {
+      guint cookie = 0;
+      g_variant_get(result, "(u)", &cookie);
+      g_variant_unref(result);
+      if (cookie == 0) {
+        last_error =
+            "The desktop returned an invalid screen saver inhibition token.";
+        continue;
+      }
+      plugin->screen_saver_service = endpoint.service;
+      plugin->screen_saver_cookie = cookie;
+      return true;
+    }
+    if (call_error != nullptr) {
+      last_error = call_error->message;
+      g_error_free(call_error);
+    }
+  }
+
+  if (error_message != nullptr) {
+    *error_message = last_error;
+  }
+  return false;
+}
+
 void destroy_plugin(gpointer user_data) {
   auto* plugin = static_cast<Plugin*>(user_data);
+  std::string screen_saver_error;
+  if (!set_screen_saver_inhibited(plugin, false, &screen_saver_error)) {
+    g_warning("Could not release desktop screen saver inhibition: %s",
+              screen_saver_error.c_str());
+  }
   stop_native_player(plugin);
   if (plugin->vlc_event_manager != nullptr) {
     libvlc_event_detach(plugin->vlc_event_manager,
@@ -4551,6 +4689,27 @@ void on_method_call(FlMethodChannel* channel,
   if (g_strcmp0(method, "initialize") == 0) {
     respond(call, fl_value_new_int(
                       fl_texture_get_id(FL_TEXTURE(plugin->texture))));
+    return;
+  }
+  if (g_strcmp0(method, "setScreenSaverInhibited") == 0) {
+    FlValue* inhibited_value =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "inhibited");
+    if (inhibited_value == nullptr ||
+        fl_value_get_type(inhibited_value) != FL_VALUE_TYPE_BOOL) {
+      respond_error(call, "invalid_screen_saver_state",
+                    "A boolean screen saver inhibition state is required.");
+      return;
+    }
+    std::string error_message;
+    if (!set_screen_saver_inhibited(
+            plugin, fl_value_get_bool(inhibited_value), &error_message)) {
+      respond_error(call, "screen_saver_inhibit_failed",
+                    error_message.c_str());
+      return;
+    }
+    respond(call, fl_value_new_null());
     return;
   }
   if (g_strcmp0(method, "moveToTrash") == 0) {

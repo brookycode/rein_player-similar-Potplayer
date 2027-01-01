@@ -195,6 +195,8 @@ Build-only packages:
 sudo apt install \
   ninja-build \
   libgtk-3-dev \
+  libx11-dev \
+  libxi-dev \
   libmpv-dev \
   libgstreamer1.0-dev \
   libgstreamer-plugins-base1.0-dev \

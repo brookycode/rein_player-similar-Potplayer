@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
@@ -65,6 +66,26 @@ class SettingsController extends GetxController {
     settings.doubleClickAction = action;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();
+  }
+
+  Future<void> updateMouseActions({
+    MouseClickAction? clickAction,
+    MouseWheelAction? wheelAction,
+  }) async {
+    if (clickAction != null) settings.mouseClickAction = clickAction;
+    if (wheelAction != null) settings.mouseWheelAction = wheelAction;
+    await _saveSettings();
+  }
+
+  Future<void> updateTouchGesturePreferences({
+    bool? enabled,
+    bool? onlyDuringPlayback,
+  }) async {
+    if (enabled != null) settings.touchGesturesEnabled = enabled;
+    if (onlyDuringPlayback != null) {
+      settings.touchGesturesOnlyDuringPlayback = onlyDuringPlayback;
+    }
+    await _saveSettings();
   }
 
   Future<void> updatePlaylistLoadBehavior(PlaylistLoadBehavior behavior) async {
@@ -763,6 +784,76 @@ class SettingsController extends GetxController {
   Future<void> updateLastOpenedLocalMediaPath(String mediaPath) async {
     settings.lastOpenedLocalMediaPath = mediaPath;
     await _saveSettings();
+  }
+
+  Future<void> updateWindowPlaybackPreferences({
+    bool? playLastLocalMediaAtStartup,
+    bool? pauseOnWindowMinimize,
+    bool? pauseOnWindowFocusLost,
+    bool? restoreLastWindowState,
+    bool? checkUpdatesAtStartup,
+    bool? systemMediaControlsEnabled,
+    bool? trayIconEnabled,
+    bool? globalMediaShortcutsEnabled,
+  }) async {
+    if (playLastLocalMediaAtStartup != null) {
+      settings.playLastLocalMediaAtStartup = playLastLocalMediaAtStartup;
+    }
+    if (pauseOnWindowMinimize != null) {
+      settings.pauseOnWindowMinimize = pauseOnWindowMinimize;
+    }
+    if (pauseOnWindowFocusLost != null) {
+      settings.pauseOnWindowFocusLost = pauseOnWindowFocusLost;
+    }
+    if (restoreLastWindowState != null) {
+      settings.restoreLastWindowState = restoreLastWindowState;
+    }
+    if (checkUpdatesAtStartup != null) {
+      settings.checkUpdatesAtStartup = checkUpdatesAtStartup;
+    }
+    if (systemMediaControlsEnabled != null) {
+      settings.systemMediaControlsEnabled = systemMediaControlsEnabled;
+    }
+    if (trayIconEnabled != null) {
+      settings.trayIconEnabled = trayIconEnabled;
+    }
+    if (globalMediaShortcutsEnabled != null) {
+      settings.globalMediaShortcutsEnabled = globalMediaShortcutsEnabled;
+    }
+    await _saveSettings();
+  }
+
+  Future<void> updateLastWindowState({
+    double? width,
+    double? height,
+    required bool maximized,
+  }) async {
+    if ((width != null && (!width.isFinite || width < 320 || width > 16384)) ||
+        (height != null &&
+            (!height.isFinite || height < 240 || height > 16384))) {
+      throw ArgumentError('Window dimensions are outside the supported range.');
+    }
+    if (width != null) settings.lastWindowWidth = width;
+    if (height != null) settings.lastWindowHeight = height;
+    settings.lastWindowMaximized = maximized;
+    await _saveSettings();
+  }
+
+  Future<void> updatePreventScreenSaverDuringPlayback(bool enabled) async {
+    settings.preventScreenSaverDuringPlayback = enabled;
+    await _saveSettings();
+  }
+
+  Future<void> updateAppThemePreference(
+    AppThemePreference preference,
+  ) async {
+    settings.appThemePreference = preference;
+    await _saveSettings();
+    Get.changeThemeMode(switch (preference) {
+      AppThemePreference.dark => ThemeMode.dark,
+      AppThemePreference.light => ThemeMode.light,
+      AppThemePreference.system => ThemeMode.system,
+    });
   }
 
   Future<void> updateNavigatorHomeDirectory(String directoryPath) async {

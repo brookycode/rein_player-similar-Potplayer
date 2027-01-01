@@ -8,6 +8,24 @@ enum DoubleClickAction {
   playPause,
 }
 
+enum MouseClickAction {
+  doNothing,
+  switchToPlayer,
+  toggleWindowSize,
+  playPause,
+}
+
+enum MouseWheelAction {
+  volume,
+  seek,
+}
+
+enum AppThemePreference {
+  dark,
+  light,
+  system,
+}
+
 enum SeekMode {
   adaptive,
   fixed,

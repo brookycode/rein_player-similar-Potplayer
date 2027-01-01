@@ -27,13 +27,21 @@ import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/helpers/linux_system_volume.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
+enum ControlPanelInitialTab { audio, video, subtitles, playback }
+
 class ControlPanelModal extends StatelessWidget {
-  const ControlPanelModal({super.key});
+  const ControlPanelModal({
+    this.initialTab = ControlPanelInitialTab.audio,
+    super.key,
+  });
+
+  final ControlPanelInitialTab initialTab;
 
   @override
   Widget build(BuildContext context) {
     final viewport = MediaQuery.sizeOf(context);
     return DefaultTabController(
+      initialIndex: initialTab.index,
       length: 4,
       child: Dialog(
         backgroundColor: RpColors.gray_900,

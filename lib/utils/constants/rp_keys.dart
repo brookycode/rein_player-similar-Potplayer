@@ -51,6 +51,11 @@ class RpKeysConstants {
 
   /// double-click action
   static const String doubleClickActionKey = "doubleClickActionKey";
+  static const String mouseClickActionKey = "mouseClickActionKey";
+  static const String mouseWheelActionKey = "mouseWheelActionKey";
+  static const String touchGesturesEnabledKey = "touchGesturesEnabledKey";
+  static const String touchGesturesOnlyDuringPlaybackKey =
+      "touchGesturesOnlyDuringPlaybackKey";
 
   /// playlist load behavior
   static const String playlistLoadBehaviorKey = "playlistLoadBehaviorKey";
@@ -153,6 +158,24 @@ class RpKeysConstants {
   static const String storeOnlyEnteredUrlsKey = "storeOnlyEnteredUrlsKey";
   static const String lastOpenedLocalMediaPathKey =
       "lastOpenedLocalMediaPathKey";
+  static const String playLastLocalMediaAtStartupKey =
+      "playLastLocalMediaAtStartupKey";
+  static const String pauseOnWindowMinimizeKey = "pauseOnWindowMinimizeKey";
+  static const String pauseOnWindowFocusLostKey = "pauseOnWindowFocusLostKey";
+  static const String restoreLastWindowStateKey = "restoreLastWindowStateKey";
+  static const String lastWindowWidthKey = "lastWindowWidthKey";
+  static const String lastWindowHeightKey = "lastWindowHeightKey";
+  static const String lastWindowMaximizedKey = "lastWindowMaximizedKey";
+  static const String checkUpdatesAtStartupKey = "checkUpdatesAtStartupKey";
+  static const String lastLinuxUpdateCheckAtKey = "lastLinuxUpdateCheckAtKey";
+  static const String preventScreenSaverDuringPlaybackKey =
+      "preventScreenSaverDuringPlaybackKey";
+  static const String systemMediaControlsEnabledKey =
+      "systemMediaControlsEnabledKey";
+  static const String trayIconEnabledKey = "trayIconEnabledKey";
+  static const String globalMediaShortcutsEnabledKey =
+      "globalMediaShortcutsEnabledKey";
+  static const String appThemePreferenceKey = "appThemePreferenceKey";
   static const String navigatorHomeDirectoryKey = "navigatorHomeDirectoryKey";
   static const String navigatorSidebarWidthKey = "navigatorSidebarWidthKey";
   static const String navigatorOpacityPercentKey = "navigatorOpacityPercentKey";

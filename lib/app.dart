@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -10,6 +12,9 @@ import 'package:rein_player/features/player_frame/controller/keyboard_shortcut_c
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_controller.dart';
+import 'package:rein_player/features/settings/controller/linux_mpris_controller.dart';
+import 'package:rein_player/features/settings/controller/linux_global_shortcuts_controller.dart';
+import 'package:rein_player/features/settings/controller/linux_tray_controller.dart';
 import 'package:rein_player/features/player_frame/views/fullscreen_overlay.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -31,7 +36,13 @@ class RpApp extends StatelessWidget {
   final navigationContextController = Get.put(NavigationContextController());
   final focus = FocusNode();
 
-  RpApp({super.key});
+  RpApp({super.key}) {
+    if (Platform.isLinux) {
+      Get.put(LinuxMprisController());
+      Get.put(LinuxGlobalShortcutsController());
+      Get.put(LinuxTrayController());
+    }
+  }
 
   Locale _initialLocale() {
     final stored = RpLocalStorage().readData<Map>(RpKeysConstants.settingsKey);
@@ -43,14 +54,24 @@ class RpApp extends StatelessWidget {
     return AppLanguage.fromDeviceLocale(Get.deviceLocale).locale;
   }
 
+  ThemeMode _initialThemeMode() {
+    final stored = RpLocalStorage().readData<Map>(RpKeysConstants.settingsKey);
+    return switch (stored?[RpKeysConstants.appThemePreferenceKey]) {
+      'light' => ThemeMode.light,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.dark,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
       initialBinding: GeneralBindings(),
       title: "Rein Player",
       debugShowCheckedModeBanner: false,
+      theme: RpAppTheme.lightTheme,
       darkTheme: RpAppTheme.darkTheme,
-      themeMode: ThemeMode.dark,
+      themeMode: _initialThemeMode(),
       translations: AppTranslations(),
       locale: _initialLocale(),
       fallbackLocale: const Locale('en', 'US'),

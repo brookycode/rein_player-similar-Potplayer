@@ -21,7 +21,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.32.0
+          flutter-version: 3.50.4
           cache: true
 
       - name: Check Flutter
@@ -64,6 +64,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y libglib2.0-dev libgtk-3-dev libmpv-dev \
+            libx11-dev libxi-dev \
             libgstreamer1.0-dev \
             libgstreamer-plugins-base1.0-dev libvlc-dev \
             libgdk-pixbuf-2.0-dev libcurl4-openssl-dev libsecret-1-dev \

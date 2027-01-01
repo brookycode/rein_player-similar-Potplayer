@@ -85,6 +85,8 @@ class VideoAndControlController extends GetxController {
   StreamSubscription<Playlist>? _mpvPlaylistSubscription;
   Worker? _windowMediaWorker;
   Worker? _windowPlaybackWorker;
+  Worker? _screenSaverWorker;
+  bool? _screenSaverIsInhibited;
   final PlaybackShuffleQueue _shuffleQueue = PlaybackShuffleQueue();
   PlaylistItem? _preparedSeamlessNextItem;
   bool _hasPreparedNextSelection = false;
@@ -114,12 +116,17 @@ class VideoAndControlController extends GetxController {
       isVideoPlaying,
       (_) => _updateWindowStayOnTopState(),
     );
+    _screenSaverWorker = ever(
+      isVideoPlaying,
+      (_) => unawaited(syncScreenSaverInhibition()),
+    );
   }
 
   @override
   void onReady() {
     super.onReady();
     _updateWindowStayOnTopState();
+    unawaited(syncScreenSaverInhibition());
   }
 
   @override
@@ -129,6 +136,16 @@ class VideoAndControlController extends GetxController {
     await _mpvPlaylistSubscription?.cancel();
     _windowMediaWorker?.dispose();
     _windowPlaybackWorker?.dispose();
+    _screenSaverWorker?.dispose();
+    if (_screenSaverIsInhibited == true) {
+      try {
+        await NativePlaybackBackendController.to.setScreenSaverInhibited(false);
+      } on Exception catch (error) {
+        DeveloperLogController.to.log(
+          'Could not release the desktop screen saver inhibition: $error',
+        );
+      }
+    }
     super.dispose();
     await videoPlayerController.player.dispose();
     videoPlayerController.player.dispose();
@@ -140,6 +157,28 @@ class VideoAndControlController extends GetxController {
       hasMedia: currentVideoUrl.value.isNotEmpty,
       isPlaying: isVideoPlaying.value,
     );
+  }
+
+  Future<void> syncScreenSaverInhibition() async {
+    if (!Platform.isLinux) return;
+    final shouldInhibit =
+        SettingsController.to.settings.preventScreenSaverDuringPlayback &&
+            isVideoPlaying.value;
+    if (_screenSaverIsInhibited == shouldInhibit) return;
+    try {
+      await NativePlaybackBackendController.to
+          .setScreenSaverInhibited(shouldInhibit);
+      _screenSaverIsInhibited = shouldInhibit;
+    } on Exception catch (error) {
+      DeveloperLogController.to.log(
+        'Could not update desktop screen saver inhibition: $error',
+      );
+      RpSnackbar.error(
+        message: LocaleKeys.preferencesScreenSaverInhibitFailed.trParams({
+          'error': error.toString(),
+        }),
+      );
+    }
   }
 
   // Load saved position for a video
@@ -1025,7 +1064,10 @@ class VideoAndControlController extends GetxController {
     }
   }
 
-  Future<void> handleCommandLineArgs(List<String> args) async {
+  Future<void> handleCommandLineArgs(
+    List<String> args, {
+    bool maximizeWindow = true,
+  }) async {
     if (args.isEmpty) return;
 
     String filePath = args.first.trim();
@@ -1058,10 +1100,28 @@ class VideoAndControlController extends GetxController {
             clearBefore: shouldClear);
 
         await loadVideoFromUrl(media);
-        WindowActionsController.to.maximizeWindow();
+        if (maximizeWindow) {
+          WindowActionsController.to.maximizeWindow();
+        }
       } catch (e) {
         DeveloperLogController.to.log("Error handling file: $e");
       }
     }
+  }
+
+  Future<void> playLastLocalMediaAtStartup() async {
+    final mediaPath =
+        SettingsController.to.settings.lastOpenedLocalMediaPath.trim();
+    if (mediaPath.isEmpty) return;
+
+    if (!await File(mediaPath).exists()) {
+      DeveloperLogController.to.log(
+        'Could not restore last media at startup because the local file '
+        'does not exist: $mediaPath',
+      );
+      return;
+    }
+
+    await handleCommandLineArgs([mediaPath], maximizeWindow: false);
   }
 }

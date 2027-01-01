@@ -744,6 +744,18 @@ class NativePlaybackBackendController extends GetxController {
     await _invokePlayerCommand('pause');
   }
 
+  Future<void> setScreenSaverInhibited(bool inhibited) async {
+    if (!Platform.isLinux) {
+      throw UnsupportedError(
+        'Screen saver inhibition is available on Linux only.',
+      );
+    }
+    await _channel.invokeMethod<void>(
+      'setScreenSaverInhibited',
+      {'inhibited': inhibited},
+    );
+  }
+
   Future<void> stop() async {
     await _invokePlayerCommand('stop');
     hasOpenedMedia = false;

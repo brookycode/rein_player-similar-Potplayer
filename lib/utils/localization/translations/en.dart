@@ -1105,8 +1105,77 @@ class EnTranslations {
     LocaleKeys.preferencesVideo: 'Video',
     LocaleKeys.preferencesAudio: 'Audio',
     LocaleKeys.preferencesWindow: 'Window & Navigation',
+    LocaleKeys.preferencesLocations: 'Locations & Storage',
     LocaleKeys.preferencesDevices: 'Linux Devices',
     LocaleKeys.preferencesAdvanced: 'Advanced',
+    LocaleKeys.preferencesPlayLastLocalMedia:
+        'Play the last local media at startup',
+    LocaleKeys.preferencesPlayLastLocalMediaHelp:
+        'Only restores a local file; command-line and desktop-opened items take precedence.',
+    LocaleKeys.preferencesPauseOnMinimize:
+        'Pause playback when the window is minimized',
+    LocaleKeys.preferencesPauseOnFocusLost:
+        'Pause playback when the window loses focus',
+    LocaleKeys.preferencesRestoreLastWindowState:
+        'Restore the last window size and maximized state at startup',
+    LocaleKeys.preferencesRestoreLastWindowStateHelp:
+        'Window position is not restored because Wayland compositors control placement.',
+    LocaleKeys.preferencesWindowStateSaveFailed:
+        'Could not save the current window state: @error',
+    LocaleKeys.preferencesWindowPauseFailed: 'Could not pause playback: @error',
+    LocaleKeys.preferencesCheckUpdatesAtStartup:
+        'Check for updates automatically (install with apt)',
+    LocaleKeys.preferencesCheckUpdatesNow: 'Check for updates now',
+    LocaleKeys.preferencesUpdateAvailable: 'Update available',
+    LocaleKeys.preferencesUpdateAvailableHelp:
+        'Rein Player @version is available. Open its release page to review the update; install through your system package manager.',
+    LocaleKeys.preferencesUpdateCurrent: 'Rein Player is up to date.',
+    LocaleKeys.preferencesUpdateCheckFailed:
+        'Could not check for updates: @error',
+    LocaleKeys.preferencesUpdateOpenFailed: 'Could not open the release page.',
+    LocaleKeys.preferencesOpenRelease: 'Open release page',
+    LocaleKeys.preferencesTrayIcon:
+        'Show a system tray icon; closing the window hides the app',
+    LocaleKeys.preferencesTrayIconHelp:
+        'Uses Linux StatusNotifier. A compatible panel is required; GNOME may need its AppIndicator extension.',
+    LocaleKeys.preferencesTrayFailed:
+        'Could not enable the system tray: @error',
+    LocaleKeys.preferencesTrayQuit: 'Quit Rein Player',
+    LocaleKeys.preferencesPreventScreenSaver:
+        'Prevent the screen saver while media is playing',
+    LocaleKeys.preferencesPreventScreenSaverHelp:
+        'Uses the active desktop session inhibition service; unsupported desktops report an error.',
+    LocaleKeys.preferencesScreenSaverInhibitFailed:
+        'Could not update screen saver inhibition: @error',
+    LocaleKeys.preferencesSystemMediaControls:
+        'Integrate with desktop media controls (MPRIS)',
+    LocaleKeys.preferencesSystemMediaControlsHelp:
+        'Allows desktop media keys and media panels to control playback. Requires a session D-Bus.',
+    LocaleKeys.preferencesSystemMediaFailed:
+        'Could not enable desktop media controls: @error',
+    LocaleKeys.preferencesMouseClickAction: 'Single-click action',
+    LocaleKeys.preferencesMouseDoNothing: 'Do nothing',
+    LocaleKeys.preferencesMouseSwitchToPlayer: 'Switch to player view',
+    LocaleKeys.preferencesMouseWheelAction: 'Mouse wheel action',
+    LocaleKeys.preferencesMouseWheelVolume: 'Adjust volume',
+    LocaleKeys.preferencesMouseWheelSeek: 'Seek by 5 seconds',
+    LocaleKeys.preferencesGlobalMediaShortcuts:
+        'Enable system-wide media shortcuts (desktop portal)',
+    LocaleKeys.preferencesGlobalMediaShortcutsHelp:
+        'The desktop portal asks you to bind play/pause, next, previous, and volume shortcuts. No X11 fallback is used.',
+    LocaleKeys.preferencesGlobalShortcutsFailed:
+        'Could not enable global shortcuts: @error',
+    LocaleKeys.preferencesTheme: 'Appearance',
+    LocaleKeys.preferencesThemeDark: 'Dark',
+    LocaleKeys.preferencesThemeLight: 'Light',
+    LocaleKeys.preferencesThemeSystem: 'Follow system theme',
+    LocaleKeys.preferencesTouchGestures: 'Enable touch swipe actions',
+    LocaleKeys.preferencesTouchGesturesHelp:
+        'Swipe left/right to seek by 5 seconds and up/down to adjust volume.',
+    LocaleKeys.preferencesTouchGesturesDuringPlayback:
+        'Only perform touch swipes during playback',
+    LocaleKeys.preferencesTouchGestureFailed:
+        'Could not apply touch gesture: @error',
     LocaleKeys.menuKeyboardBindings: 'Keyboard Bindings',
     LocaleKeys.menuDoubleClickAction: 'Double-Click Action',
     LocaleKeys.menuMaximizeMinimizeWindow: 'Maximize/Minimize Window',

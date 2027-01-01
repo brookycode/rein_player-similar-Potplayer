@@ -115,6 +115,10 @@ class Settings {
   bool subtitleAutoReload;
   PlaylistType playlistType;
   DoubleClickAction doubleClickAction;
+  MouseClickAction mouseClickAction;
+  MouseWheelAction mouseWheelAction;
+  bool touchGesturesEnabled;
+  bool touchGesturesOnlyDuringPlayback;
   PlaylistLoadBehavior playlistLoadBehavior;
   PlaylistEndBehavior playlistEndBehavior;
   PlaybackRepeatMode playbackRepeatMode;
@@ -261,6 +265,19 @@ class Settings {
   bool autoPasteUrlFromClipboard;
   bool storeOnlyEnteredUrls;
   String lastOpenedLocalMediaPath;
+  bool playLastLocalMediaAtStartup;
+  bool pauseOnWindowMinimize;
+  bool pauseOnWindowFocusLost;
+  bool restoreLastWindowState;
+  double lastWindowWidth;
+  double lastWindowHeight;
+  bool lastWindowMaximized;
+  bool checkUpdatesAtStartup;
+  bool preventScreenSaverDuringPlayback;
+  bool systemMediaControlsEnabled;
+  bool trayIconEnabled;
+  bool globalMediaShortcutsEnabled;
+  AppThemePreference appThemePreference;
   String navigatorHomeDirectory;
   int navigatorSidebarWidth;
   int navigatorOpacityPercent;
@@ -311,6 +328,10 @@ class Settings {
     this.subtitleAutoReload = false,
     this.playlistType = PlaylistType.defaultPlaylistType,
     this.doubleClickAction = DoubleClickAction.toggleWindowSize,
+    this.mouseClickAction = MouseClickAction.switchToPlayer,
+    this.mouseWheelAction = MouseWheelAction.volume,
+    this.touchGesturesEnabled = false,
+    this.touchGesturesOnlyDuringPlayback = true,
     this.playlistLoadBehavior = PlaylistLoadBehavior.clearAndReplace,
     this.playlistEndBehavior = PlaylistEndBehavior.showHomeScreen,
     this.playbackRepeatMode = PlaybackRepeatMode.off,
@@ -470,6 +491,19 @@ class Settings {
     this.autoPasteUrlFromClipboard = false,
     this.storeOnlyEnteredUrls = false,
     this.lastOpenedLocalMediaPath = '',
+    this.playLastLocalMediaAtStartup = false,
+    this.pauseOnWindowMinimize = false,
+    this.pauseOnWindowFocusLost = false,
+    this.restoreLastWindowState = false,
+    this.lastWindowWidth = 1280,
+    this.lastWindowHeight = 720,
+    this.lastWindowMaximized = false,
+    this.checkUpdatesAtStartup = true,
+    this.preventScreenSaverDuringPlayback = false,
+    this.systemMediaControlsEnabled = false,
+    this.trayIconEnabled = false,
+    this.globalMediaShortcutsEnabled = false,
+    this.appThemePreference = AppThemePreference.dark,
     this.navigatorHomeDirectory = '',
     this.navigatorSidebarWidth = defaultNavigatorSidebarWidth,
     this.navigatorOpacityPercent = defaultNavigatorOpacityPercent,
@@ -614,6 +648,21 @@ class Settings {
           json[RpKeysConstants.subtitleAutoReloadKey] as bool? ?? false,
       playlistType: savedPlaylistType,
       doubleClickAction: savedDoubleClickAction,
+      mouseClickAction: _enumSetting(
+        MouseClickAction.values,
+        json[RpKeysConstants.mouseClickActionKey],
+        MouseClickAction.switchToPlayer,
+      ),
+      mouseWheelAction: _enumSetting(
+        MouseWheelAction.values,
+        json[RpKeysConstants.mouseWheelActionKey],
+        MouseWheelAction.volume,
+      ),
+      touchGesturesEnabled:
+          json[RpKeysConstants.touchGesturesEnabledKey] as bool? ?? false,
+      touchGesturesOnlyDuringPlayback:
+          json[RpKeysConstants.touchGesturesOnlyDuringPlaybackKey] as bool? ??
+              true,
       playlistLoadBehavior: savedPlaylistLoadBehavior,
       playlistEndBehavior: savedPlaylistEndBehavior,
       playbackRepeatMode: playbackRepeatMode,
@@ -1110,6 +1159,46 @@ class Settings {
           json[RpKeysConstants.storeOnlyEnteredUrlsKey] as bool? ?? false,
       lastOpenedLocalMediaPath:
           json[RpKeysConstants.lastOpenedLocalMediaPathKey] as String? ?? '',
+      playLastLocalMediaAtStartup:
+          json[RpKeysConstants.playLastLocalMediaAtStartupKey] as bool? ??
+              false,
+      pauseOnWindowMinimize:
+          json[RpKeysConstants.pauseOnWindowMinimizeKey] as bool? ?? false,
+      pauseOnWindowFocusLost:
+          json[RpKeysConstants.pauseOnWindowFocusLostKey] as bool? ?? false,
+      restoreLastWindowState:
+          json[RpKeysConstants.restoreLastWindowStateKey] as bool? ?? false,
+      lastWindowWidth: _finiteDoubleSetting(
+        json[RpKeysConstants.lastWindowWidthKey],
+        fallback: 1280,
+        minimum: 320,
+        maximum: 16384,
+      ),
+      lastWindowHeight: _finiteDoubleSetting(
+        json[RpKeysConstants.lastWindowHeightKey],
+        fallback: 720,
+        minimum: 240,
+        maximum: 16384,
+      ),
+      lastWindowMaximized:
+          json[RpKeysConstants.lastWindowMaximizedKey] as bool? ?? false,
+      checkUpdatesAtStartup:
+          json[RpKeysConstants.checkUpdatesAtStartupKey] as bool? ?? true,
+      preventScreenSaverDuringPlayback:
+          json[RpKeysConstants.preventScreenSaverDuringPlaybackKey] as bool? ??
+              false,
+      systemMediaControlsEnabled:
+          json[RpKeysConstants.systemMediaControlsEnabledKey] as bool? ?? false,
+      trayIconEnabled:
+          json[RpKeysConstants.trayIconEnabledKey] as bool? ?? false,
+      globalMediaShortcutsEnabled:
+          json[RpKeysConstants.globalMediaShortcutsEnabledKey] as bool? ??
+              false,
+      appThemePreference: _enumSetting(
+        AppThemePreference.values,
+        json[RpKeysConstants.appThemePreferenceKey],
+        AppThemePreference.dark,
+      ),
       navigatorHomeDirectory:
           json[RpKeysConstants.navigatorHomeDirectoryKey] as String? ?? '',
       navigatorSidebarWidth: _boundedIntegerSetting(
@@ -1231,6 +1320,11 @@ class Settings {
       RpKeysConstants.subtitleAutoReloadKey: subtitleAutoReload,
       RpKeysConstants.playlistTypeStorageKey: playlistType.name,
       RpKeysConstants.doubleClickActionKey: doubleClickAction.name,
+      RpKeysConstants.mouseClickActionKey: mouseClickAction.name,
+      RpKeysConstants.mouseWheelActionKey: mouseWheelAction.name,
+      RpKeysConstants.touchGesturesEnabledKey: touchGesturesEnabled,
+      RpKeysConstants.touchGesturesOnlyDuringPlaybackKey:
+          touchGesturesOnlyDuringPlayback,
       RpKeysConstants.playlistLoadBehaviorKey: playlistLoadBehavior.name,
       RpKeysConstants.playlistEndBehaviorKey: playlistEndBehavior.name,
       RpKeysConstants.playbackRepeatModeKey: playbackRepeatMode.name,
@@ -1411,6 +1505,22 @@ class Settings {
       RpKeysConstants.autoPasteUrlFromClipboardKey: autoPasteUrlFromClipboard,
       RpKeysConstants.storeOnlyEnteredUrlsKey: storeOnlyEnteredUrls,
       RpKeysConstants.lastOpenedLocalMediaPathKey: lastOpenedLocalMediaPath,
+      RpKeysConstants.playLastLocalMediaAtStartupKey:
+          playLastLocalMediaAtStartup,
+      RpKeysConstants.pauseOnWindowMinimizeKey: pauseOnWindowMinimize,
+      RpKeysConstants.pauseOnWindowFocusLostKey: pauseOnWindowFocusLost,
+      RpKeysConstants.restoreLastWindowStateKey: restoreLastWindowState,
+      RpKeysConstants.lastWindowWidthKey: lastWindowWidth,
+      RpKeysConstants.lastWindowHeightKey: lastWindowHeight,
+      RpKeysConstants.lastWindowMaximizedKey: lastWindowMaximized,
+      RpKeysConstants.checkUpdatesAtStartupKey: checkUpdatesAtStartup,
+      RpKeysConstants.preventScreenSaverDuringPlaybackKey:
+          preventScreenSaverDuringPlayback,
+      RpKeysConstants.systemMediaControlsEnabledKey: systemMediaControlsEnabled,
+      RpKeysConstants.trayIconEnabledKey: trayIconEnabled,
+      RpKeysConstants.globalMediaShortcutsEnabledKey:
+          globalMediaShortcutsEnabled,
+      RpKeysConstants.appThemePreferenceKey: appThemePreference.name,
       RpKeysConstants.navigatorHomeDirectoryKey: navigatorHomeDirectory,
       RpKeysConstants.navigatorSidebarWidthKey: navigatorSidebarWidth,
       RpKeysConstants.navigatorOpacityPercentKey: navigatorOpacityPercent,
@@ -1510,6 +1620,16 @@ List<String> _stringListSetting(dynamic value, {required int maxLength}) {
     }
   }
   return items;
+}
+
+double _finiteDoubleSetting(
+  dynamic value, {
+  required double fallback,
+  required double minimum,
+  required double maximum,
+}) {
+  if (value is! num || !value.isFinite) return fallback;
+  return value.toDouble().clamp(minimum, maximum).toDouble();
 }
 
 List<PlaybackSkipInterval> _decodePlaybackSkipIntervals(dynamic value) {
