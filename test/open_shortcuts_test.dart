@@ -170,6 +170,31 @@ void main() {
     );
   });
 
+  test('Window Size shortcuts expose remappable Alt and Ctrl+Alt bindings', () {
+    const bindings = KeyboardPreferencesController.defaultBindings;
+    final controller = KeyboardPreferencesController()
+      ..keyBindings.addAll(bindings);
+
+    expect(bindings['window_size_desktop_1'], LogicalKeyboardKey.digit1);
+    expect(bindings['window_size_desktop_4'], LogicalKeyboardKey.digit4);
+    expect(bindings['window_size_increase'], LogicalKeyboardKey.numpadAdd);
+    expect(bindings['window_size_decrease'], LogicalKeyboardKey.numpadSubtract);
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.digit1,
+        action: 'window_size_desktop_1',
+      ),
+      'window_size_desktop_1',
+    );
+    expect(
+      controller.getActionForKey(
+        LogicalKeyboardKey.numpad5,
+        action: 'window_size_place_center',
+      ),
+      'window_size_place_center',
+    );
+  });
+
   test('custom filter enablement changes without clearing the saved graph',
       () async {
     final controller = SettingsController()

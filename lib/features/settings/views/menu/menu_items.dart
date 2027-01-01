@@ -23,6 +23,7 @@ import 'package:rein_player/features/playback/controller/video_and_controls_cont
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/playback/controller/aspect_ratio_controller.dart';
+import 'package:rein_player/features/player_frame/controller/window_size_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
@@ -66,6 +67,8 @@ import 'package:rein_player/features/settings/views/video_pan_scan_dialog.dart';
 import 'package:rein_player/features/settings/views/frame_size_margins_dialog.dart';
 import 'package:rein_player/features/settings/views/frame_size_preset_manager_dialog.dart';
 import 'package:rein_player/features/settings/views/aspect_ratio_settings_dialog.dart';
+import 'package:rein_player/features/settings/views/custom_window_size_dialog.dart';
+import 'package:rein_player/features/settings/views/window_size_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/video_thumbnail_settings_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
@@ -446,6 +449,7 @@ List<RpMenuItem> get defaultMenuData {
   final videoProcessing = VideoProcessingController.to;
   final frameSize = Platform.isLinux ? FrameSizeController.to : null;
   final aspectRatio = Platform.isLinux ? AspectRatioController.to : null;
+  final windowSize = Platform.isLinux ? WindowSizeController.to : null;
   final keyboardPreferences = KeyboardPreferencesController.to;
   const gammaPresets = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
   const effectPresets = <(double, String)>[
@@ -2658,6 +2662,139 @@ List<RpMenuItem> get defaultMenuData {
           text: LocaleKeys.menuMinimize.tr,
           onTap: WindowActionsController.to.minimizeWindow,
         ),
+        if (windowSize != null) ...[
+          RpMenuItem(
+            icon: Icons.photo_size_select_small,
+            text: LocaleKeys.menuWindowSizeMinimum.tr,
+            onTap: windowSize.resizeToMinimum,
+          ),
+          for (final scale in [0.5, 1.0, 1.5, 2.0])
+            RpMenuItem(
+              icon: Icons.aspect_ratio,
+              text: LocaleKeys.menuWindowSizeVideoScale.trParams({
+                'scale': scale.toStringAsFixed(1),
+              }),
+              onTap: () => windowSize.resizeToVideoOutputScale(scale),
+            ),
+          for (var index = 0;
+              index < windowSize.desktopSizePercentages.length;
+              index++)
+            RpMenuItem(
+              icon: Icons.desktop_windows,
+              text: LocaleKeys.menuWindowSizeDesktopPercent.trParams({
+                'percent': '${windowSize.desktopSizePercentages[index]}',
+              }),
+              shortcut:
+                  'Alt+${videoShortcut("window_size_desktop_${index + 1}")}',
+              onTap: () => windowSize.resizeToDesktopPercent(
+                windowSize.desktopSizePercentages[index],
+              ),
+            ),
+          RpMenuItem(
+            icon: Icons.open_in_full,
+            text: LocaleKeys.menuWindowSizeMaximum.tr,
+            onTap: windowSize.maximizeToWorkArea,
+          ),
+          RpMenuItem(
+            icon: Icons.video_file,
+            text: LocaleKeys.menuWindowSizeFitVideo.tr,
+            onTap: windowSize.fitToVideoAspectRatio,
+          ),
+          RpMenuItem(
+            icon: Icons.straighten,
+            text: LocaleKeys.menuWindowSizeCustom.tr,
+            onTap: () => Get.dialog(const CustomWindowSizeDialog()),
+          ),
+          RpMenuItem(
+            icon: Icons.zoom_in,
+            text: LocaleKeys.menuWindowSizeIncrease.tr,
+            shortcut: 'Ctrl+Alt+${videoShortcut('window_size_increase')}',
+            onTap: () => windowSize.resizeByStep(increase: true),
+          ),
+          RpMenuItem(
+            icon: Icons.zoom_out,
+            text: LocaleKeys.menuWindowSizeDecrease.tr,
+            shortcut: 'Ctrl+Alt+${videoShortcut('window_size_decrease')}',
+            onTap: () => windowSize.resizeByStep(increase: false),
+          ),
+          RpMenuItem(
+            icon: Icons.open_with,
+            text: LocaleKeys.menuWindowSizeMove.tr,
+            subMenuItems: [
+              for (final entry in [
+                (
+                  LocaleKeys.menuWindowSizeCenter,
+                  WindowPlacement.center,
+                  'window_size_place_center',
+                ),
+                (
+                  LocaleKeys.menuWindowSizeTopLeft,
+                  WindowPlacement.topLeft,
+                  'window_size_place_top_left',
+                ),
+                (
+                  LocaleKeys.menuWindowSizeTopRight,
+                  WindowPlacement.topRight,
+                  'window_size_place_top_right',
+                ),
+                (
+                  LocaleKeys.menuWindowSizeBottomLeft,
+                  WindowPlacement.bottomLeft,
+                  'window_size_place_bottom_left',
+                ),
+                (
+                  LocaleKeys.menuWindowSizeBottomRight,
+                  WindowPlacement.bottomRight,
+                  'window_size_place_bottom_right',
+                ),
+              ])
+                RpMenuItem(
+                  text: entry.$1.tr,
+                  shortcut: 'Ctrl+Alt+${videoShortcut(entry.$3)}',
+                  onTap: () => windowSize.placeWindow(entry.$2),
+                ),
+              for (final entry in [
+                (
+                  LocaleKeys.menuWindowSizeMoveLeft,
+                  'window_size_move_left',
+                  -0.05,
+                  0.0,
+                ),
+                (
+                  LocaleKeys.menuWindowSizeMoveRight,
+                  'window_size_move_right',
+                  0.05,
+                  0.0,
+                ),
+                (
+                  LocaleKeys.menuWindowSizeMoveUp,
+                  'window_size_move_up',
+                  0.0,
+                  -0.05,
+                ),
+                (
+                  LocaleKeys.menuWindowSizeMoveDown,
+                  'window_size_move_down',
+                  0.0,
+                  0.05,
+                ),
+              ])
+                RpMenuItem(
+                  text: entry.$1.tr,
+                  shortcut: 'Ctrl+Alt+${videoShortcut(entry.$2)}',
+                  onTap: () => windowSize.moveByDesktopFraction(
+                    dx: entry.$3,
+                    dy: entry.$4,
+                  ),
+                ),
+            ],
+          ),
+          RpMenuItem(
+            icon: Icons.settings,
+            text: LocaleKeys.menuWindowSizeControl.tr,
+            onTap: () => Get.dialog(const WindowSizeSettingsDialog()),
+          ),
+        ],
         RpMenuItem(
           icon: Icons.open_in_full,
           text: LocaleKeys.menuMaximizeRestore.tr,

@@ -6,6 +6,7 @@ import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
 import 'package:rein_player/features/settings/models/aspect_ratio_configuration.dart';
+import 'package:rein_player/features/settings/models/window_size_configuration.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/settings/models/section_repeat_preferences.dart';
 import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
@@ -550,6 +551,14 @@ class SettingsController extends GetxController {
   ) async {
     settings.aspectRatioConfiguration =
         AspectRatioConfiguration.fromJson(configuration.toJson());
+    await _saveSettings();
+  }
+
+  Future<void> updateWindowSizeConfiguration(
+    WindowSizeConfiguration configuration,
+  ) async {
+    settings.windowSizeConfiguration =
+        WindowSizeConfiguration.fromJson(configuration.toJson());
     await _saveSettings();
   }
 

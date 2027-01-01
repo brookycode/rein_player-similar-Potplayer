@@ -7,6 +7,7 @@ import 'package:rein_player/features/settings/models/section_repeat_preferences.
 import 'package:rein_player/features/settings/models/playback_skip_interval.dart';
 import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
 import 'package:rein_player/features/settings/models/aspect_ratio_configuration.dart';
+import 'package:rein_player/features/settings/models/window_size_configuration.dart';
 
 class Settings {
   static const minDiscBluRayMinimumTitleLengthSeconds = 0;
@@ -189,6 +190,7 @@ class Settings {
   double videoPanScanY;
   FrameSizeConfiguration frameSizeConfiguration;
   AspectRatioConfiguration aspectRatioConfiguration;
+  WindowSizeConfiguration windowSizeConfiguration;
   FfmpegVideoRecordingCodec ffmpegVideoRecordingCodec;
   FfmpegRecordingSegmentDuration ffmpegRecordingSegmentDuration;
   bool ffmpegAudioOnlyRecording;
@@ -395,6 +397,7 @@ class Settings {
     this.videoPanScanY = defaultVideoPanScanOffset,
     this.frameSizeConfiguration = FrameSizeConfiguration.defaultValue,
     this.aspectRatioConfiguration = AspectRatioConfiguration.defaultValue,
+    this.windowSizeConfiguration = WindowSizeConfiguration.defaultValue,
     this.ffmpegVideoRecordingCodec = FfmpegVideoRecordingCodec.streamCopy,
     this.ffmpegRecordingSegmentDuration = FfmpegRecordingSegmentDuration.off,
     this.ffmpegAudioOnlyRecording = false,
@@ -871,6 +874,9 @@ class Settings {
       aspectRatioConfiguration: AspectRatioConfiguration.fromJson(
         json[RpKeysConstants.aspectRatioConfigurationKey],
       ),
+      windowSizeConfiguration: WindowSizeConfiguration.fromJson(
+        json[RpKeysConstants.windowSizeConfigurationKey],
+      ),
       ffmpegVideoRecordingCodec: _enumSetting(
         FfmpegVideoRecordingCodec.values,
         json[RpKeysConstants.ffmpegVideoRecordingCodecKey],
@@ -1314,6 +1320,8 @@ class Settings {
           frameSizeConfiguration.toJson(),
       RpKeysConstants.aspectRatioConfigurationKey:
           aspectRatioConfiguration.toJson(),
+      RpKeysConstants.windowSizeConfigurationKey:
+          windowSizeConfiguration.toJson(),
       RpKeysConstants.ffmpegVideoRecordingCodecKey:
           ffmpegVideoRecordingCodec.name,
       RpKeysConstants.ffmpegRecordingSegmentDurationKey:

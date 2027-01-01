@@ -43,6 +43,7 @@ dependencies:
   logger: ^2.5.0
   flutter_svg: ^2.0.16
   window_manager: ^0.4.3
+  screen_retriever: ^0.2.0
   media_kit_video: ^1.2.5
   media_kit_libs_video: ^1.0.5
   iconsax: ^0.0.8

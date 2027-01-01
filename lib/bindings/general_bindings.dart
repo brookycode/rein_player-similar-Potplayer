@@ -19,6 +19,7 @@ import 'package:rein_player/features/playback/controller/native_playback_backend
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/playback/controller/aspect_ratio_controller.dart';
+import 'package:rein_player/features/player_frame/controller/window_size_controller.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/features/playlist/controller/remote_playlist_controller.dart';
 import 'package:rein_player/features/playlist/controller/external_playlist_controller.dart';
@@ -72,6 +73,7 @@ class GeneralBindings extends Bindings {
       Get.put(MiscPresetController());
       Get.put(FrameSizeController());
       Get.put(AspectRatioController());
+      Get.put(WindowSizeController());
     }
     Get.lazyPut(() => SeekSettingsController());
     Get.lazyPut(() => PlaylistTypeController());

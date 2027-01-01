@@ -16,6 +16,7 @@ import 'package:rein_player/features/playback/controller/subtitle_controller.dar
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/playback/controller/aspect_ratio_controller.dart';
+import 'package:rein_player/features/player_frame/controller/window_size_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -403,6 +404,55 @@ class KeyboardController extends GetxController {
 
       // Get action context early for context-aware checks
       final actionContext = NavigationContextController.to.currentContext.value;
+
+      if (Platform.isLinux &&
+          !isTextInputFocused &&
+          actionContext == ActionContext.player &&
+          Get.isRegistered<WindowSizeController>()) {
+        final windowSize = WindowSizeController.to;
+        if (isAltPressed && !isCtrlPressed && !isShiftPressed) {
+          for (var index = 0; index < 4; index++) {
+            if (currentKey == keyBindings['window_size_desktop_${index + 1}']) {
+              await windowSize.resizeToDesktopPercent(
+                windowSize.desktopSizePercentages[index],
+              );
+              return;
+            }
+          }
+        }
+        if (isAltPressed && isCtrlPressed && !isShiftPressed) {
+          final actions = <String, Future<void> Function()>{
+            'window_size_increase': () =>
+                windowSize.resizeByStep(increase: true),
+            'window_size_decrease': () =>
+                windowSize.resizeByStep(increase: false),
+            'window_size_move_left': () =>
+                windowSize.moveByDesktopFraction(dx: -0.05, dy: 0),
+            'window_size_move_right': () =>
+                windowSize.moveByDesktopFraction(dx: 0.05, dy: 0),
+            'window_size_move_up': () =>
+                windowSize.moveByDesktopFraction(dx: 0, dy: -0.05),
+            'window_size_move_down': () =>
+                windowSize.moveByDesktopFraction(dx: 0, dy: 0.05),
+            'window_size_place_center': () =>
+                windowSize.placeWindow(WindowPlacement.center),
+            'window_size_place_top_left': () =>
+                windowSize.placeWindow(WindowPlacement.topLeft),
+            'window_size_place_top_right': () =>
+                windowSize.placeWindow(WindowPlacement.topRight),
+            'window_size_place_bottom_left': () =>
+                windowSize.placeWindow(WindowPlacement.bottomLeft),
+            'window_size_place_bottom_right': () =>
+                windowSize.placeWindow(WindowPlacement.bottomRight),
+          };
+          for (final entry in actions.entries) {
+            if (currentKey == keyBindings[entry.key]) {
+              await entry.value();
+              return;
+            }
+          }
+        }
+      }
 
       if (Platform.isLinux &&
           !isTextInputFocused &&

@@ -285,6 +285,7 @@ class RpKeysConstants {
   static const String frameSizeConfigurationKey = "frameSizeConfigurationKey";
   static const String aspectRatioConfigurationKey =
       "aspectRatioConfigurationKey";
+  static const String windowSizeConfigurationKey = "windowSizeConfigurationKey";
   static const String ffmpegVideoRecordingCodecKey =
       "ffmpegVideoRecordingCodecKey";
   static const String ffmpegRecordingSegmentDurationKey =
