@@ -24,6 +24,7 @@ class Album {
     this.externalSource = '',
     this.externalSourceMode = ExternalSourceMode.fileSelection,
     this.processSubtitles = false,
+    this.playlistItems = const [],
   }) : id = id ?? _uuid.v4();
 
   String name, location, id, currentItemToPlay;
@@ -43,6 +44,7 @@ class Album {
   String externalSource;
   ExternalSourceMode externalSourceMode;
   bool processSubtitles;
+  List<Map<String, dynamic>> playlistItems;
 
   Map<String, dynamic> toJson() {
     return {
@@ -66,6 +68,7 @@ class Album {
       'externalSource': externalSource,
       'externalSourceMode': externalSourceMode.name,
       'processSubtitles': processSubtitles,
+      'playlistItems': playlistItems,
     };
   }
 
@@ -95,6 +98,20 @@ class Album {
         json["externalSourceMode"] ?? ExternalSourceMode.fileSelection.name,
       ),
       processSubtitles: json["processSubtitles"] == true,
+      playlistItems:
+          (json["playlistItems"] as List<dynamic>? ?? const <dynamic>[])
+              .whereType<Map>()
+              .map(
+                (item) => item.map(
+                  (key, value) => MapEntry(key.toString(), value),
+                ),
+              )
+              .where(
+                (item) =>
+                    item['location'] is String &&
+                    (item['location'] as String).isNotEmpty,
+              )
+              .toList(),
     );
   }
 }

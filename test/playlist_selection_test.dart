@@ -89,6 +89,24 @@ void main() {
     expect(controller.currentContent, [matching, hidden]);
   });
 
+  test('custom playlist order moves selected items up and down', () async {
+    final controller = AlbumContentController.to;
+    final first = item('first.mkv');
+    final second = item('second.mkv');
+    final third = item('third.mkv');
+    controller.currentContent.addAll([first, second, third]);
+    controller.selectedLocations.add(second.location);
+
+    expect(await controller.moveSelectedInCustomOrder(-1), isTrue);
+    expect(controller.currentContent, [second, first, third]);
+
+    expect(await controller.moveSelectedInCustomOrder(1), isTrue);
+    expect(controller.currentContent, [first, second, third]);
+
+    expect(await controller.moveSelectedInCustomOrder(-1), isTrue);
+    expect(controller.currentContent, [second, first, third]);
+  });
+
   test('removing selected entries changes only the current listing', () async {
     final controller = AlbumContentController.to;
     final selected = item('selected.mkv');

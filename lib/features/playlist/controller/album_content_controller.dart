@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path/path.dart' as path;
@@ -95,6 +97,110 @@ class AlbumContentController extends GetxController {
     selectedLocations.clear();
   }
 
+  void _syncInternalPlaylistSafely() {
+    if (Get.isRegistered<AlbumController>()) {
+      unawaited(AlbumController.to.syncInternalPlaylistItems());
+    }
+  }
+
+  Future<void> _syncInternalPlaylistSafelyAsync() async {
+    if (Get.isRegistered<AlbumController>()) {
+      await _syncInternalPlaylistSafelyAsync();
+    }
+  }
+
+  Future<int> addLocalFilesToCurrentPlaylist() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      allowMultiple: true,
+      lockParentWindow: true,
+    );
+    if (result == null) return 0;
+    final items = result.files
+        .map((file) => file.path)
+        .whereType<String>()
+        .where(RpMediaHelper.isPlaylistItemSupportedAndNotSubtitle)
+        .map(
+          (location) => PlaylistItem(
+            name: path.basename(location),
+            location: location,
+            isDirectory: false,
+            type: RpMediaHelper.getPlaylistItemType(location),
+          ),
+        )
+        .toList();
+    final before = currentContent.length;
+    addItemsToPlaylistContent(items);
+    if (currentContent.length != before) {
+      await _syncInternalPlaylistSafelyAsync();
+    }
+    return currentContent.length - before;
+  }
+
+  Future<int> addLocalFolderToCurrentPlaylist() async {
+    final folder = await FilePicker.platform.getDirectoryPath();
+    if (folder == null || folder.isEmpty) return 0;
+    final before = currentContent.length;
+    await loadDirectory(folder);
+    await _syncInternalPlaylistSafelyAsync();
+    return currentContent.length - before;
+  }
+
+  int copySelectedLocationsToClipboard() {
+    final locations = selectedLocations.isEmpty
+        ? (selectedIndex.value >= 0 &&
+                selectedIndex.value < currentContent.length
+            ? [currentContent[selectedIndex.value].location]
+            : const <String>[])
+        : currentContent
+            .where((item) => selectedLocations.contains(item.location))
+            .map((item) => item.location)
+            .toList();
+    if (locations.isEmpty) return 0;
+    Clipboard.setData(ClipboardData(text: locations.join('\n')));
+    return locations.length;
+  }
+
+  Future<bool> moveSelectedInCustomOrder(int direction) async {
+    if (direction == 0 || currentContent.isEmpty) return false;
+    var indices = selectedLocations.isEmpty
+        ? (selectedIndex.value >= 0 &&
+                selectedIndex.value < currentContent.length
+            ? [selectedIndex.value]
+            : const <int>[])
+        : currentContent.indexed
+            .where(
+              (entry) => selectedLocations.contains(entry.$2.location),
+            )
+            .map((entry) => entry.$1)
+            .toList();
+    indices = indices.toList()..sort();
+    if (indices.isEmpty) return false;
+    if (direction < 0 && indices.first == 0) return false;
+    if (direction > 0 && indices.last == currentContent.length - 1)
+      return false;
+
+    final selectedLocationsAtStart =
+        indices.map((index) => currentContent[index].location).toSet();
+    final block =
+        indices.map((index) => currentContent[index]).toList(growable: false);
+    for (final index in indices.reversed) {
+      currentContent.removeAt(index);
+    }
+    final insertIndex = direction < 0 ? indices.first - 1 : indices.first + 1;
+    currentContent.insertAll(
+        insertIndex.clamp(0, currentContent.length), block);
+    selectedLocations
+      ..clear()
+      ..addAll(selectedLocationsAtStart);
+    selectedIndex.value = currentContent.indexWhere(
+      (item) => selectedLocations.contains(item.location),
+    );
+    if (selectedIndex.value >= 0) _scrollToSelected();
+    await _syncInternalPlaylistSafelyAsync();
+    return true;
+  }
+
   int removeSelectedFromCurrentList() {
     final selected = selectedLocations.toSet();
     if (selected.isEmpty) return 0;
@@ -123,6 +229,7 @@ class AlbumContentController extends GetxController {
           .indexWhere((item) => item.location == lastNavigationLocation);
     }
     if (selectedIndex.value >= 0) _scrollToSelected();
+    _syncInternalPlaylistSafely();
     return removedCount;
   }
 
@@ -145,6 +252,7 @@ class AlbumContentController extends GetxController {
       (location) => !remainingLocations.contains(location),
     );
     _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    _syncInternalPlaylistSafely();
     return originalLength - currentContent.length;
   }
 
@@ -156,6 +264,7 @@ class AlbumContentController extends GetxController {
     clearPlaylistSelection();
     selectedIndex.value = -1;
     lastNavigationIndex.value = -1;
+    _syncInternalPlaylistSafely();
     return removedCount;
   }
 
@@ -173,6 +282,7 @@ class AlbumContentController extends GetxController {
       (location) => !currentLocations.contains(location),
     );
     _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    _syncInternalPlaylistSafely();
     return originalLength - currentContent.length;
   }
 
@@ -205,6 +315,7 @@ class AlbumContentController extends GetxController {
     );
     selectedLocations.removeWhere(missingLocations.contains);
     _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    _syncInternalPlaylistSafely();
     return originalLength - currentContent.length;
   }
 
@@ -243,11 +354,13 @@ class AlbumContentController extends GetxController {
   void clearContent() {
     currentContent.clear();
     clearPlaylistSelection();
+    _syncInternalPlaylistSafely();
   }
 
   void addToCurrentPlaylistContent(PlaylistItem item) {
     if (currentContent.any((el) => el.location.trim() == item.location)) return;
     currentContent.add(item);
+    _syncInternalPlaylistSafely();
   }
 
   void addItemsToPlaylistContent(List<PlaylistItem> items,
@@ -266,6 +379,7 @@ class AlbumContentController extends GetxController {
 
     // Initialize position after adding items
     _initializeNavigationPosition();
+    _syncInternalPlaylistSafely();
   }
 
   void navigateBack() {
@@ -426,6 +540,7 @@ class AlbumContentController extends GetxController {
       final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
       currentContent.shuffle();
       _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+      _syncInternalPlaylistSafely();
       return;
     }
 
@@ -468,6 +583,7 @@ class AlbumContentController extends GetxController {
       });
     currentContent.assignAll(ordered.map((entry) => entry.$2));
     _restoreNavigationPosition(selectedLocation, lastNavigationLocation);
+    await _syncInternalPlaylistSafelyAsync();
   }
 
   Future<FileStat?> _statForItem(PlaylistItem item) async {
@@ -516,6 +632,7 @@ class AlbumContentController extends GetxController {
 
   void shufflePlaylistContent() {
     currentContent.shuffle();
+    _syncInternalPlaylistSafely();
   }
 
   Future<void> loadDurationsInBackground() async {
@@ -596,6 +713,7 @@ class AlbumContentController extends GetxController {
   void removeItemFromPlaylist(PlaylistItem item) {
     currentContent.removeWhere((media) => media.location == item.location);
     selectedLocations.remove(item.location);
+    _syncInternalPlaylistSafely();
   }
 
   Future<bool> deleteItemFromDisk(PlaylistItem item) async {

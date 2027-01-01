@@ -1870,6 +1870,8 @@ class EnTranslations {
     LocaleKeys.playlistNoFolderSelected: 'No folder selected',
     LocaleKeys.playlistBrowse: 'Browse',
     LocaleKeys.playlistCreatePlaylist: 'Create Playlist',
+    LocaleKeys.playlistRename: 'Rename',
+    LocaleKeys.playlistRenameTitle: 'Rename playlist',
 
     // Album
     LocaleKeys.albumPlay: 'Play',
@@ -1920,6 +1922,12 @@ class EnTranslations {
         'This clears items from the current view only. Files and saved album or playlist sources are not changed.',
     LocaleKeys.playlistRemoveSelected: 'Remove selected from current list',
     LocaleKeys.playlistRemoveUnselected: 'Remove unselected from current list',
+    LocaleKeys.playlistAddFiles: 'Add files to playlist',
+    LocaleKeys.playlistAddFolder: 'Add folder to playlist',
+    LocaleKeys.playlistMoveUp: 'Move selected up',
+    LocaleKeys.playlistMoveDown: 'Move selected down',
+    LocaleKeys.playlistCopyLocations: 'Copy selected locations',
+    LocaleKeys.playlistCopiedLocations: 'Selected locations copied',
 
     // About
     LocaleKeys.aboutViewOnGitHub: 'View on GitHub',

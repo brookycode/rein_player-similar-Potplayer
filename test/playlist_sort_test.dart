@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/playlist/models/playlist_item_type.dart';
 import 'package:rein_player/features/playlist/models/playlist_sort.dart';
+import 'package:rein_player/features/playlist/models/album.dart';
 
 void main() {
   PlaylistItem item(
@@ -127,5 +128,30 @@ void main() {
         lessThan(0),
       );
     }
+  });
+
+  test('internal playlist custom item order survives album serialization', () {
+    final album = Album(
+      name: 'My playlist',
+      location: '/media',
+      type: AlbumType.internalPlaylist,
+      playlistItems: const [
+        {
+          'name': 'Second.mp4',
+          'location': '/media/Second.mp4',
+          'isDirectory': false,
+          'duration': '00:20',
+        },
+        {
+          'name': 'First.mkv',
+          'location': '/media/First.mkv',
+          'isDirectory': false,
+          'duration': '01:10',
+        },
+      ],
+    );
+
+    final restored = Album.fromJson(album.toJson());
+    expect(restored.playlistItems, album.playlistItems);
   });
 }

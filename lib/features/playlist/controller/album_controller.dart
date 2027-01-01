@@ -61,9 +61,10 @@ class AlbumController extends GetxController {
         ),
       ];
     } else if (albums[index].type == AlbumType.localFileNavigator ||
-        albums[index].type == AlbumType.internalPlaylist ||
         albums[index].type == AlbumType.favoriteFolder) {
       await AlbumContentController.to.loadDirectory(albums[index].location);
+    } else if (albums[index].type == AlbumType.internalPlaylist) {
+      await _loadInternalPlaylist(albums[index]);
     }
     AlbumContentController.to.isReadOnly.value =
         albums[index].type == AlbumType.externalPlaylist ||
@@ -76,13 +77,11 @@ class AlbumController extends GetxController {
     AlbumController.to.albums.value = AlbumController.to.albums.map(
       (album) {
         if (album.id == 'default_album') {
-          return Album(
-              name: album.name,
-              location: location,
-              id: album.id,
-              currentItemToPlay: currentItemToPlay.isEmpty
-                  ? album.currentItemToPlay
-                  : currentItemToPlay);
+          album.location = location;
+          album.currentItemToPlay = currentItemToPlay.isEmpty
+              ? album.currentItemToPlay
+              : currentItemToPlay;
+          return album;
         }
         return album;
       },
@@ -157,8 +156,70 @@ class AlbumController extends GetxController {
           path.basename(defaultAlbum.currentItemToPlay), defaultAlbum.location,
           excludeCurrentFile: false);
     } else {
-      await AlbumContentController.to.loadDirectory(defaultAlbum.location);
+      await _loadInternalPlaylist(defaultAlbum);
     }
+  }
+
+  Future<void> _loadInternalPlaylist(Album album) async {
+    if (album.playlistItems.isEmpty) {
+      if (album.location.isNotEmpty && album.location != '.') {
+        await AlbumContentController.to.loadDirectory(album.location);
+        await syncInternalPlaylistItems();
+      } else {
+        AlbumContentController.to.clearNavigationStack();
+        AlbumContentController.to.clearPlaylistSelection();
+        AlbumContentController.to.currentContent.value = [];
+      }
+      return;
+    }
+
+    final items = album.playlistItems
+        .map((item) {
+          final location = item['location'];
+          if (location is! String || location.isEmpty) return null;
+          final name = item['name'] is String
+              ? item['name'] as String
+              : path.basename(location);
+          final isDirectory = item['isDirectory'] == true;
+          return PlaylistItem(
+            name: name,
+            location: location,
+            isDirectory: isDirectory,
+            type: isDirectory
+                ? PlaylistItemType.directory
+                : RpMediaHelper.getPlaylistItemType(location),
+            duration:
+                item['duration'] is String ? item['duration'] as String : '',
+          );
+        })
+        .whereType<PlaylistItem>()
+        .toList();
+    AlbumContentController.to.clearNavigationStack();
+    AlbumContentController.to.clearPlaylistSelection();
+    AlbumContentController.to.currentContent.assignAll(items);
+  }
+
+  Future<void> syncInternalPlaylistItems() async {
+    if (selectedAlbumIndex.value < 0 ||
+        selectedAlbumIndex.value >= albums.length) {
+      return;
+    }
+    final album = albums[selectedAlbumIndex.value];
+    if (album.type != AlbumType.internalPlaylist &&
+        album.id != RpKeysConstants.defaultAlbumKey) {
+      return;
+    }
+    album.playlistItems = AlbumContentController.to.currentContent
+        .map(
+          (item) => <String, dynamic>{
+            'name': item.name,
+            'location': item.location,
+            'isDirectory': item.isDirectory,
+            'duration': item.duration.value,
+          },
+        )
+        .toList();
+    await dumpAllAlbumsToStorage();
   }
 
   Future<void> addCurrentItemToFavorites() async {
@@ -216,6 +277,17 @@ class AlbumController extends GetxController {
     await dumpAllAlbumsToStorage();
   }
 
+  Future<bool> renameAlbum(Album album, String name) async {
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) return false;
+    final index = albums.indexWhere((item) => item.id == album.id);
+    if (index == -1) return false;
+    albums[index].name = trimmedName;
+    albums.refresh();
+    await dumpAllAlbumsToStorage();
+    return true;
+  }
+
   bool shouldRememberPlaybackPositions() {
     final index = selectedAlbumIndex.value;
     if (index < 0 || index >= albums.length) return true;
@@ -235,7 +307,7 @@ class AlbumController extends GetxController {
     AlbumContentController.to.clearNavigationStack();
     AlbumContentController.to.clearPlaylistSelection();
     AlbumContentController.to.currentContent.value = [];
-    await AlbumContentController.to.loadDirectory(defaultAlbum.location);
+    await _loadInternalPlaylist(defaultAlbum);
   }
 
   Future<void> removeAlbumFromList(Album albumToRemove) async {

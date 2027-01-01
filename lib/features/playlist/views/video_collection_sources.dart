@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_dialog.dart';
+import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playlist/controller/album_content_controller.dart';
 import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 
@@ -137,6 +138,28 @@ class RpVideoCollectionSources extends StatelessWidget {
                   onPressed: controller.togglePlaylistSelectionMode,
                 ),
               ),
+              IconButton(
+                tooltip: LocaleKeys.playlistAddFiles.tr,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints:
+                    const BoxConstraints.tightFor(width: 28, height: 32),
+                icon: const Icon(Icons.add, size: 17),
+                onPressed: controller.isReadOnly.value
+                    ? null
+                    : controller.addLocalFilesToCurrentPlaylist,
+              ),
+              IconButton(
+                tooltip: LocaleKeys.playlistAddFolder.tr,
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                constraints:
+                    const BoxConstraints.tightFor(width: 28, height: 32),
+                icon: const Icon(Icons.create_new_folder_outlined, size: 17),
+                onPressed: controller.isReadOnly.value
+                    ? null
+                    : controller.addLocalFolderToCurrentPlaylist,
+              ),
             ],
           ),
         ),
@@ -208,6 +231,45 @@ class RpVideoCollectionSources extends StatelessWidget {
                             width: 28, height: 30),
                         icon: const Icon(Icons.flip_to_back, size: 16),
                         onPressed: controller.invertVisibleItemSelection,
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistMoveUp.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.keyboard_arrow_up, size: 17),
+                        onPressed: controller.isReadOnly.value
+                            ? null
+                            : () => controller.moveSelectedInCustomOrder(-1),
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistMoveDown.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.keyboard_arrow_down, size: 17),
+                        onPressed: controller.isReadOnly.value
+                            ? null
+                            : () => controller.moveSelectedInCustomOrder(1),
+                      ),
+                      IconButton(
+                        tooltip: LocaleKeys.playlistCopyLocations.tr,
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints.tightFor(
+                            width: 28, height: 30),
+                        icon: const Icon(Icons.copy, size: 16),
+                        onPressed: () {
+                          final count =
+                              controller.copySelectedLocationsToClipboard();
+                          if (count > 0) {
+                            RpSnackbar.success(
+                              message: LocaleKeys.playlistCopiedLocations.tr,
+                            );
+                          }
+                        },
                       ),
                       PopupMenuButton<_PlaylistBulkAction>(
                         tooltip: LocaleKeys.playlistMoreRemoveActions.tr,

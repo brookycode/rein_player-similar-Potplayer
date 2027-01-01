@@ -36,5 +36,15 @@ The forms also show **ADD**, **DEL**, **SORT**, OK/Cancel, and folder-picker act
 - **Current status:** Playlist management is already a substantial Linux feature. `lib/features/playlist/views/add_playlist_modal.dart` models **Internal Playlist**, **Local File Navigator**, **Remote File Navigator**, and **External Playlist**; `playlist_sidebar.dart` and the album controllers provide the app's sidebar/content model. This inventory does not imply the PotPlayer panel is missing wholesale.
 - **Safe plan:** Reuse the current album/playlist model and native Linux path picker. Treat external lists as read-only imports, validate their sources, and keep remote credentials and protocols explicit; do not add support claims for Wininet/Windows APIs. Preserve the active playlist on cancel and avoid destructive filesystem operations unless separately confirmed. Do not expose Windows drive letters or Explorer folders on Linux.
 - **Gap/feasibility:** The screenshots include Windows-specific navigator modes, FTP API choices, Windows shell file dialogs, and UI controls that are not identical to the existing responsive Flutter sidebar. Portable list, tab, and search behavior is feasible; exact skin/layout parity is not required.
+- **Implemented Linux gaps:** Playlist sorting, search, selection, bulk remove,
+  selected-item custom reordering, persistent item order for internal/default
+  playlists, adding local files/folders, copying selected locations, and
+  renaming playlist tabs are implemented. The existing load behavior, playlist
+  type, shuffle, and end-of-playlist settings remain available in the Playlist
+  menu. External and remote lists remain read-only.
+- **Validation:** Flutter 3.50.4 validation passed with 357 tests serial,
+  analysis with no warnings/errors, Linux release build, and `.deb` package
+  build. Manual GUI validation remains for drag sizing and X11/Wayland
+  playlist interactions.
 - **Complexity / priority:** Medium complexity for incremental playlist UX; high user-facing priority, with existing Linux behavior retained as the baseline.
 - **Proposed apt dependencies:** None.

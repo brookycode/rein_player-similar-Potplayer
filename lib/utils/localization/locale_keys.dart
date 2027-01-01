@@ -1732,6 +1732,8 @@ class LocaleKeys {
   static const playlistNoFolderSelected = 'playlist.noFolderSelected';
   static const playlistBrowse = 'playlist.browse';
   static const playlistCreatePlaylist = 'playlist.createPlaylist';
+  static const playlistRename = 'playlist.rename';
+  static const playlistRenameTitle = 'playlist.renameTitle';
   static const playlistSort = 'playlist.sort';
   static const playlistSortName = 'playlist.sortName';
   static const playlistSortExtension = 'playlist.sortExtension';
@@ -1764,6 +1766,12 @@ class LocaleKeys {
       'playlist.removeAllConfirmMessage';
   static const playlistRemoveSelected = 'playlist.removeSelected';
   static const playlistRemoveUnselected = 'playlist.removeUnselected';
+  static const playlistAddFiles = 'playlist.addFiles';
+  static const playlistAddFolder = 'playlist.addFolder';
+  static const playlistMoveUp = 'playlist.moveUp';
+  static const playlistMoveDown = 'playlist.moveDown';
+  static const playlistCopyLocations = 'playlist.copyLocations';
+  static const playlistCopiedLocations = 'playlist.copiedLocations';
 
   // Album
   static const albumPlay = 'album.play';
