@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
@@ -33,12 +33,11 @@ class _SubtitleBrowserDialogState extends State<SubtitleBrowserDialog> {
 
   Future<void> _openSubtitle() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
-        allowMultiple: false,
       );
-      final path = result?.files.single.path;
+      final path = result.single.path;
       if (path == null) return;
       final format = SubtitleDocumentFormatFromPath.fromPath(path);
       final document = SubtitleDocument.parse(
@@ -88,16 +87,15 @@ class _SubtitleBrowserDialogState extends State<SubtitleBrowserDialog> {
     final height = math.min(screenSize.height * 0.86, 680.0);
     final document = _document;
     final cues = document?.cues ?? const <SubtitleCue>[];
-    final filteredIndexes = List<int>.generate(
-      cues.length,
-      (index) => index,
-    ).where((index) {
-      if (_searchQuery.isEmpty) return true;
-      final cue = cues[index];
-      return cue.text.toLowerCase().contains(_searchQuery) ||
-          formatSubtitleCueTimestamp(cue.startMilliseconds)
-              .contains(_searchQuery);
-    }).toList();
+    final filteredIndexes = List<int>.generate(cues.length, (index) => index)
+        .where((index) {
+          if (_searchQuery.isEmpty) return true;
+          final cue = cues[index];
+          return cue.text.toLowerCase().contains(_searchQuery) ||
+              formatSubtitleCueTimestamp(cue.startMilliseconds)
+                  .contains(_searchQuery);
+        })
+        .toList();
 
     return Dialog(
       backgroundColor: RpColors.gray_900,
@@ -113,9 +111,8 @@ class _SubtitleBrowserDialogState extends State<SubtitleBrowserDialog> {
                   Expanded(
                     child: Text(
                       LocaleKeys.subtitleBrowserTitle.tr,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: RpColors.white,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(color: RpColors.white),
                     ),
                   ),
                   IconButton(

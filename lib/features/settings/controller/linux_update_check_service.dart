@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
@@ -26,11 +26,9 @@ class LinuxUpdateCheckResult {
 class LinuxUpdateCheckService {
   static final instance = LinuxUpdateCheckService();
 
-  LinuxUpdateCheckService({
-    http.Client? client,
-    RpLocalStorage? storage,
-  })  : _client = client ?? http.Client(),
-        _storage = storage ?? RpLocalStorage();
+  LinuxUpdateCheckService({http.Client? client, RpLocalStorage? storage})
+    : _client = client ?? http.Client(),
+      _storage = storage ?? RpLocalStorage();
 
   final http.Client _client;
   final RpLocalStorage _storage;
@@ -60,16 +58,15 @@ class LinuxUpdateCheckService {
     }
     final owner = repository.pathSegments[0];
     final name = repository.pathSegments[1].replaceFirst(RegExp(r'\.git$'), '');
-    final response = await _client.get(
-      Uri.https(
-        'api.github.com',
-        '/repos/$owner/$name/releases/latest',
-      ),
-      headers: const {
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'ReinPlayer-Linux',
-      },
-    ).timeout(const Duration(seconds: 10));
+    final response = await _client
+        .get(
+          Uri.https('api.github.com', '/repos/$owner/$name/releases/latest'),
+          headers: const {
+            'Accept': 'application/vnd.github+json',
+            'User-Agent': 'ReinPlayer-Linux',
+          },
+        )
+        .timeout(const Duration(seconds: 10));
 
     if (response.statusCode != 200) {
       throw http.ClientException(
@@ -118,9 +115,7 @@ class LinuxUpdateCheckService {
       }
     } on Exception catch (error) {
       if (Get.isRegistered<DeveloperLogController>()) {
-        DeveloperLogController.to.log(
-          'Automatic update check failed: $error',
-        );
+        DeveloperLogController.to.log('Automatic update check failed: $error');
       } else {
         debugPrint('Automatic update check failed: $error');
       }
@@ -151,10 +146,7 @@ class LinuxUpdateCheckService {
           }),
         ),
         actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(LocaleKeys.cancel.tr),
-          ),
+          TextButton(onPressed: Get.back, child: Text(LocaleKeys.cancel.tr)),
           FilledButton(
             onPressed: () async {
               final opened = await launchUrl(
@@ -194,9 +186,11 @@ class LinuxUpdateCheckService {
     if (firstPrerelease == null && secondPrerelease == null) return 0;
     if (firstPrerelease == null) return 1;
     if (secondPrerelease == null) return -1;
-    for (var index = 0;
-        index < firstPrerelease.length && index < secondPrerelease.length;
-        index++) {
+    for (
+      var index = 0;
+      index < firstPrerelease.length && index < secondPrerelease.length;
+      index++
+    ) {
       final firstPart = firstPrerelease[index];
       final secondPart = secondPrerelease[index];
       final firstIsNumeric = int.tryParse(firstPart);
@@ -223,14 +217,11 @@ class LinuxUpdateCheckService {
     if (match == null) {
       throw FormatException('Invalid semantic version: $value');
     }
-    return _ParsedVersion(
-      [
-        int.parse(match.group(1)!),
-        int.parse(match.group(2)!),
-        int.parse(match.group(3)!),
-      ],
-      match.group(4)?.split('.'),
-    );
+    return _ParsedVersion([
+      int.parse(match.group(1)!),
+      int.parse(match.group(2)!),
+      int.parse(match.group(3)!),
+    ], match.group(4)?.split('.'));
   }
 }
 

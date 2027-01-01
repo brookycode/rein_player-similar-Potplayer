@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
@@ -27,20 +27,23 @@ class LinuxDvbDialog {
       savedScans = await LinuxDvbScanner.listSavedScans();
     } catch (error) {
       RpSnackbar.error(
-        message:
-            LocaleKeys.linuxDvbScanFailed.trParams({'error': error.toString()}),
+        message: LocaleKeys.linuxDvbScanFailed.trParams({
+          'error': error.toString(),
+        }),
       );
       return;
     }
     if (!context.mounted) return;
 
-    LinuxDvbFrontend? selectedFrontend =
-        frontends.isEmpty ? null : frontends.first;
+    LinuxDvbFrontend? selectedFrontend = frontends.isEmpty
+        ? null
+        : frontends.first;
     LinuxDvbScanTable? selectedTable;
     String? customTablePath;
     var scanResults = savedScans;
-    LinuxDvbScanResult? scanResult =
-        scanResults.isEmpty ? null : scanResults.first;
+    LinuxDvbScanResult? scanResult = scanResults.isEmpty
+        ? null
+        : scanResults.first;
     String? selectedChannel = scanResult?.channels.isEmpty == true
         ? null
         : scanResult?.channels.first;
@@ -97,7 +100,7 @@ class LinuxDvbDialog {
                       onChanged: scanning
                           ? null
                           : (frontend) =>
-                              setState(() => selectedFrontend = frontend),
+                                setState(() => selectedFrontend = frontend),
                     ),
                   if (tables.isNotEmpty)
                     DropdownButtonFormField<LinuxDvbScanTable>(
@@ -119,9 +122,9 @@ class LinuxDvbDialog {
                       onChanged: scanning
                           ? null
                           : (table) => setState(() {
-                                selectedTable = table;
-                                customTablePath = null;
-                              }),
+                              selectedTable = table;
+                              customTablePath = null;
+                            }),
                     ),
                   if (tables.isEmpty && customTablePath == null)
                     Text(
@@ -134,12 +137,10 @@ class LinuxDvbDialog {
                       onPressed: scanning
                           ? null
                           : () async {
-                              final selection =
-                                  await FilePicker.platform.pickFiles(
+                              final selection = await FilePicker.pickFiles(
                                 type: FileType.any,
-                                allowMultiple: false,
                               );
-                              final selectedFiles = selection?.files ?? [];
+                              final selectedFiles = selection;
                               if (selectedFiles.isEmpty) return;
                               final filePath = selectedFiles.single.path;
                               if (filePath != null) {
@@ -263,7 +264,8 @@ class LinuxDvbDialog {
               child: Text(LocaleKeys.cancel.tr),
             ),
             TextButton(
-              onPressed: scanning ||
+              onPressed:
+                  scanning ||
                       opening ||
                       selectedFrontend == null ||
                       (customTablePath == null && selectedTable == null)
@@ -287,8 +289,9 @@ class LinuxDvbDialog {
                         });
                       } catch (error) {
                         RpSnackbar.error(
-                          message: LocaleKeys.linuxDvbScanFailed
-                              .trParams({'error': error.toString()}),
+                          message: LocaleKeys.linuxDvbScanFailed.trParams({
+                            'error': error.toString(),
+                          }),
                         );
                       } finally {
                         if (dialogContext.mounted) {
@@ -299,7 +302,8 @@ class LinuxDvbDialog {
               child: Text(LocaleKeys.linuxDvbScan.tr),
             ),
             ElevatedButton(
-              onPressed: opening ||
+              onPressed:
+                  opening ||
                       scanResult == null ||
                       selectedChannel == null ||
                       scanResult!.serviceIds[selectedChannel] == null ||
@@ -320,8 +324,9 @@ class LinuxDvbDialog {
                         }
                       } catch (error) {
                         RpSnackbar.error(
-                          message: LocaleKeys.linuxDvbTimeshiftFailed
-                              .trParams({'error': error.toString()}),
+                          message: LocaleKeys.linuxDvbTimeshiftFailed.trParams({
+                            'error': error.toString(),
+                          }),
                         );
                       } finally {
                         if (dialogContext.mounted) {

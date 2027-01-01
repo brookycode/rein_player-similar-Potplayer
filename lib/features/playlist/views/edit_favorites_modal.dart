@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
@@ -107,13 +107,12 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
       final allowedExtensions = FavoriteFileFilter.allowedExtensions(
         selectedFilter,
       );
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: allowedExtensions == null ? FileType.any : FileType.custom,
         allowedExtensions: allowedExtensions,
-        allowMultiple: true,
       );
-      if (result == null || !mounted) return;
-      final selectedFiles = result.files;
+      if (!mounted) return;
+      final selectedFiles = result;
       final files = selectedFiles
           .map((file) => file.path)
           .whereType<String>()
@@ -152,7 +151,7 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
 
   Future<void> _addFolder() async {
     try {
-      final folder = await FilePicker.platform.getDirectoryPath();
+      final folder = await FilePicker.getDirectoryPath();
       if (folder == null || folder.isEmpty || !mounted) return;
       _addFavorite(
         Album(
@@ -648,7 +647,7 @@ class _EditFavoritesModalState extends State<EditFavoritesModal> {
                       )
                     : ListView.separated(
                         itemCount: _favorites.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final favorite = _favorites[index];
                           final isSelected = favorite.id == _selectedFavoriteId;

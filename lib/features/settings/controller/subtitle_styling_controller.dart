@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/settings/models/subtitle_settings.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
@@ -91,36 +91,48 @@ class SubtitleStylingController extends GetxController {
 
   /// Move subtitle up
   Future<void> moveUp() async {
-    final newPosition = (settings.value.verticalPosition -
-            SubtitleConstants.positionStep)
-        .clamp(-SubtitleConstants.maxPosition, SubtitleConstants.maxPosition);
+    final newPosition =
+        (settings.value.verticalPosition - SubtitleConstants.positionStep)
+            .clamp(
+              -SubtitleConstants.maxPosition,
+              SubtitleConstants.maxPosition,
+            );
     settings.value = settings.value.copyWith(verticalPosition: newPosition);
     await _saveSettings();
   }
 
   /// Move subtitle down
   Future<void> moveDown() async {
-    final newPosition = (settings.value.verticalPosition +
-            SubtitleConstants.positionStep)
-        .clamp(-SubtitleConstants.maxPosition, SubtitleConstants.maxPosition);
+    final newPosition =
+        (settings.value.verticalPosition + SubtitleConstants.positionStep)
+            .clamp(
+              -SubtitleConstants.maxPosition,
+              SubtitleConstants.maxPosition,
+            );
     settings.value = settings.value.copyWith(verticalPosition: newPosition);
     await _saveSettings();
   }
 
   /// Move subtitle left
   Future<void> moveLeft() async {
-    final newPosition = (settings.value.horizontalPosition -
-            SubtitleConstants.positionStep)
-        .clamp(-SubtitleConstants.maxPosition, SubtitleConstants.maxPosition);
+    final newPosition =
+        (settings.value.horizontalPosition - SubtitleConstants.positionStep)
+            .clamp(
+              -SubtitleConstants.maxPosition,
+              SubtitleConstants.maxPosition,
+            );
     settings.value = settings.value.copyWith(horizontalPosition: newPosition);
     await _saveSettings();
   }
 
   /// Move subtitle right
   Future<void> moveRight() async {
-    final newPosition = (settings.value.horizontalPosition +
-            SubtitleConstants.positionStep)
-        .clamp(-SubtitleConstants.maxPosition, SubtitleConstants.maxPosition);
+    final newPosition =
+        (settings.value.horizontalPosition + SubtitleConstants.positionStep)
+            .clamp(
+              -SubtitleConstants.maxPosition,
+              SubtitleConstants.maxPosition,
+            );
     settings.value = settings.value.copyWith(horizontalPosition: newPosition);
     await _saveSettings();
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/player_frame/controller/fullscreen_overlay_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_actions_controller.dart';
@@ -8,10 +8,7 @@ import 'package:rein_player/features/playback/views/controls_screen.dart';
 class FullscreenOverlay extends StatelessWidget {
   final Widget child;
 
-  const FullscreenOverlay({
-    super.key,
-    required this.child,
-  });
+  const FullscreenOverlay({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -101,8 +98,8 @@ class FullscreenOverlay extends StatelessWidget {
                       duration: const Duration(milliseconds: 300),
                       opacity:
                           FullscreenOverlayController.to.showBottomMenu.value
-                              ? 1.0
-                              : 0.0,
+                          ? 1.0
+                          : 0.0,
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(

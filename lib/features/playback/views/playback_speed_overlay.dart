@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/playback_speed_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -25,11 +25,7 @@ class PlaybackSpeedOverlay extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.speed,
-                color: Colors.white,
-                size: 20,
-              ),
+              const Icon(Icons.speed, color: Colors.white, size: 20),
               const SizedBox(width: 8),
               Text(
                 PlaybackSpeedController.to.speedText,

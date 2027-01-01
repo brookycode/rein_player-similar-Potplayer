@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:rein_player/features/playback/controller/seek_preview_controller.dart';
@@ -28,8 +28,10 @@ class SeekPreviewOverlay extends StatelessWidget {
         final cursorY = controller.previewPosition.value.dy;
 
         final screenWidth = MediaQuery.of(context).size.width;
-        double left = (cursorX - previewWidth / 2)
-            .clamp(padding, screenWidth - previewWidth - padding);
+        double left = (cursorX - previewWidth / 2).clamp(
+          padding,
+          screenWidth - previewWidth - padding,
+        );
 
         double top = cursorY - previewHeight - 60;
 

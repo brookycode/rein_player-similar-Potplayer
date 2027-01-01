@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/player_frame/controller/window_controller.dart';
@@ -10,9 +10,7 @@ import '../../../utils/constants/rp_colors.dart';
 import '../controller/window_info_controller.dart';
 
 class RpWindowCurrentContentInfo extends StatelessWidget {
-  const RpWindowCurrentContentInfo({
-    super.key,
-  });
+  const RpWindowCurrentContentInfo({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +32,8 @@ class RpWindowCurrentContentInfo extends StatelessWidget {
                     height: 10,
                     margin: const EdgeInsets.symmetric(horizontal: 6),
                     child: const RpVerticalDivider(
-                        backgroundColor: RpColors.black_500),
+                      backgroundColor: RpColors.black_500,
+                    ),
                   ),
 
                   /// title
@@ -59,7 +58,7 @@ class RpWindowCurrentContentInfo extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall,
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
-                    )
+                    ),
                 ],
               );
       }),

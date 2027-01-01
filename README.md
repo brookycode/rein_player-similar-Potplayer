@@ -167,41 +167,150 @@ This release brings powerful new features and significant improvements:
   - Maximize/Minimize window (default)
   - Play/Pause video (PotPlayer style)
 
-#### Linux playback backend dependencies
+#### Build dependencies for Linux packages
 
-Runtime packages for the `.deb` build:
+The Linux build is currently an x86-64 Flutter GTK application. Qt5/Qt6 are
+not required for the Debian package or AppImage.
 
-```bash
-sudo apt install \
-  libgtk-3-0 \
-  libmpv2 \
-  libgstreamer1.0-0 \
-  libgstreamer-plugins-base1.0-0 \
-  gstreamer1.0-plugins-base \
-  gstreamer1.0-plugins-good \
-  gstreamer1.0-plugins-bad \
-  gstreamer1.0-plugins-ugly \
-  gstreamer1.0-libav \
-  libvlc5 \
-  vlc \
-  xdg-user-dirs \
-  xdg-desktop-portal \
-  xdg-desktop-portal-gtk
-```
+The Flutter SDK used by this repository is pinned in [`.fvmrc`](.fvmrc):
+`3.52.0-0.2.pre` from the master channel. The stable release process should
+replace this pin only after it passes the full test suite and Linux release
+build.
 
-Build-only packages:
+**Build the `.deb` package**
+
+Install the native build toolchain and every package linked by
+`linux/CMakeLists.txt`:
 
 ```bash
-sudo apt install \
-  ninja-build \
-  libgtk-3-dev \
-  libx11-dev \
-  libxi-dev \
-  libmpv-dev \
-  libgstreamer1.0-dev \
-  libgstreamer-plugins-base1.0-dev \
-  libvlc-dev
+sudo apt update
+sudo apt install -y \
+  build-essential clang cmake ninja-build pkg-config dpkg-dev git curl wget ca-certificates \
+  libglib2.0-dev libgtk-3-dev libx11-dev libxi-dev \
+  libmpv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+  libvlc-dev libgdk-pixbuf-2.0-dev libcurl4-openssl-dev \
+  libsecret-1-dev libwebkit2gtk-4.1-dev libbluray-dev
 ```
+
+Package names and purpose:
+
+| Apt package | Purpose |
+|---|---|
+| `build-essential` | C/C++ compiler, linker, and standard build tools |
+| `clang` | Native Linux runner/compiler used by Flutter |
+| `cmake` | Configures the Flutter Linux runner and native plugin |
+| `ninja-build` | Fast build backend used by CMake/Flutter |
+| `pkg-config` | Finds GTK, GStreamer, VLC, mpv, WebKitGTK, and other native libraries |
+| `dpkg-dev` | Provides Debian packaging tools used by `dpkg-deb` |
+| `git`, `curl`, `wget`, `ca-certificates` | Source checkout, SDK/package downloads, and HTTPS trust |
+| `libglib2.0-dev` | GLib/GIO Unix headers and native C libraries |
+| `libgtk-3-dev` | GTK3 application and native windowing headers |
+| `libx11-dev`, `libxi-dev` | X11/XInput development headers used by window plugins |
+| `libmpv-dev` | libmpv development headers for the mpv playback backend |
+| `libgstreamer1.0-dev` | GStreamer core development headers |
+| `libgstreamer-plugins-base1.0-dev` | GStreamer app/video and plugin development headers |
+| `libvlc-dev` | libVLC development headers |
+| `libgdk-pixbuf-2.0-dev` | GDK Pixbuf image support |
+| `libcurl4-openssl-dev` | libcurl development headers |
+| `libsecret-1-dev` | libsecret keyring integration |
+| `libwebkit2gtk-4.1-dev` | WebKitGTK 4.1 build headers (Ubuntu 24.04/default) |
+| `libbluray-dev` | libbluray development headers for disc/playlist support |
+
+Install the pinned Flutter master SDK, dependencies, and build the package:
+
+```bash
+git clone --depth 1 --branch master https://github.com/flutter/flutter.git /opt/flutter
+export PATH="/opt/flutter/bin:$PATH"
+
+flutter --version
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+flutter build linux --release
+./dist/build.sh deb
+```
+
+Output:
+
+```text
+build/reinplayer_<version>_linux_amd64.deb
+```
+
+The CMake cache selects WebKitGTK 4.1 when available and falls back to 4.0.
+For a 4.0 build host, also install `libwebkit2gtk-4.0-dev`; the generated
+package replaces `libwebkit2gtk-4.1-0` with `libwebkit2gtk-4.0-37`.
+
+Runtime packages declared inside the Debian package:
+
+```bash
+sudo apt install -y \
+  libgtk-3-0 libwebkit2gtk-4.1-0 libmpv2 \
+  libgstreamer1.0-0 libgstreamer-plugins-base1.0-0 \
+  gstreamer1.0-gl gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
+  gstreamer1.0-plugins-bad gstreamer1.0-pipewire \
+  gstreamer1.0-alsa gstreamer1.0-pulseaudio gstreamer1.0-plugins-ugly \
+  gstreamer1.0-libav libvlc5 vlc \
+  xdg-user-dirs xdg-desktop-portal xdg-desktop-portal-gtk \
+  curl ffmpeg libsecret-tools libdvdnav4 libbluray2 v4l-utils dvb-tools \
+  rclone pulseaudio-utils udisks2
+```
+
+**Build the `.AppImage` package**
+
+Install the same native build toolchain as above, plus AppImage/FUSE tooling:
+
+```bash
+sudo apt update
+sudo apt install -y \
+  build-essential clang cmake ninja-build pkg-config dpkg-dev git curl wget ca-certificates \
+  libglib2.0-dev libgtk-3-dev libx11-dev libxi-dev \
+  libmpv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+  libvlc-dev libgdk-pixbuf-2.0-dev libcurl4-openssl-dev \
+  libsecret-1-dev libwebkit2gtk-4.1-dev libbluray-dev \
+  fuse libfuse2t64 squashfs-tools
+```
+
+For Ubuntu/Debian releases that still provide `libfuse2` instead of
+`libfuse2t64`, use `libfuse2`:
+
+```bash
+sudo apt install -y libfuse2
+```
+
+Additional AppImage packages and tools:
+
+| Apt package/tool | Purpose |
+|---|---|
+| `fuse` | Provides `fusermount`, used to mount AppImage runtimes |
+| `libfuse2t64` or `libfuse2` | Runtime library `libfuse.so.2` required by `appimagetool` |
+| `curl` or `wget` | Downloads `appimagetool` when it is not already in `PATH` |
+| `squashfs-tools` | Provides `mksquashfs`, used internally by AppImage tooling |
+| `appimagetool` | Builds the AppDir into an AppImage; downloaded from AppImageKit by `dist/build.sh appimage` if missing |
+| `appstreamcli` | Optional metadata validator; not required to build the AppImage |
+
+Build the Flutter release and AppImage:
+
+```bash
+git clone --depth 1 --branch master https://github.com/flutter/flutter.git /opt/flutter
+export PATH="/opt/flutter/bin:$PATH"
+
+flutter --version
+flutter pub get
+flutter analyze --no-fatal-infos
+flutter test
+flutter build linux --release
+./dist/build.sh appimage
+```
+
+Output:
+
+```text
+build/ReinPlayer-<version>-x86_64.AppImage
+```
+
+The build script stages `dist/appimage/`, copies
+`build/linux/x64/release/bundle`, adds desktop/AppStream metadata and icon
+files, then runs `appimagetool`. No Qt5/Qt6 packages are required.
 
 ---
 

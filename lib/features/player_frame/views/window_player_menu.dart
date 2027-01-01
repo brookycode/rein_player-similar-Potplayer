@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:rein_player/utils/constants/rp_app_icons.dart';
+import 'package:rein_player/common/widgets/rp_svg_asset.dart';
 import 'package:rein_player/features/settings/views/menu/menu_items.dart';
 
 import '../../../utils/constants/rp_colors.dart';
@@ -57,18 +58,16 @@ class _RpWindowPlayerMenuState extends State<RpWindowPlayerMenu> {
                   Text(
                     "ReinPlayer",
                     style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                          color: _isHovered
-                              ? RpColors.accent
-                              : Theme.of(context).textTheme.bodyMedium!.color,
-                        ),
+                      color: _isHovered
+                          ? RpColors.accent
+                          : Theme.of(context).textTheme.bodyMedium!.color,
+                    ),
                   ),
                   const SizedBox(width: 8),
-                  SvgPicture.asset(
+                  RpSvgAsset(
                     RpAppIcons.chevronDownIcon,
-                    colorFilter: ColorFilter.mode(
-                        _isHovered ? RpColors.accent : RpColors.black_300,
-                        BlendMode.srcIn),
-                  )
+                    color: _isHovered ? RpColors.accent : RpColors.black_300,
+                  ),
                 ],
               ),
             ),

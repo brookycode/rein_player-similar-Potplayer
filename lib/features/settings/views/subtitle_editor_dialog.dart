@@ -1,8 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -48,12 +49,11 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
   Future<void> _openSubtitle() async {
     if (_dirty && !await _confirmDiscard()) return;
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
-        allowMultiple: false,
       );
-      final path = result?.files.single.path;
+      final path = result.single.path;
       if (path == null) return;
       final format = SubtitleDocumentFormatFromPath.fromPath(path);
       final document = SubtitleDocument.parse(
@@ -91,13 +91,16 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
       var path = _filePath;
       if (saveAs || path == null) {
         final currentName = path?.split(RegExp(r'[/\\]')).last;
-        path = await FilePicker.platform.saveFile(
+        final saveUri = await FilePicker.saveFile(
           dialogTitle: LocaleKeys.subtitleEditorSaveAs.tr,
           fileName: currentName ?? 'subtitle.${document.format.extension}',
+          bytes: Uint8List(0),
           type: FileType.custom,
           allowedExtensions: [document.format.extension],
         );
-        if (path == null) return;
+        if (saveUri == null) return;
+        final selectedPath = saveUri.toFilePath();
+        path = selectedPath;
         final expectedExtension = '.${document.format.extension}';
         if (!path.toLowerCase().endsWith(expectedExtension)) {
           path = '$path$expectedExtension';
@@ -319,9 +322,8 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
                     Expanded(
                       child: Text(
                         LocaleKeys.subtitleEditorTitle.tr,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: RpColors.white,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(color: RpColors.white),
                       ),
                     ),
                     IconButton(
@@ -356,8 +358,9 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
                     ),
                     const Spacer(),
                     TextButton(
-                      onPressed:
-                          document == null ? null : () => _save(saveAs: true),
+                      onPressed: document == null
+                          ? null
+                          : () => _save(saveAs: true),
                       child: Text(LocaleKeys.subtitleEditorSaveAs.tr),
                     ),
                     const SizedBox(width: 8),
@@ -401,10 +404,9 @@ class _SubtitleEditorDialogState extends State<SubtitleEditorDialog> {
                                   selected: index == _selectedCueIndex,
                                   selectedTileColor: RpColors.gray_800,
                                   title: Text(
-                                    LocaleKeys.subtitleEditorCueNumber
-                                        .trParams({
-                                      'number': '${index + 1}',
-                                    }),
+                                    LocaleKeys.subtitleEditorCueNumber.trParams(
+                                      {'number': '${index + 1}'},
+                                    ),
                                     style: const TextStyle(
                                       color: RpColors.white,
                                     ),

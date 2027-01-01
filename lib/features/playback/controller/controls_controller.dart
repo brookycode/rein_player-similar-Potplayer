@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
@@ -40,7 +40,7 @@ import 'package:rein_player/utils/helpers/linux_v4l2_timeshift.dart';
 import 'package:rein_player/utils/helpers/duration_helper.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 
 import '../models/video_audio_item.dart';
 
@@ -75,7 +75,8 @@ class ControlsController extends GetxController {
       unawaited(
         LinuxDiscImage.unmount(mount).catchError((Object error) {
           debugPrint(
-              'Could not unmount the disc image during shutdown: $error');
+            'Could not unmount the disc image during shutdown: $error',
+          );
         }),
       );
       _mountedDiscImage = null;
@@ -100,8 +101,9 @@ class ControlsController extends GetxController {
     );
     if (_usesNativeBackend) {
       if (NativePlaybackBackendController.to.hasLiveAudioCapture) return;
-      await NativePlaybackBackendController.to
-          .seek(target.inMilliseconds / 1000);
+      await NativePlaybackBackendController.to.seek(
+        target.inMilliseconds / 1000,
+      );
     } else {
       await player.seek(target);
     }
@@ -242,8 +244,8 @@ class ControlsController extends GetxController {
     final name = uri.pathSegments.isNotEmpty
         ? uri.pathSegments.last
         : uri.host.isNotEmpty
-            ? uri.host
-            : url;
+        ? uri.host
+        : url;
     final item = VideoOrAudioItem(
       name,
       uri.toString(),
@@ -275,7 +277,7 @@ class ControlsController extends GetxController {
   }
 
   Future<void> openFolder() async {
-    final directoryPath = await FilePicker.platform.getDirectoryPath();
+    final directoryPath = await FilePicker.getDirectoryPath();
     if (directoryPath == null || directoryPath.isEmpty) return;
     final includeSubfolders = await Get.dialog<bool>(
       const OpenFolderOptionsDialog(),
@@ -293,8 +295,9 @@ class ControlsController extends GetxController {
         nestedFiles = await _listMediaFilesRecursively(directoryPath);
       } on FileSystemException catch (error) {
         RpSnackbar.error(
-          message: LocaleKeys.openFolderListFailed
-              .trParams({'error': error.toString()}),
+          message: LocaleKeys.openFolderListFailed.trParams({
+            'error': error.toString(),
+          }),
         );
         return;
       }
@@ -302,10 +305,11 @@ class ControlsController extends GetxController {
         AlbumContentController.to.addToCurrentPlaylistContent(item);
       }
     }
-    final firstMedia =
-        AlbumContentController.to.currentContent.firstWhereOrNull(
-      (item) => !item.isDirectory && RpMediaHelper.isMediaFile(item.location),
-    );
+    final firstMedia = AlbumContentController.to.currentContent
+        .firstWhereOrNull(
+          (item) =>
+              !item.isDirectory && RpMediaHelper.isMediaFile(item.location),
+        );
     if (firstMedia == null) return;
 
     AlbumController.to.updateAlbumCurrentItemToPlay(firstMedia.location);
@@ -320,10 +324,9 @@ class ControlsController extends GetxController {
     String directoryPath,
   ) async {
     final items = <PlaylistItem>[];
-    await for (final entity in Directory(directoryPath).list(
-      recursive: true,
-      followLinks: false,
-    )) {
+    await for (final entity in Directory(
+      directoryPath,
+    ).list(recursive: true, followLinks: false)) {
       if (FileSystemEntity.typeSync(entity.path, followLinks: false) !=
               FileSystemEntityType.file ||
           !RpMediaHelper.isMediaFile(entity.path)) {
@@ -352,7 +355,10 @@ class ControlsController extends GetxController {
         FileSystemEntity.typeSync(devicePath) ==
             FileSystemEntityType.notFound) {
       throw ArgumentError.value(
-          devicePath, 'devicePath', 'Invalid V4L2 device');
+        devicePath,
+        'devicePath',
+        'Invalid V4L2 device',
+      );
     }
     final backend = SettingsController.to.settings.playbackBackend;
     if (!enableTimeshift &&
@@ -495,7 +501,10 @@ class ControlsController extends GetxController {
         FileSystemEntity.typeSync(devicePath) ==
             FileSystemEntityType.notFound) {
       throw ArgumentError.value(
-          devicePath, 'devicePath', 'Invalid optical device');
+        devicePath,
+        'devicePath',
+        'Invalid optical device',
+      );
     }
     final backend = SettingsController.to.settings.playbackBackend;
     final playlistId = await _resolveBluRayPlaylistId(
@@ -521,28 +530,25 @@ class ControlsController extends GetxController {
         devicePath,
       );
     }
-    await openUrl(
-      location,
-      recordInHistory: false,
-      sourceDevice: devicePath,
-    );
+    await openUrl(location, recordInHistory: false, sourceDevice: devicePath);
   }
 
   Future<void> openLinuxDiscFile({required bool bluRay}) async {
     if (!Platform.isLinux) {
       throw UnsupportedError('Disc structures are supported on Linux only.');
     }
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: bluRay ? ['mpls', 'mpl'] : ['ifo'],
-      allowMultiple: false,
     );
-    final filePath = result?.files.single.path;
+    final filePath = result.single.path;
     if (filePath == null) return;
     final file = File(filePath);
     if (!await file.exists()) {
       throw FileSystemException(
-          'Selected disc structure was not found.', filePath);
+        'Selected disc structure was not found.',
+        filePath,
+      );
     }
     final extension = path.extension(filePath).toLowerCase();
     final expectedExtensions = bluRay ? {'.mpls', '.mpl'} : {'.ifo'};
@@ -591,9 +597,7 @@ class ControlsController extends GetxController {
 
   Future<void> showMpvDiscNavigation() async {
     if (!canNavigateCurrentMpvDisc) {
-      RpSnackbar.warning(
-        message: LocaleKeys.linuxDiscNavigationUnavailable.tr,
-      );
+      RpSnackbar.warning(message: LocaleKeys.linuxDiscNavigationUnavailable.tr);
       return;
     }
     await Get.dialog<void>(const LinuxDiscNavigationDialog());
@@ -603,12 +607,11 @@ class ControlsController extends GetxController {
     if (!Platform.isLinux) {
       throw UnsupportedError('Disc images are supported on Linux only.');
     }
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['iso'],
-      allowMultiple: false,
     );
-    final imagePath = result?.files.single.path;
+    final imagePath = result.single.path;
     if (imagePath == null) return;
     if (path.extension(imagePath).toLowerCase() != '.iso') {
       throw const FormatException('Select a .iso disc image.');
@@ -659,7 +662,7 @@ class ControlsController extends GetxController {
     if (!Platform.isLinux) {
       throw UnsupportedError('Disc folders are supported on Linux only.');
     }
-    final folderPath = await FilePicker.platform.getDirectoryPath();
+    final folderPath = await FilePicker.getDirectoryPath();
     if (folderPath == null || folderPath.isEmpty) return;
     final folder = Directory(folderPath);
     if (!await folder.exists()) {
@@ -754,11 +757,11 @@ class ControlsController extends GetxController {
         !settings.discSelectMainBluRayPlaylist) {
       return null;
     }
-    final playlistId =
-        await NativePlaybackBackendController.to.findBluRayMainPlaylist(
-      devicePath: devicePath,
-      minimumTitleLengthSeconds: minimumTitleLengthSeconds,
-    );
+    final playlistId = await NativePlaybackBackendController.to
+        .findBluRayMainPlaylist(
+          devicePath: devicePath,
+          minimumTitleLengthSeconds: minimumTitleLengthSeconds,
+        );
     return playlistId.toString().padLeft(5, '0');
   }
 
@@ -819,15 +822,11 @@ class ControlsController extends GetxController {
       final isUrl = sourceUri?.scheme.isNotEmpty == true;
       final itemName = isUrl
           ? (sourceUri!.pathSegments.isNotEmpty
-              ? sourceUri.pathSegments.last
-              : sourceUri.host)
+                ? sourceUri.pathSegments.last
+                : sourceUri.host)
           : path.basename(source);
       AlbumContentController.to.addToCurrentPlaylistContent(
-        PlaylistItem(
-          name: itemName,
-          location: source,
-          isDirectory: false,
-        ),
+        PlaylistItem(name: itemName, location: source, isDirectory: false),
       );
     }
   }
@@ -959,8 +958,9 @@ class ControlsController extends GetxController {
           videoDuration.value != null) {
         final progress = currentVideoProgress.value;
         final duration = videoDuration.value!;
-        final seekPosition =
-            Duration(seconds: (progress * duration.inSeconds).toInt());
+        final seekPosition = Duration(
+          seconds: (progress * duration.inSeconds).toInt(),
+        );
         await _seek(seekPosition);
       }
     } finally {
@@ -1001,8 +1001,9 @@ class ControlsController extends GetxController {
     ControlsController.to.currentVideoProgress.value = newProgress;
     if (ControlsController.to.videoDuration.value != null) {
       final duration = ControlsController.to.videoDuration.value!;
-      final seekPosition =
-          Duration(seconds: (newProgress * duration.inSeconds).toInt());
+      final seekPosition = Duration(
+        seconds: (newProgress * duration.inSeconds).toInt(),
+      );
       await _seek(seekPosition);
     }
   }
@@ -1014,20 +1015,24 @@ class ControlsController extends GetxController {
         isProgressIndicatorOnDrag.value) {
       return;
     }
-    double progress = videoPosition.value!.inMilliseconds /
+    double progress =
+        videoPosition.value!.inMilliseconds /
         videoDuration.value!.inMilliseconds;
     progress = progress.clamp(0.0, 1.0);
     currentVideoProgress.value = progress;
   }
 
-  Future<void> updateVideoProgress(double progress,
-      {bool delayUiUpdate = false}) async {
+  Future<void> updateVideoProgress(
+    double progress, {
+    bool delayUiUpdate = false,
+  }) async {
     if (videoDuration.value == null) return;
 
     currentVideoProgress.value = progress;
     final duration = videoDuration.value!;
-    final seekPosition =
-        Duration(seconds: (progress * duration.inSeconds).toInt());
+    final seekPosition = Duration(
+      seconds: (progress * duration.inSeconds).toInt(),
+    );
 
     if (delayUiUpdate) {
       _seekDebounceTimer?.cancel();
@@ -1073,18 +1078,19 @@ class ControlsController extends GetxController {
     final selectedFilter = SettingsController.to.settings.openFileFilter;
     final allowedExtensions = switch (selectedFilter) {
       OpenFileFilter.supported => [
-          ...RpFileExtensions.mediaFileExtensions
-              .map((ext) => ext.substring(1)),
-          'm3u',
-          'm3u8',
-          'pls',
-        ],
-      OpenFileFilter.video => RpFileExtensions.videoExtensions
-          .map((ext) => ext.substring(1))
-          .toList(),
-      OpenFileFilter.audio => RpFileExtensions.audioExtensions
-          .map((ext) => ext.substring(1))
-          .toList(),
+        ...RpFileExtensions.mediaFileExtensions.map((ext) => ext.substring(1)),
+        'm3u',
+        'm3u8',
+        'pls',
+      ],
+      OpenFileFilter.video =>
+        RpFileExtensions.videoExtensions
+            .map((ext) => ext.substring(1))
+            .toList(),
+      OpenFileFilter.audio =>
+        RpFileExtensions.audioExtensions
+            .map((ext) => ext.substring(1))
+            .toList(),
       OpenFileFilter.playlists => ['m3u', 'm3u8', 'pls'],
       OpenFileFilter.all => null,
     };
@@ -1092,15 +1098,13 @@ class ControlsController extends GetxController {
       OpenFileFilter.all => FileType.any,
       _ => FileType.custom,
     };
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: fileType,
       allowedExtensions: allowedExtensions,
-      allowMultiple: true,
     );
-    if (result == null) return;
 
     final selectedItems = <PlaylistItem>[];
-    for (final selectedFile in result.files) {
+    for (final selectedFile in result) {
       final filePath = selectedFile.path;
       if (filePath == null) continue;
 
@@ -1171,7 +1175,8 @@ class ControlsController extends GetxController {
 
   Future<void> _loadSourceAndAddToPlaylist(VideoOrAudioItem item) async {
     await VideoAndControlController.to.loadVideoFromUrl(item);
-    final shouldClear = SettingsController.to.settings.playlistLoadBehavior ==
+    final shouldClear =
+        SettingsController.to.settings.playlistLoadBehavior ==
         PlaylistLoadBehavior.clearAndReplace;
     if (shouldClear) {
       AlbumContentController.to.clearPlaylistSelection();

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/settings/views/menu/custom_menu.dart';
 import 'package:rein_player/features/settings/views/menu/menu_item.dart';
@@ -27,11 +27,15 @@ class MainMenuController extends GetxController {
   }
 
   void showSubmenu(
-      BuildContext context, Offset position, List<RpMenuItem> submenuItems) {
+    BuildContext context,
+    Offset position,
+    List<RpMenuItem> submenuItems,
+  ) {
     hideSubmenusFromLevel(submenuOverlays.length);
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final availableHeight =
-        (screenHeight - position.dy).clamp(0, screenHeight).toDouble();
+    final availableHeight = (screenHeight - position.dy)
+        .clamp(0, screenHeight)
+        .toDouble();
 
     final overlay = OverlayEntry(
       builder: (context) => Positioned(
@@ -46,10 +50,7 @@ class MainMenuController extends GetxController {
               }
             });
           },
-          child: Submenu(
-            items: submenuItems,
-            maxHeight: availableHeight,
-          ),
+          child: Submenu(items: submenuItems, maxHeight: availableHeight),
         ),
       ),
     );
@@ -86,8 +87,12 @@ class MainMenuController extends GetxController {
     }
   }
 
-  void onMainHover(bool value, BuildContext context, Offset position,
-      List<RpMenuItem> submenuItems) {
+  void onMainHover(
+    bool value,
+    BuildContext context,
+    Offset position,
+    List<RpMenuItem> submenuItems,
+  ) {
     isHoveringMain.value = value;
     showSubmenu(context, position, submenuItems);
   }

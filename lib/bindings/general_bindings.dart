@@ -45,11 +45,12 @@ class GeneralBindings extends Bindings {
     Get.put(DeveloperLogController());
     Get.put(KeyboardPreferencesController());
     Get.put(WindowController());
+    Get.put(NativePlaybackBackendController());
+    Get.put(VideoAndControlController());
     Get.put(SubtitleController());
     Get.put(SubtitleStylingController());
     Get.put(AudioTrackController());
     Get.put(ControlsController());
-    Get.put(VideoAndControlController());
     Get.put(LiveSubtitleTranscriptionController());
     Get.put(BookmarkController());
     Get.put(ABLoopController());
@@ -59,7 +60,6 @@ class GeneralBindings extends Bindings {
     Get.put(FullscreenOverlayController());
     Get.put(VolumeController());
     Get.put(PlaybackSpeedController());
-    Get.put(NativePlaybackBackendController());
     Get.put(VideoProcessingController());
     Get.put(ToolsController());
     Get.put(RemotePlaylistController());

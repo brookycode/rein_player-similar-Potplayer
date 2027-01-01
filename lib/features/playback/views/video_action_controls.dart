@@ -1,11 +1,12 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:get/get.dart';
 import 'package:rein_player/utils/constants/rp_app_icons.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 
 import '../../../common/widgets/rp_vertical_divider.dart';
+import '../../../common/widgets/rp_svg_asset.dart';
 
 class RpVideoActionControls extends StatelessWidget {
   const RpVideoActionControls({super.key});
@@ -73,9 +74,7 @@ class RpVideoActionControls extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         color: Colors.transparent,
         height: double.infinity,
-        child: SvgPicture.asset(
-          assetPath,
-        ),
+        child: RpSvgAsset(assetPath),
       ),
     );
   }

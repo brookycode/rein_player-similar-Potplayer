@@ -14,37 +14,33 @@ void main() {
     );
   });
 
-  test('sets system volume while preserving relative channel balance',
-      () async {
-    final calls = <List<String>>[];
-    final volume = LinuxSystemVolume(
-      runProcess: (executable, arguments) async {
-        calls.add([executable, ...arguments]);
-        if (arguments.first == 'get-sink-volume') {
-          return ProcessResult(
-            1,
-            0,
-            'Volume: front-left: 32768 / 50%, front-right: 45875 / 70%',
-            '',
-          );
-        }
-        return ProcessResult(1, 0, '', '');
-      },
-    );
+  test(
+    'sets system volume while preserving relative channel balance',
+    () async {
+      final calls = <List<String>>[];
+      final volume = LinuxSystemVolume(
+        runProcess: (executable, arguments) async {
+          calls.add([executable, ...arguments]);
+          if (arguments.first == 'get-sink-volume') {
+            return ProcessResult(
+              1,
+              0,
+              'Volume: front-left: 32768 / 50%, front-right: 45875 / 70%',
+              '',
+            );
+          }
+          return ProcessResult(1, 0, '', '');
+        },
+      );
 
-    await volume.setPercent(30);
+      await volume.setPercent(30);
 
-    expect(calls, [
-      ['pactl', 'get-sink-volume', '@DEFAULT_SINK@'],
-      [
-        'pactl',
-        'set-sink-volume',
-        '@DEFAULT_SINK@',
-        '25%',
-        '35%',
-      ],
-    ]);
-  });
+      expect(calls, [
+        ['pactl', 'get-sink-volume', '@DEFAULT_SINK@'],
+        ['pactl', 'set-sink-volume', '@DEFAULT_SINK@', '25%', '35%'],
+      ]);
+    },
+  );
 
   test('increasing system volume preserves relative channel levels', () async {
     final calls = <List<String>>[];
@@ -72,28 +68,30 @@ void main() {
     ]);
   });
 
-  test('system volume increase does not lower a sink already at its cap',
-      () async {
-    final calls = <List<String>>[];
-    final volume = LinuxSystemVolume(
-      runProcess: (executable, arguments) async {
-        calls.add([executable, ...arguments]);
-        return ProcessResult(
-          1,
-          0,
-          'front-left: 1 / 100% / 0.00 dB\n'
-              'front-right: 1 / 100% / 0.00 dB\n',
-          '',
-        );
-      },
-    );
+  test(
+    'system volume increase does not lower a sink already at its cap',
+    () async {
+      final calls = <List<String>>[];
+      final volume = LinuxSystemVolume(
+        runProcess: (executable, arguments) async {
+          calls.add([executable, ...arguments]);
+          return ProcessResult(
+            1,
+            0,
+            'front-left: 1 / 100% / 0.00 dB\n'
+                'front-right: 1 / 100% / 0.00 dB\n',
+            '',
+          );
+        },
+      );
 
-    await volume.increasePercent(5);
+      await volume.increasePercent(5);
 
-    expect(calls, [
-      ['pactl', 'get-sink-volume', '@DEFAULT_SINK@'],
-    ]);
-  });
+      expect(calls, [
+        ['pactl', 'get-sink-volume', '@DEFAULT_SINK@'],
+      ]);
+    },
+  );
 
   test('rejects malformed volume output and out-of-range values', () async {
     expect(
@@ -101,7 +99,7 @@ void main() {
       throwsFormatException,
     );
     final volume = LinuxSystemVolume(
-      runProcess: (_, __) async => ProcessResult(1, 0, '', ''),
+      runProcess: (_, _) async => ProcessResult(1, 0, '', ''),
     );
     await expectLater(volume.setPercent(-1), throwsRangeError);
   });

@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:get/get.dart';
 import 'package:rein_player/utils/constants/rp_app_icons.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 
 import '../../../common/widgets/rp_rounded_indicator.dart';
+import '../../../common/widgets/rp_svg_asset.dart';
 import '../../../utils/constants/rp_colors.dart';
 
 class RpVolumeBar extends StatelessWidget {
@@ -24,8 +25,8 @@ class RpVolumeBar extends StatelessWidget {
             onTap: VolumeController.to.toggleVolumeMuteState,
             child: Obx(() {
               return VolumeController.to.isVideoOnMute()
-                  ? SvgPicture.asset(RpAppIcons.muteIcon)
-                  : SvgPicture.asset(RpAppIcons.volumeIcon);
+                  ? RpSvgAsset(RpAppIcons.muteIcon)
+                  : RpSvgAsset(RpAppIcons.volumeIcon);
             }),
           ),
           const SizedBox(width: 8),
@@ -33,7 +34,8 @@ class RpVolumeBar extends StatelessWidget {
           /// volume slider
           GestureDetector(
             onPanUpdate: (details) {
-              double newVolume = VolumeController.to.currentVolume.value +
+              double newVolume =
+                  VolumeController.to.currentVolume.value +
                   details.delta.dx / 50;
               newVolume = newVolume.clamp(0.0, 1.0);
               VolumeController.to.updateVolume(newVolume);
@@ -55,27 +57,23 @@ class RpVolumeBar extends StatelessWidget {
                   key: sliderKey,
                   alignment: Alignment.centerLeft,
                   children: [
-                    Container(
-                      height: 2,
-                      color: RpColors.black,
-                    ),
+                    Container(height: 2, color: RpColors.black),
                     FractionallySizedBox(
                       widthFactor: VolumeController.to.currentVolume.value,
-                      child: Container(
-                        height: 2,
-                        color: RpColors.accent,
-                      ),
+                      child: Container(height: 2, color: RpColors.accent),
                     ),
                     Align(
                       alignment: Alignment(
-                          VolumeController.to.currentVolume.value * 2 - 1, 0),
+                        VolumeController.to.currentVolume.value * 2 - 1,
+                        0,
+                      ),
                       child: const RpRoundedIndicator(),
-                    )
+                    ),
                   ],
                 ),
               ),
             ),
-          )
+          ),
         ],
       ),
     );

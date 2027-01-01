@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:file_picker/file_picker.dart';
+import 'dart:typed_data';
+
+import 'package:rein_player/core/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -59,8 +61,9 @@ class ABLoopController extends GetxController {
   /// Load segments for a specific video from storage
   void loadSegmentsForVideo(String videoPath) {
     try {
-      final allSegments =
-          storage.readData<Map>(RpKeysConstants.abLoopSegmentsKey);
+      final allSegments = storage.readData<Map>(
+        RpKeysConstants.abLoopSegmentsKey,
+      );
       if (allSegments == null) {
         segments.clear();
         return;
@@ -99,8 +102,10 @@ class ABLoopController extends GetxController {
 
         RpSnackbar.success(
           title: LocaleKeys.snackABLoopsLoaded.tr,
-          message: LocaleKeys.snackSegmentsLoadedFrom
-              .trArgsFmt([pbf.segments.length, path.basename(pbfPath)]),
+          message: LocaleKeys.snackSegmentsLoadedFrom.trArgsFmt([
+            pbf.segments.length,
+            path.basename(pbfPath),
+          ]),
         );
 
         // Auto-start playback if segments exist
@@ -145,8 +150,9 @@ class ABLoopController extends GetxController {
 
       RpSnackbar.success(
         title: LocaleKeys.snackSegmentAdded.tr,
-        message: LocaleKeys.snackSegmentAddedMsg
-            .trArgsFmt([newSegment.formattedStartTime]),
+        message: LocaleKeys.snackSegmentAddedMsg.trArgsFmt([
+          newSegment.formattedStartTime,
+        ]),
       );
     } catch (e) {
       RpSnackbar.error(message: LocaleKeys.snackFailedAddSegment.tr);
@@ -170,9 +176,7 @@ class ABLoopController extends GetxController {
     final context = Get.context;
     if (context == null) return;
 
-    Get.dialog(
-      const ABLoopEditorModal(),
-    );
+    Get.dialog(const ABLoopEditorModal());
   }
 
   /// Show modal to edit existing segment
@@ -183,10 +187,7 @@ class ABLoopController extends GetxController {
     if (index < 0 || index >= segments.length) return;
 
     Get.dialog(
-      ABLoopEditorModal(
-        segment: segments[index],
-        segmentIndex: index,
-      ),
+      ABLoopEditorModal(segment: segments[index], segmentIndex: index),
     );
   }
 
@@ -230,8 +231,9 @@ class ABLoopController extends GetxController {
 
       RpSnackbar.success(
         title: LocaleKeys.snackSegmentDeleted.tr,
-        message: LocaleKeys.snackSegmentDeletedMsg
-            .trArgsFmt([segment.formattedStartTime]),
+        message: LocaleKeys.snackSegmentDeletedMsg.trArgsFmt([
+          segment.formattedStartTime,
+        ]),
       );
 
       // Stop playback if no segments left
@@ -282,8 +284,9 @@ class ABLoopController extends GetxController {
 
       RpSnackbar.success(
         title: LocaleKeys.snackImportSuccessful.tr,
-        message: LocaleKeys.snackImportSuccessfulMsg
-            .trArgsFmt([pbf.segments.length]),
+        message: LocaleKeys.snackImportSuccessfulMsg.trArgsFmt([
+          pbf.segments.length,
+        ]),
       );
 
       // Auto-start playback
@@ -316,15 +319,16 @@ class ABLoopController extends GetxController {
         exportPath = filePath;
       } else {
         // Prompt user to save file
-        final result = await FilePicker.platform.saveFile(
+        final result = await FilePicker.saveFile(
           dialogTitle: LocaleKeys.snackExportABLoopsTitle.tr,
           fileName: '${path.basenameWithoutExtension(video.location)}.pbf',
+          bytes: Uint8List(0),
           type: FileType.custom,
           allowedExtensions: ['pbf'],
         );
 
         if (result == null) return;
-        exportPath = result;
+        exportPath = result.toFilePath();
       }
 
       final pbf = PBFBookmarkFile(
@@ -336,8 +340,9 @@ class ABLoopController extends GetxController {
 
       RpSnackbar.success(
         title: LocaleKeys.snackExportSuccessful.tr,
-        message: LocaleKeys.snackExportSuccessfulMsg
-            .trArgsFmt([path.basename(exportPath)]),
+        message: LocaleKeys.snackExportSuccessfulMsg.trArgsFmt([
+          path.basename(exportPath),
+        ]),
       );
     } catch (e) {
       RpSnackbar.error(
@@ -395,8 +400,9 @@ class ABLoopController extends GetxController {
     int endDeltaMs = 0,
   }) async {
     if (segments.isEmpty) return;
-    final index =
-        currentSegmentIndex.value.clamp(0, segments.length - 1).toInt();
+    final index = currentSegmentIndex.value
+        .clamp(0, segments.length - 1)
+        .toInt();
     final duration = ControlsController.to.videoDuration.value?.inMilliseconds;
     final adjusted = adjustABLoopSegmentPoints(
       segment: segments[index],
@@ -419,7 +425,8 @@ class ABLoopController extends GetxController {
     }
     if (isABLoopActive.value) {
       RpSnackbar.warning(
-          message: LocaleKeys.playbackABStopBeforeQuickRepeat.tr);
+        message: LocaleKeys.playbackABStopBeforeQuickRepeat.tr,
+      );
       return;
     }
     final position = ControlsController.to.videoPosition.value;
@@ -468,8 +475,9 @@ class ABLoopController extends GetxController {
     await VideoAndControlController.to.player.seek(segment.startTime);
 
     RpSnackbar.info(
-      message: LocaleKeys.snackJumpedToSegment
-          .trArgsFmt([currentSegmentIndex.value + 1]),
+      message: LocaleKeys.snackJumpedToSegment.trArgsFmt([
+        currentSegmentIndex.value + 1,
+      ]),
     );
   }
 
@@ -488,8 +496,9 @@ class ABLoopController extends GetxController {
     await VideoAndControlController.to.player.seek(segment.startTime);
 
     RpSnackbar.info(
-      message: LocaleKeys.snackJumpedToSegment
-          .trArgsFmt([currentSegmentIndex.value + 1]),
+      message: LocaleKeys.snackJumpedToSegment.trArgsFmt([
+        currentSegmentIndex.value + 1,
+      ]),
     );
   }
 
@@ -573,8 +582,9 @@ class ABLoopController extends GetxController {
       currentSegmentIndex.value =
           (currentSegmentIndex.value + 1) % segments.length;
       currentLoopIteration.value = 0;
-      await VideoAndControlController.to.player
-          .seek(segments[currentSegmentIndex.value].startTime);
+      await VideoAndControlController.to.player.seek(
+        segments[currentSegmentIndex.value].startTime,
+      );
     } finally {
       _isLooping = false;
     }

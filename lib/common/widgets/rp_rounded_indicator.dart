@@ -1,13 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../utils/constants/rp_colors.dart';
 
 class RpRoundedIndicator extends StatelessWidget {
-  const RpRoundedIndicator({
-    super.key,
-    this.height = 6,
-    this.width = 6,
-  });
+  const RpRoundedIndicator({super.key, this.height = 6, this.width = 6});
 
   final double height, width;
   final Color backgroundColor = RpColors.white;
@@ -19,8 +15,9 @@ class RpRoundedIndicator extends StatelessWidget {
       height: height,
       width: width,
       decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(borderRadius)),
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(borderRadius),
+      ),
     );
   }
 }

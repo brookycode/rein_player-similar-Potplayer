@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
@@ -6,10 +6,7 @@ import 'package:rein_player/features/settings/models/frame_size_configuration.da
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 class FrameSizeMarginsDialog extends StatefulWidget {
-  const FrameSizeMarginsDialog({
-    required this.margins,
-    super.key,
-  });
+  const FrameSizeMarginsDialog({required this.margins, super.key});
 
   final FrameSizeMargins margins;
 
@@ -49,63 +46,60 @@ class _FrameSizeMarginsDialogState extends State<FrameSizeMarginsDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(LocaleKeys.frameSizeMarginsTitle.tr),
-        content: SizedBox(
-          width: 360,
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final side in ['top', 'left', 'right', 'bottom'])
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: TextFormField(
-                      controller: _controllers[side],
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [
-                        FilteringTextInputFormatter.allow(
-                          RegExp(r'^\d*\.?\d{0,2}'),
-                        ),
-                      ],
-                      decoration: InputDecoration(
-                        labelText: _sideLabel(side),
-                        suffixText: '%',
-                      ),
-                      validator: (value) {
-                        final margin = double.tryParse(value ?? '');
-                        if (margin == null ||
-                            !margin.isFinite ||
-                            margin < 0 ||
-                            margin > FrameSizeMargins.maxMarginPercent) {
-                          return LocaleKeys.frameSizeMarginsInvalid.tr;
-                        }
-                        return null;
-                      },
-                    ),
+    title: Text(LocaleKeys.frameSizeMarginsTitle.tr),
+    content: SizedBox(
+      width: 360,
+      child: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final side in ['top', 'left', 'right', 'bottom'])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: TextFormField(
+                  controller: _controllers[side],
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-              ],
-            ),
-          ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: _sideLabel(side),
+                    suffixText: '%',
+                  ),
+                  validator: (value) {
+                    final margin = double.tryParse(value ?? '');
+                    if (margin == null ||
+                        !margin.isFinite ||
+                        margin < 0 ||
+                        margin > FrameSizeMargins.maxMarginPercent) {
+                      return LocaleKeys.frameSizeMarginsInvalid.tr;
+                    }
+                    return null;
+                  },
+                ),
+              ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(LocaleKeys.cancel.tr),
-          ),
-          FilledButton(
-            onPressed: _save,
-            child: Text(LocaleKeys.save.tr),
-          ),
-        ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Get.back(),
+        child: Text(LocaleKeys.cancel.tr),
+      ),
+      FilledButton(onPressed: _save, child: Text(LocaleKeys.save.tr)),
+    ],
+  );
 
   String _sideLabel(String side) => switch (side) {
-        'top' => LocaleKeys.frameSizeMarginTop.tr,
-        'left' => LocaleKeys.frameSizeMarginLeft.tr,
-        'right' => LocaleKeys.frameSizeMarginRight.tr,
-        _ => LocaleKeys.frameSizeMarginBottom.tr,
-      };
+    'top' => LocaleKeys.frameSizeMarginTop.tr,
+    'left' => LocaleKeys.frameSizeMarginLeft.tr,
+    'right' => LocaleKeys.frameSizeMarginRight.tr,
+    _ => LocaleKeys.frameSizeMarginBottom.tr,
+  };
 }

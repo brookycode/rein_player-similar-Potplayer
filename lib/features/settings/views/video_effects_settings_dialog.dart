@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
@@ -54,27 +54,25 @@ class _VideoEffectsSettingsDialogState
   }
 
   String _effectName(MpvVideoEffect effect) => switch (effect) {
-        MpvVideoEffect.none => LocaleKeys.menuMpvEffectNone.tr,
-        MpvVideoEffect.grayscale => LocaleKeys.menuMpvEffectGrayscale.tr,
-        MpvVideoEffect.invert => LocaleKeys.menuMpvEffectInvert.tr,
-        MpvVideoEffect.sharpen => LocaleKeys.menuMpvEffectSharpen.tr,
-        MpvVideoEffect.contrastAdaptiveSharpen =>
-          LocaleKeys.menuMpvEffectCas.tr,
-        MpvVideoEffect.denoise => LocaleKeys.menuMpvEffectDenoise.tr,
-        MpvVideoEffect.deblock => LocaleKeys.menuMpvEffectDeblock.tr,
-        MpvVideoEffect.deband => LocaleKeys.menuMpvEffectDeband.tr,
-        MpvVideoEffect.soften => LocaleKeys.menuMpvEffectSoften.tr,
-        MpvVideoEffect.autoLevels => LocaleKeys.menuMpvEffectAutoLevels.tr,
-        MpvVideoEffect.frameDoubler => LocaleKeys.menuMpvEffectFrameDoubler.tr,
-      };
+    MpvVideoEffect.none => LocaleKeys.menuMpvEffectNone.tr,
+    MpvVideoEffect.grayscale => LocaleKeys.menuMpvEffectGrayscale.tr,
+    MpvVideoEffect.invert => LocaleKeys.menuMpvEffectInvert.tr,
+    MpvVideoEffect.sharpen => LocaleKeys.menuMpvEffectSharpen.tr,
+    MpvVideoEffect.contrastAdaptiveSharpen => LocaleKeys.menuMpvEffectCas.tr,
+    MpvVideoEffect.denoise => LocaleKeys.menuMpvEffectDenoise.tr,
+    MpvVideoEffect.deblock => LocaleKeys.menuMpvEffectDeblock.tr,
+    MpvVideoEffect.deband => LocaleKeys.menuMpvEffectDeband.tr,
+    MpvVideoEffect.soften => LocaleKeys.menuMpvEffectSoften.tr,
+    MpvVideoEffect.autoLevels => LocaleKeys.menuMpvEffectAutoLevels.tr,
+    MpvVideoEffect.frameDoubler => LocaleKeys.menuMpvEffectFrameDoubler.tr,
+  };
 
   String? _effectHelp(MpvVideoEffect effect) => switch (effect) {
-        MpvVideoEffect.contrastAdaptiveSharpen =>
-          LocaleKeys.menuMpvEffectCasHelp.tr,
-        MpvVideoEffect.frameDoubler =>
-          LocaleKeys.menuMpvEffectFrameDoublerHelp.tr,
-        _ => null,
-      };
+    MpvVideoEffect.contrastAdaptiveSharpen =>
+      LocaleKeys.menuMpvEffectCasHelp.tr,
+    MpvVideoEffect.frameDoubler => LocaleKeys.menuMpvEffectFrameDoublerHelp.tr,
+    _ => null,
+  };
 
   void _apply() {
     Navigator.of(context).pop<VideoEffectsDialogResult>((
@@ -85,66 +83,61 @@ class _VideoEffectsSettingsDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(LocaleKeys.menuMpvEffectStackTitle.tr),
-        content: SizedBox(
-          width: 520,
-          height: 440,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(LocaleKeys.menuMpvEffectStackHelp.tr),
-              const SizedBox(height: 8),
-              Text(
-                '${LocaleKeys.menuMpvEffectStrength.tr}: '
-                '$_strengthPercent%',
-              ),
-              Slider(
-                value: _strengthPercent.toDouble(),
-                min: Settings.minMpvVideoEffectStrengthPercent.toDouble(),
-                max: Settings.maxMpvVideoEffectStrengthPercent.toDouble(),
-                divisions: Settings.maxMpvVideoEffectStrengthPercent ~/ 10,
-                label: '$_strengthPercent%',
-                onChanged: (value) => setState(
-                  () => _strengthPercent = value.round(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Expanded(
-                child: ReorderableListView.builder(
-                  itemCount: _order.length,
-                  onReorder: _reorder,
-                  itemBuilder: (context, index) {
-                    final effect = _order[index];
-                    return CheckboxListTile(
-                      key: ValueKey(effect.name),
-                      value: _active.contains(effect),
-                      title: Text(_effectName(effect)),
-                      subtitle: _effectHelp(effect) == null
-                          ? null
-                          : Text(_effectHelp(effect)!),
-                      onChanged: (enabled) =>
-                          _setEnabled(effect, enabled ?? false),
-                      secondary: ReorderableDragStartListener(
-                        index: index,
-                        child: const Icon(Icons.drag_handle),
-                      ),
-                      controlAffinity: ListTileControlAffinity.leading,
-                    );
-                  },
-                ),
-              ),
-            ],
+    title: Text(LocaleKeys.menuMpvEffectStackTitle.tr),
+    content: SizedBox(
+      width: 520,
+      height: 440,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(LocaleKeys.menuMpvEffectStackHelp.tr),
+          const SizedBox(height: 8),
+          Text(
+            '${LocaleKeys.menuMpvEffectStrength.tr}: '
+            '$_strengthPercent%',
           ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(LocaleKeys.cancel.tr),
+          Slider(
+            value: _strengthPercent.toDouble(),
+            min: Settings.minMpvVideoEffectStrengthPercent.toDouble(),
+            max: Settings.maxMpvVideoEffectStrengthPercent.toDouble(),
+            divisions: Settings.maxMpvVideoEffectStrengthPercent ~/ 10,
+            label: '$_strengthPercent%',
+            onChanged: (value) =>
+                setState(() => _strengthPercent = value.round()),
           ),
-          FilledButton(
-            onPressed: _apply,
-            child: Text(LocaleKeys.save.tr),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ReorderableListView.builder(
+              itemCount: _order.length,
+              onReorderItem: _reorder,
+              itemBuilder: (context, index) {
+                final effect = _order[index];
+                return CheckboxListTile(
+                  key: ValueKey(effect.name),
+                  value: _active.contains(effect),
+                  title: Text(_effectName(effect)),
+                  subtitle: _effectHelp(effect) == null
+                      ? null
+                      : Text(_effectHelp(effect)!),
+                  onChanged: (enabled) => _setEnabled(effect, enabled ?? false),
+                  secondary: ReorderableDragStartListener(
+                    index: index,
+                    child: const Icon(Icons.drag_handle),
+                  ),
+                  controlAffinity: ListTileControlAffinity.leading,
+                );
+              },
+            ),
           ),
         ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(LocaleKeys.cancel.tr),
+      ),
+      FilledButton(onPressed: _apply, child: Text(LocaleKeys.save.tr)),
+    ],
+  );
 }

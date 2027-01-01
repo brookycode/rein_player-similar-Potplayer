@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
@@ -67,10 +67,10 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                 Text(
                   LocaleKeys.keyboardTitle.tr,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: RpColors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
-                      ),
+                    color: RpColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
                 Row(
                   mainAxisSize: MainAxisSize.min,
@@ -78,7 +78,9 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                     // Compact enable/disable toggle
                     Obx(() {
                       final isEnabled = KeyboardPreferencesController
-                          .to.shortcutsEnabled.value;
+                          .to
+                          .shortcutsEnabled
+                          .value;
                       return Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -123,10 +125,8 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
 
             Text(
               LocaleKeys.keyboardInstruction.tr,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: RpColors.white_300,
-                    fontSize: 14,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: RpColors.white_300, fontSize: 14),
             ),
             const SizedBox(height: 16),
 
@@ -216,7 +216,8 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                       KeyboardPreferencesController.defaultBindings.length,
                   itemBuilder: (context, index) {
                     final action = KeyboardPreferencesController
-                        .defaultBindings.keys
+                        .defaultBindings
+                        .keys
                         .elementAt(index);
                     final description = KeyboardPreferencesController
                         .actionDescriptions[action]!;
@@ -357,9 +358,7 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
       'capture_pip_area1',
       'capture_pip_area2',
     ];
-    const actionsToHoldCtrlAltShift = [
-      'increase_system_volume',
-    ];
+    const actionsToHoldCtrlAltShift = ['increase_system_volume'];
     const actionsToHoldAlt = [
       'open_remote',
       'load_subtitle',
@@ -453,10 +452,8 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                 const SizedBox(height: 16),
                 Text(
                   LocaleKeys.keyboardPressKeyFor.tr,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: RpColors.white,
-                        fontSize: 14,
-                      ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(color: RpColors.white, fontSize: 14),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -464,10 +461,10 @@ class _KeyboardBindingsModalState extends State<KeyboardBindingsModal> {
                           .actionDescriptions[editingAction] ??
                       '',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        color: RpColors.accent,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
+                    color: RpColors.accent,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 TextButton(

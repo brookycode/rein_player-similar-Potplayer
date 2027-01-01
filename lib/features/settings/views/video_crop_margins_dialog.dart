@@ -1,13 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
-typedef VideoCropMarginValues = ({
-  int left,
-  int right,
-  int top,
-  int bottom,
-});
+typedef VideoCropMarginValues = ({int left, int right, int top, int bottom});
 
 class VideoCropMarginsDialog extends StatefulWidget {
   const VideoCropMarginsDialog({
@@ -32,8 +27,9 @@ class _VideoCropMarginsDialogState extends State<VideoCropMarginsDialog> {
   late final _leftController = TextEditingController(text: '${widget.left}');
   late final _rightController = TextEditingController(text: '${widget.right}');
   late final _topController = TextEditingController(text: '${widget.top}');
-  late final _bottomController =
-      TextEditingController(text: '${widget.bottom}');
+  late final _bottomController = TextEditingController(
+    text: '${widget.bottom}',
+  );
 
   @override
   void dispose() {
@@ -78,32 +74,26 @@ class _VideoCropMarginsDialogState extends State<VideoCropMarginsDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(LocaleKeys.menuVideoCropMarginsTitle.tr),
-        content: Form(
-          key: _formKey,
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 4,
-            children: [
-              _marginField(LocaleKeys.menuVideoCropLeft.tr, _leftController),
-              _marginField(LocaleKeys.menuVideoCropRight.tr, _rightController),
-              _marginField(LocaleKeys.menuVideoCropTop.tr, _topController),
-              _marginField(
-                LocaleKeys.menuVideoCropBottom.tr,
-                _bottomController,
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(LocaleKeys.cancel.tr),
-          ),
-          FilledButton(
-            onPressed: _save,
-            child: Text(LocaleKeys.save.tr),
-          ),
+    title: Text(LocaleKeys.menuVideoCropMarginsTitle.tr),
+    content: Form(
+      key: _formKey,
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 4,
+        children: [
+          _marginField(LocaleKeys.menuVideoCropLeft.tr, _leftController),
+          _marginField(LocaleKeys.menuVideoCropRight.tr, _rightController),
+          _marginField(LocaleKeys.menuVideoCropTop.tr, _topController),
+          _marginField(LocaleKeys.menuVideoCropBottom.tr, _bottomController),
         ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Get.back(),
+        child: Text(LocaleKeys.cancel.tr),
+      ),
+      FilledButton(onPressed: _save, child: Text(LocaleKeys.save.tr)),
+    ],
+  );
 }

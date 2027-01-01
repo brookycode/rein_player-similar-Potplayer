@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/player_frame/controller/navigation_context_controller.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
@@ -32,7 +32,7 @@ class RpPlaylistSideBar extends StatelessWidget {
               RpAllAlbums(),
 
               /// Current playlist files
-              Expanded(child: AlbumContent())
+              Expanded(child: AlbumContent()),
             ],
           ),
         ),

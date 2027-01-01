@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/constants/subtitle_constants.dart';
@@ -71,39 +71,43 @@ class SubtitleSettings {
           json[RpKeysConstants.subtitleFontFamilyKey] as String? ?? 'Segoe UI',
       fontSize:
           (json[RpKeysConstants.subtitleFontSizeKey] as num?)?.toDouble() ??
-              20.0,
+          20.0,
       isBold: json[RpKeysConstants.subtitleBoldKey] as bool? ?? false,
       isItalic: json[RpKeysConstants.subtitleItalicKey] as bool? ?? false,
       isUnderlined:
           json[RpKeysConstants.subtitleUnderlineKey] as bool? ?? false,
       isStrikethrough:
           json[RpKeysConstants.subtitleStrikethroughKey] as bool? ?? false,
-      letterSpacing: ((json[RpKeysConstants.subtitleLetterSpacingKey] as num?)
-                  ?.toDouble() ??
-              0.0)
-          .clamp(
-            SubtitleConstants.minLetterSpacing,
-            SubtitleConstants.maxLetterSpacing,
-          )
-          .toDouble(),
+      letterSpacing:
+          ((json[RpKeysConstants.subtitleLetterSpacingKey] as num?)
+                      ?.toDouble() ??
+                  0.0)
+              .clamp(
+                SubtitleConstants.minLetterSpacing,
+                SubtitleConstants.maxLetterSpacing,
+              )
+              .toDouble(),
       verticalPosition:
           (json[RpKeysConstants.subtitleVerticalPositionKey] as num?)
-                  ?.toDouble() ??
-              0.0,
+              ?.toDouble() ??
+          0.0,
       horizontalPosition:
           (json[RpKeysConstants.subtitleHorizontalPositionKey] as num?)
-                  ?.toDouble() ??
-              0.0,
-      textColor: Color(json[RpKeysConstants.subtitleTextColorKey] as int? ??
-          RpColors.white.toARGB32()),
+              ?.toDouble() ??
+          0.0,
+      textColor: Color(
+        json[RpKeysConstants.subtitleTextColorKey] as int? ??
+            RpColors.white.toARGB32(),
+      ),
       backgroundColor: Color(
-          json[RpKeysConstants.subtitleBackgroundColorKey] as int? ??
-              0x99000000),
+        json[RpKeysConstants.subtitleBackgroundColorKey] as int? ?? 0x99000000,
+      ),
       outlineColor: Color(
-          json[RpKeysConstants.subtitleOutlineColorKey] as int? ?? 0xFF000000),
+        json[RpKeysConstants.subtitleOutlineColorKey] as int? ?? 0xFF000000,
+      ),
       outlineWidth:
           (json[RpKeysConstants.subtitleOutlineWidthKey] as num?)?.toDouble() ??
-              1.5,
+          1.5,
       textAlign: TextAlign
           .values[json[RpKeysConstants.subtitleTextAlignKey] as int? ?? 1],
     );

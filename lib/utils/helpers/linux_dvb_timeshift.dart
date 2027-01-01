@@ -48,16 +48,16 @@ class LinuxDvbEpgEvent {
 
   @override
   int get hashCode => Object.hash(
-        serviceId,
-        eventId,
-        title,
-        description,
-        language,
-        startsAt,
-        duration,
-        Object.hashAll(contentDescriptorCodes),
-        Object.hashAll(parentalRatings),
-      );
+    serviceId,
+    eventId,
+    title,
+    description,
+    language,
+    startsAt,
+    duration,
+    Object.hashAll(contentDescriptorCodes),
+    Object.hashAll(parentalRatings),
+  );
 }
 
 bool _sameList<T>(List<T> left, List<T> right) {
@@ -98,7 +98,10 @@ class LinuxDvbEitParser {
     final data = Uint8List(_pendingBytes.length + bytes.length)
       ..setRange(0, _pendingBytes.length, _pendingBytes)
       ..setRange(
-          _pendingBytes.length, _pendingBytes.length + bytes.length, bytes);
+        _pendingBytes.length,
+        _pendingBytes.length + bytes.length,
+        bytes,
+      );
     var offset = 0;
     final newEvents = <LinuxDvbEpgEvent>[];
     while (offset + packetSize <= data.length) {
@@ -379,8 +382,8 @@ class LinuxDvbEitParser {
       final item = description.trim().isEmpty
           ? value.trim()
           : value.trim().isEmpty
-              ? description.trim()
-              : '${description.trim()}: ${value.trim()}';
+          ? description.trim()
+          : '${description.trim()}: ${value.trim()}';
       if (item.isNotEmpty) items.add(item);
     }
 
@@ -412,8 +415,9 @@ class LinuxDvbEitParser {
                 shortLanguage.toLowerCase(),
           )
           .toList();
-      final selectedLanguage =
-          matchingLanguage.isNotEmpty ? matchingLanguage : descriptors;
+      final selectedLanguage = matchingLanguage.isNotEmpty
+          ? matchingLanguage
+          : descriptors;
       final lastNumber = selectedLanguage.first.lastNumber;
       final parts = <int, _DvbExtendedEventDescriptor>{};
       for (final descriptor in selectedLanguage) {
@@ -447,9 +451,11 @@ class LinuxDvbEitParser {
         second > 59) {
       return null;
     }
-    return DateTime.utc(1858, 11, 17).add(
-      Duration(days: mjd, hours: hour, minutes: minute, seconds: second),
-    );
+    return DateTime.utc(
+      1858,
+      11,
+      17,
+    ).add(Duration(days: mjd, hours: hour, minutes: minute, seconds: second));
   }
 
   static Duration? _parseDuration(List<int> section, int offset) {
@@ -485,7 +491,8 @@ class LinuxDvbEitParser {
             : (crc << 1) & 0xffffffff;
       }
     }
-    final expected = (section[section.length - 4] << 24) |
+    final expected =
+        (section[section.length - 4] << 24) |
         (section[section.length - 3] << 16) |
         (section[section.length - 2] << 8) |
         section[section.length - 1];
@@ -617,14 +624,11 @@ class LinuxDvbTimeshiftSession {
     required this.frontend,
     required this.channel,
     required this.serviceId,
-    required Directory workingDirectory,
-    required HttpServer server,
-    required Process zapProcess,
-    required Process ffmpegProcess,
-  })  : _workingDirectory = workingDirectory,
-        _server = server,
-        _zapProcess = zapProcess,
-        _ffmpegProcess = ffmpegProcess {
+    required this._workingDirectory,
+    required this._server,
+    required this._zapProcess,
+    required this._ffmpegProcess,
+  }) {
     _segmentManifestPath = p.join(_workingDirectory.path, 'segments.csv');
     _httpSubscription = _server.listen(
       (request) => unawaited(_serveRequest(request)),
@@ -698,59 +702,52 @@ class LinuxDvbTimeshiftSession {
     if (channel.trim().isEmpty || !await File(channelsFile).exists()) {
       throw ArgumentError('A DVB channel and saved channel file are required.');
     }
-    final workingDirectory =
-        await Directory.systemTemp.createTemp('rein-dvb-timeshift-');
+    final workingDirectory = await Directory.systemTemp.createTemp(
+      'rein-dvb-timeshift-',
+    );
     HttpServer? server;
     Process? zapProcess;
     Process? ffmpegProcess;
     LinuxDvbTimeshiftSession? session;
     try {
       server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      zapProcess = await Process.start(
-        'dvbv5-zap',
-        [
-          '--adapter=$adapter',
-          '--frontend=$frontend',
-          '--channels=$channelsFile',
-          '--output=-',
-          '--record',
-          '--all-pids',
-          channel,
-        ],
-        runInShell: false,
-      );
+      zapProcess = await Process.start('dvbv5-zap', [
+        '--adapter=$adapter',
+        '--frontend=$frontend',
+        '--channels=$channelsFile',
+        '--output=-',
+        '--record',
+        '--all-pids',
+        channel,
+      ], runInShell: false);
       final manifestPath = p.join(workingDirectory.path, 'segments.csv');
       final segmentPattern = p.join(workingDirectory.path, 'segment-%08d.ts');
-      ffmpegProcess = await Process.start(
-        'ffmpeg',
-        [
-          '-hide_banner',
-          '-loglevel',
-          'warning',
-          '-f',
-          'mpegts',
-          '-i',
-          'pipe:0',
-          '-map',
-          '0:p:$serviceId',
-          '-c',
-          'copy',
-          '-f',
-          'segment',
-          '-segment_time',
-          '$segmentDurationSeconds',
-          '-segment_format',
-          'mpegts',
-          '-segment_list',
-          manifestPath,
-          '-segment_list_type',
-          'csv',
-          '-segment_list_size',
-          '10000',
-          segmentPattern,
-        ],
-        runInShell: false,
-      );
+      ffmpegProcess = await Process.start('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'warning',
+        '-f',
+        'mpegts',
+        '-i',
+        'pipe:0',
+        '-map',
+        '0:p:$serviceId',
+        '-c',
+        'copy',
+        '-f',
+        'segment',
+        '-segment_time',
+        '$segmentDurationSeconds',
+        '-segment_format',
+        'mpegts',
+        '-segment_list',
+        manifestPath,
+        '-segment_list_type',
+        'csv',
+        '-segment_list_size',
+        '10000',
+        segmentPattern,
+      ], runInShell: false);
       session = LinuxDvbTimeshiftSession._(
         adapter: adapter,
         frontend: frontend,
@@ -793,9 +790,10 @@ class LinuxDvbTimeshiftSession {
   }
 
   String get _lastProcessError {
-    final errors = [_zapError.trim(), _ffmpegError.trim()]
-        .where((value) => value.isNotEmpty)
-        .toList();
+    final errors = [
+      _zapError.trim(),
+      _ffmpegError.trim(),
+    ].where((value) => value.isNotEmpty).toList();
     return errors.isEmpty ? '' : errors.join(' ');
   }
 
@@ -877,8 +875,9 @@ class LinuxDvbTimeshiftSession {
             !await file.exists()) {
           continue;
         }
-        final sequence =
-            int.parse(RegExp(r'(\d{8})\.ts$').firstMatch(name)!.group(1)!);
+        final sequence = int.parse(
+          RegExp(r'(\d{8})\.ts$').firstMatch(name)!.group(1)!,
+        );
         segments.add(
           _DvbSegment(
             name: name,

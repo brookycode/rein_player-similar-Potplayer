@@ -2,8 +2,9 @@
 
 ## Scope and evidence
 
-This comparison is limited to the Linux `.deb` product. Windows-only,
-macOS, Snap, Flatpak, Arch/AUR, and portable packaging are excluded. The
+This comparison is limited to Linux `.deb` and `.AppImage` packaging.
+Windows-only, macOS, Snap, Flatpak, Arch/AUR, and other portable packaging
+are excluded. The
 reference material is in `PotPlayer/` (18 PDFs plus screenshot folders); the
 checked-in spelling is case-sensitive. For Main, the source of truth is the
 81 PNGs in [`PotPlayer/Main/`](../PotPlayer/Main/) and their matching
@@ -47,6 +48,57 @@ control file and `dist/build.sh`—not README claims. The baseline source files
 required by current Linux playback, tools, and playlist integrations have
 since been restored and wired into the Flutter application. The Navigate
 group and the English (US)/Indonesian language restriction are implemented.
+
+## AppImage packaging and latest dependency validation
+
+The latest validation uses Flutter master `3.52.0-0.2.pre`/Dart 3.15 master,
+with `material_ui` and `cupertino_ui` replacement APIs. `flutter analyze
+--no-fatal-infos` reports no errors, warnings, deprecation notices, or other
+informational notices. The full 360-test suite passes, and the Linux release
+build passes.
+
+AppImage is built from the complete Flutter Linux release bundle; it does not
+use a separate Qt5 or Qt6 frontend. The package stages
+`build/linux/x64/release/bundle`, renames the Flutter executable to
+`reinplayer`, adds the desktop entry, icon, AppStream metadata, and sets bundle
+library paths in `dist/appimage/AppRun`.
+
+`dist/build.sh appimage` validates the application version and release bundle,
+downloads `appimagetool` into the repository build directory when it is not
+installed, stages `dist/appimage/`, strips bundled `.so` files, and writes
+`build/ReinPlayer-<version>-x86_64.AppImage`. The AppImage CI job is enabled in
+`ci-fast.yaml`; the stale snap-based AppImage job in `ci.yaml` was replaced
+with the same AppImage flow, while retaining that workflow's existing disabled
+Linux/build gates.
+
+No Qt 5 or Qt 6 dependency is required or bundled. The AppImage uses the
+existing Flutter GTK3/Linux embedder and the same mpv/GStreamer/VLC native
+plugin as the Flutter package. It is not a standalone bundle for every host
+library: Debian/Ubuntu users still need the GTK/GL/media runtime libraries
+provided by their desktop system. Runtime dependency names are inherited from
+the Linux application and must be documented separately by package tooling.
+
+Dependency upgrade validation on Flutter 3.50.4/Dart 3.14.4:
+
+- Direct dependencies are resolved to the latest mutually compatible versions
+  in `pubspec.yaml` and `pubspec.lock`; no dependency override is used.
+- The obsolete `bitsdojo_window`, `desktop_drop`, and `flutter_svg` packages
+  were removed. Native GTK drag-and-drop replaces `desktop_drop`;
+  `window_manager` 0.7 replaces the old bitsdojo window shell; `jovial_svg`
+  1.1.32 replaces flutter_svg and allows `xml` 7.4.
+- File-picker calls use the latest `file_picker` 13 static API. Save dialogs
+  now receive in-memory bytes and return file URIs according to the current API.
+- The Flutter suite passed 360 tests.
+- `flutter analyze --no-fatal-infos` passed with no errors or warnings after
+  migrating `window_manager` legacy imports, `screen_retriever` legacy imports,
+  `FilePicker` static calls, and `flutter_context_menu` widget/callback types.
+- `flutter build linux --release` passed and produced
+  `build/linux/x64/release/bundle/rein_player`.
+- AppImage packaging passed and produced a 16 MB x86-64 AppImage on Ubuntu
+  24.04.
+- Headless CLI smoke test cannot open GTK on a host with no display; X11 or
+  Wayland desktop validation remains required for GUI startup and media
+  playback.
 
 ## Architecture and build flow verified from source
 

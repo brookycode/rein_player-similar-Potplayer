@@ -7,3 +7,4 @@ Type=Application
 Categories=AudioVideo;Video;
 Comment=A modern video player for Linux
 GenericName=Video Player
+MimeType=video/*;audio/*;

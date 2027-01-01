@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+
+import 'package:material_ui/material_ui.dart';
+
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
@@ -24,6 +27,8 @@ class SettingsController extends GetxController {
 
   final storage = RpLocalStorage();
   final hideMouseCursorDuringPlayback = false.obs;
+  final appThemePreference = AppThemePreference.dark.obs;
+  final Rx<Locale> appLocale = const Locale('en', 'US').obs;
 
   late Settings settings;
 
@@ -45,6 +50,8 @@ class SettingsController extends GetxController {
     );
     hideMouseCursorDuringPlayback.value =
         settings.hideMouseCursorDuringPlayback;
+    appThemePreference.value = settings.appThemePreference;
+    Get.locale = settings.language.locale;
 
     // Use the stored language when available, otherwise resolve the
     // closest supported device language for the initial launch.
@@ -52,13 +59,15 @@ class SettingsController extends GetxController {
         storedSettings[RpKeysConstants.languageKey] == null) {
       settings.language = AppLanguage.fromDeviceLocale(Get.deviceLocale);
     }
-    Get.updateLocale(settings.language.locale);
+    appLocale.value = settings.language.locale;
   }
 
   Future<void> updateLanguage(AppLanguage language) async {
     settings.language = language;
+    appLocale.value = language.locale;
+    Get.locale = language.locale;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
-    Get.updateLocale(language.locale);
+    appLocale.value = language.locale;
     update();
   }
 
@@ -303,7 +312,10 @@ class SettingsController extends GetxController {
     if (gains.length != 10 ||
         gains.any((gain) => !gain.isFinite || gain < -20 || gain > 20)) {
       throw ArgumentError.value(
-          gains, 'gains', 'Expected 10 gains from -20 to 20 dB.');
+        gains,
+        'gains',
+        'Expected 10 gains from -20 to 20 dB.',
+      );
     }
     settings.audioEqualizerEnabled = enabled;
     settings.audioEqualizerPreset = preset;
@@ -562,24 +574,27 @@ class SettingsController extends GetxController {
   Future<void> updateFrameSizeConfiguration(
     FrameSizeConfiguration configuration,
   ) async {
-    settings.frameSizeConfiguration =
-        FrameSizeConfiguration.fromJson(configuration.toJson());
+    settings.frameSizeConfiguration = FrameSizeConfiguration.fromJson(
+      configuration.toJson(),
+    );
     await _saveSettings();
   }
 
   Future<void> updateAspectRatioConfiguration(
     AspectRatioConfiguration configuration,
   ) async {
-    settings.aspectRatioConfiguration =
-        AspectRatioConfiguration.fromJson(configuration.toJson());
+    settings.aspectRatioConfiguration = AspectRatioConfiguration.fromJson(
+      configuration.toJson(),
+    );
     await _saveSettings();
   }
 
   Future<void> updateWindowSizeConfiguration(
     WindowSizeConfiguration configuration,
   ) async {
-    settings.windowSizeConfiguration =
-        WindowSizeConfiguration.fromJson(configuration.toJson());
+    settings.windowSizeConfiguration = WindowSizeConfiguration.fromJson(
+      configuration.toJson(),
+    );
     await _saveSettings();
   }
 
@@ -699,8 +714,9 @@ class SettingsController extends GetxController {
   }
 
   Future<void> updateDiscPreferredAudioLanguages(String languages) async {
-    settings.discPreferredAudioLanguages =
-        normalizeSubtitlePreferredLanguages(languages);
+    settings.discPreferredAudioLanguages = normalizeSubtitlePreferredLanguages(
+      languages,
+    );
     await _saveSettings();
   }
 
@@ -723,8 +739,9 @@ class SettingsController extends GetxController {
         'bluRayMinimumTitleLengthSeconds',
       );
     }
-    settings.discPreferredAudioLanguages =
-        normalizeSubtitlePreferredLanguages(preferredAudioLanguages);
+    settings.discPreferredAudioLanguages = normalizeSubtitlePreferredLanguages(
+      preferredAudioLanguages,
+    );
     settings.discSubtitlesEnabled = subtitlesEnabled;
     settings.discResumeBehavior = resumeBehavior;
     settings.discBluRayMinimumTitleLengthSeconds =
@@ -762,10 +779,7 @@ class SettingsController extends GetxController {
       return false;
     }
 
-    await storage.saveData(
-      RpKeysConstants.settingsKey,
-      nextSettings.toJson(),
-    );
+    await storage.saveData(RpKeysConstants.settingsKey, nextSettings.toJson());
     settings = nextSettings;
     if (Get.isRegistered<FrameSizeController>()) {
       FrameSizeController.to.syncFromSettings();
@@ -844,16 +858,10 @@ class SettingsController extends GetxController {
     await _saveSettings();
   }
 
-  Future<void> updateAppThemePreference(
-    AppThemePreference preference,
-  ) async {
+  Future<void> updateAppThemePreference(AppThemePreference preference) async {
     settings.appThemePreference = preference;
+    appThemePreference.value = preference;
     await _saveSettings();
-    Get.changeThemeMode(switch (preference) {
-      AppThemePreference.dark => ThemeMode.dark,
-      AppThemePreference.light => ThemeMode.light,
-      AppThemePreference.system => ThemeMode.system,
-    });
   }
 
   Future<void> updateNavigatorHomeDirectory(String directoryPath) async {
@@ -1198,8 +1206,9 @@ class SettingsController extends GetxController {
     }
     final nextFilenameTemplate =
         filenameTemplate ?? settings.videoFrameSequenceFilenameTemplate;
-    final templateError =
-        videoFrameSequenceFilenameTemplateError(nextFilenameTemplate);
+    final templateError = videoFrameSequenceFilenameTemplateError(
+      nextFilenameTemplate,
+    );
     if (templateError != null) {
       throw ArgumentError.value(
         nextFilenameTemplate,
@@ -1281,9 +1290,7 @@ class SettingsController extends GetxController {
     update();
   }
 
-  Future<void> updateVideoFrameImageFormat(
-    VideoFrameImageFormat format,
-  ) async {
+  Future<void> updateVideoFrameImageFormat(VideoFrameImageFormat format) async {
     settings.videoFrameImageFormat = format;
     await storage.saveData(RpKeysConstants.settingsKey, settings.toJson());
     update();

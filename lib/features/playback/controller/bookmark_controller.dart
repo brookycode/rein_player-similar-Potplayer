@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
@@ -42,16 +42,12 @@ class BookmarkController extends GetxController {
       final position = ControlsController.to.videoPosition.value;
 
       if (video == null) {
-        RpSnackbar.warning(
-          message: LocaleKeys.noVideoPlaying.tr,
-        );
+        RpSnackbar.warning(message: LocaleKeys.noVideoPlaying.tr);
         return;
       }
 
       if (position == null) {
-        RpSnackbar.warning(
-          message: LocaleKeys.snackUnableGetPosition.tr,
-        );
+        RpSnackbar.warning(message: LocaleKeys.snackUnableGetPosition.tr);
         return;
       }
 
@@ -64,8 +60,9 @@ class BookmarkController extends GetxController {
 
       if (existingBookmark != null) {
         RpSnackbar.info(
-          message: LocaleKeys.snackBookmarkExists
-              .trArgsFmt([existingBookmark.formattedTimestamp]),
+          message: LocaleKeys.snackBookmarkExists.trArgsFmt([
+            existingBookmark.formattedTimestamp,
+          ]),
         );
         return;
       }
@@ -83,9 +80,12 @@ class BookmarkController extends GetxController {
         name: customName ?? '',
         sortOrder: bookmarks.isEmpty
             ? 0
-            : bookmarks.map((bookmark) => bookmark.sortOrder).reduce(
-                    (first, second) => first > second ? first : second) +
-                1,
+            : bookmarks
+                      .map((bookmark) => bookmark.sortOrder)
+                      .reduce(
+                        (first, second) => first > second ? first : second,
+                      ) +
+                  1,
       );
 
       // Add to current list
@@ -97,13 +97,12 @@ class BookmarkController extends GetxController {
 
       RpSnackbar.success(
         title: LocaleKeys.snackBookmarkAdded.tr,
-        message: LocaleKeys.snackBookmarkAddedMsg
-            .trArgsFmt([bookmark.formattedTimestamp]),
+        message: LocaleKeys.snackBookmarkAddedMsg.trArgsFmt([
+          bookmark.formattedTimestamp,
+        ]),
       );
     } catch (e) {
-      RpSnackbar.error(
-        message: LocaleKeys.snackFailedAddBookmark.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.snackFailedAddBookmark.tr);
     }
   }
 
@@ -122,13 +121,12 @@ class BookmarkController extends GetxController {
 
       RpSnackbar.success(
         title: LocaleKeys.snackBookmarkDeleted.tr,
-        message: LocaleKeys.snackBookmarkDeletedMsg
-            .trArgsFmt([bookmark.formattedTimestamp]),
+        message: LocaleKeys.snackBookmarkDeletedMsg.trArgsFmt([
+          bookmark.formattedTimestamp,
+        ]),
       );
     } catch (e) {
-      RpSnackbar.error(
-        message: LocaleKeys.snackFailedDeleteBookmark.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.snackFailedDeleteBookmark.tr);
     }
   }
 
@@ -145,9 +143,7 @@ class BookmarkController extends GetxController {
         await _saveBookmarksToStorage(video.location);
       }
     } catch (e) {
-      RpSnackbar.error(
-        message: LocaleKeys.snackFailedUpdateBookmarkName.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.snackFailedUpdateBookmarkName.tr);
     }
   }
 
@@ -161,8 +157,9 @@ class BookmarkController extends GetxController {
           return;
         }
       }
-      final allBookmarks =
-          storage.readData<Map>(RpKeysConstants.videoBookmarksKey);
+      final allBookmarks = storage.readData<Map>(
+        RpKeysConstants.videoBookmarksKey,
+      );
       if (allBookmarks == null) {
         bookmarks.clear();
         return;
@@ -195,9 +192,7 @@ class BookmarkController extends GetxController {
   /// Jump to the next bookmark
   Future<void> jumpToNextBookmark() async {
     if (bookmarks.isEmpty) {
-      RpSnackbar.info(
-        message: LocaleKeys.snackNoBookmarksAvailable.tr,
-      );
+      RpSnackbar.info(message: LocaleKeys.snackNoBookmarksAvailable.tr);
       return;
     }
 
@@ -205,9 +200,8 @@ class BookmarkController extends GetxController {
         ControlsController.to.videoPosition.value?.inMilliseconds ?? 0;
     final chronologicalBookmarks = List<VideoBookmark>.of(bookmarks)
       ..sort(
-        (first, second) => first.timestampMilliseconds.compareTo(
-          second.timestampMilliseconds,
-        ),
+        (first, second) =>
+            first.timestampMilliseconds.compareTo(second.timestampMilliseconds),
       );
 
     // Find the next bookmark after current position
@@ -224,13 +218,15 @@ class BookmarkController extends GetxController {
     if (nextBookmark == null) {
       nextBookmark = chronologicalBookmarks.first;
       RpSnackbar.info(
-        message: LocaleKeys.snackJumpedFirstBookmark
-            .trArgsFmt([nextBookmark.formattedTimestamp]),
+        message: LocaleKeys.snackJumpedFirstBookmark.trArgsFmt([
+          nextBookmark.formattedTimestamp,
+        ]),
       );
     } else {
       RpSnackbar.info(
-        message: LocaleKeys.snackJumpedBookmark
-            .trArgsFmt([nextBookmark.formattedTimestamp]),
+        message: LocaleKeys.snackJumpedBookmark.trArgsFmt([
+          nextBookmark.formattedTimestamp,
+        ]),
       );
     }
 
@@ -240,9 +236,7 @@ class BookmarkController extends GetxController {
   /// Jump to the previous bookmark
   Future<void> jumpToPreviousBookmark() async {
     if (bookmarks.isEmpty) {
-      RpSnackbar.info(
-        message: LocaleKeys.snackNoBookmarksAvailable.tr,
-      );
+      RpSnackbar.info(message: LocaleKeys.snackNoBookmarksAvailable.tr);
       return;
     }
 
@@ -265,13 +259,15 @@ class BookmarkController extends GetxController {
     if (prevBookmark == null) {
       prevBookmark = chronologicalBookmarks.last;
       RpSnackbar.info(
-        message: LocaleKeys.snackJumpedLastBookmark
-            .trArgsFmt([prevBookmark.formattedTimestamp]),
+        message: LocaleKeys.snackJumpedLastBookmark.trArgsFmt([
+          prevBookmark.formattedTimestamp,
+        ]),
       );
     } else {
       RpSnackbar.info(
-        message: LocaleKeys.snackJumpedBookmark
-            .trArgsFmt([prevBookmark.formattedTimestamp]),
+        message: LocaleKeys.snackJumpedBookmark.trArgsFmt([
+          prevBookmark.formattedTimestamp,
+        ]),
       );
     }
 
@@ -286,8 +282,9 @@ class BookmarkController extends GetxController {
     await _jumpToBookmark(bookmark);
 
     RpSnackbar.info(
-      message:
-          LocaleKeys.snackJumpedToTime.trArgsFmt([bookmark.formattedTimestamp]),
+      message: LocaleKeys.snackJumpedToTime.trArgsFmt([
+        bookmark.formattedTimestamp,
+      ]),
     );
   }
 
@@ -319,9 +316,7 @@ class BookmarkController extends GetxController {
         message: LocaleKeys.snackBookmarksClearedMsg.tr,
       );
     } catch (e) {
-      RpSnackbar.error(
-        message: LocaleKeys.snackFailedClearBookmarks.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.snackFailedClearBookmarks.tr);
     }
   }
 
@@ -376,10 +371,7 @@ class BookmarkController extends GetxController {
           onSubmitted: (_) => Get.back(result: controller.text),
         ),
         actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(LocaleKeys.cancel.tr),
-          ),
+          TextButton(onPressed: Get.back, child: Text(LocaleKeys.cancel.tr)),
           FilledButton(
             onPressed: () => Get.back(result: controller.text),
             child: Text(LocaleKeys.save.tr),

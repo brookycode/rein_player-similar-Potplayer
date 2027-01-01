@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:get/get.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:rein_player/core/file_picker.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -48,13 +48,15 @@ class AudioTrackController extends GetxController {
       currentAudioTrack.value = track;
       RpSnackbar.success(
         title: LocaleKeys.snackAudioTrackChanged.tr,
-        message: LocaleKeys.snackAudioTrackChangedMsg
-            .trArgsFmt([getAudioTrackDisplayName(track)]),
+        message: LocaleKeys.snackAudioTrackChangedMsg.trArgsFmt([
+          getAudioTrackDisplayName(track),
+        ]),
       );
     } catch (e) {
       RpSnackbar.error(
-        message:
-            LocaleKeys.snackFailedSwitchAudioTrack.trArgsFmt([e.toString()]),
+        message: LocaleKeys.snackFailedSwitchAudioTrack.trArgsFmt([
+          e.toString(),
+        ]),
       );
     }
   }
@@ -68,7 +70,7 @@ class AudioTrackController extends GetxController {
       return;
     }
 
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: [
         'aac',
@@ -79,15 +81,14 @@ class AudioTrackController extends GetxController {
         'mp3',
         'ogg',
         'opus',
-        'wav'
+        'wav',
       ],
-      allowMultiple: false,
     );
-    if (result == null || result.files.single.path == null) return;
+    if (result.single.path == null) return;
 
     final track = AudioTrack.uri(
-      result.files.single.path!,
-      title: result.files.single.name,
+      result.single.path!,
+      title: result.single.name,
     );
     await player.setAudioTrack(track);
     currentAudioTrack.value = track;
@@ -105,8 +106,9 @@ class AudioTrackController extends GetxController {
       final candidates = <String>[];
       await for (final entity in mediaFile.parent.list(followLinks: false)) {
         if (entity is! File ||
-            !RpFileExtensions.audioExtensions
-                .contains(path.extension(entity.path).toLowerCase()) ||
+            !RpFileExtensions.audioExtensions.contains(
+              path.extension(entity.path).toLowerCase(),
+            ) ||
             path.basenameWithoutExtension(entity.path).toLowerCase() != stem) {
           continue;
         }
@@ -120,8 +122,9 @@ class AudioTrackController extends GetxController {
       );
     } catch (error) {
       RpSnackbar.warning(
-        message: LocaleKeys.snackFailedSwitchAudioTrack
-            .trArgsFmt([error.toString()]),
+        message: LocaleKeys.snackFailedSwitchAudioTrack.trArgsFmt([
+          error.toString(),
+        ]),
       );
     }
   }

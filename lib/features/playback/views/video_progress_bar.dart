@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/video_player.dart';
 
@@ -74,10 +74,7 @@ class RpVideoProgressBar extends StatelessWidget {
                 ),
                 FractionallySizedBox(
                   widthFactor: ControlsController.to.currentVideoProgress.value,
-                  child: Container(
-                    height: 2,
-                    color: RpColors.accent,
-                  ),
+                  child: Container(height: 2, color: RpColors.accent),
                 ),
                 if (SettingsController.to.settings.showBookmarkMarkers)
                   for (final bookmark in BookmarkController.to.bookmarks)
@@ -87,8 +84,11 @@ class RpVideoProgressBar extends StatelessWidget {
                       Align(
                         alignment: Alignment(
                           ((bookmark.timestampMilliseconds /
-                                          ControlsController.to.videoDuration
-                                              .value!.inMilliseconds)
+                                          ControlsController
+                                              .to
+                                              .videoDuration
+                                              .value!
+                                              .inMilliseconds)
                                       .clamp(0.0, 1.0) *
                                   2) -
                               1,
@@ -106,7 +106,7 @@ class RpVideoProgressBar extends StatelessWidget {
                     0,
                   ),
                   child: const RpRoundedIndicator(),
-                )
+                ),
               ],
             ),
           ),

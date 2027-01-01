@@ -1,8 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:path/path.dart' as path;
@@ -43,7 +44,8 @@ class _SubtitleTranscriptionDialogState
   final _executableController = TextEditingController(text: 'whisper-cli');
   final _modelController = TextEditingController();
   final _argumentsController = TextEditingController(
-    text: '-m\n{model}\n-f\n{input}\n-l\n{language}\n'
+    text:
+        '-m\n{model}\n-f\n{input}\n-l\n{language}\n'
         '--output-srt\n--output-file\n{output}',
   );
   final _apiKeyController = TextEditingController();
@@ -104,7 +106,8 @@ class _SubtitleTranscriptionDialogState
         _executableController.text =
             _engineExecutables[_engine.name] ?? 'whisper-cli';
         final savedModelPath = saved['model'] as String? ?? '';
-        _modelVariant = _modelVariantFromPath(savedModelPath) ??
+        _modelVariant =
+            _modelVariantFromPath(savedModelPath) ??
             _validModelVariant(saved['modelVariant'] as String?) ??
             'tiny';
         _modelController.text = savedModelPath.isEmpty
@@ -148,11 +151,8 @@ class _SubtitleTranscriptionDialogState
   }
 
   Future<void> _chooseMedia() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.media,
-      allowMultiple: false,
-    );
-    final path = result?.files.single.path;
+    final result = await FilePicker.pickFiles(type: FileType.media);
+    final path = result.single.path;
     if (path != null && mounted) {
       _mediaController.text = path;
       await _inspectAudioStreams();
@@ -171,9 +171,7 @@ class _SubtitleTranscriptionDialogState
         );
       }
       _mediaController.text = mediaPath;
-      final streams = await _service.listAudioStreams(
-        mediaPath: mediaPath,
-      );
+      final streams = await _service.listAudioStreams(mediaPath: mediaPath);
       if (!mounted) return;
       setState(() {
         _audioStreams = streams;
@@ -198,9 +196,7 @@ class _SubtitleTranscriptionDialogState
       if (stream.codec.isNotEmpty) stream.codec,
       'stream ${stream.streamIndex}',
     ].join(' · ');
-    return '${LocaleKeys.subtitleTranscriptionAudioTrack.trParams({
-          'number': '${stream.audioIndex + 1}',
-        })} · $details';
+    return '${LocaleKeys.subtitleTranscriptionAudioTrack.trParams({'number': '${stream.audioIndex + 1}'})} · $details';
   }
 
   String? _currentLocalMediaPath() {
@@ -214,12 +210,11 @@ class _SubtitleTranscriptionDialogState
   }
 
   Future<void> _chooseModelFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['bin'],
-      allowMultiple: false,
     );
-    final modelPath = result?.files.single.path;
+    final modelPath = result.single.path;
     if (modelPath != null && mounted) {
       setState(() {
         _modelController.text = modelPath;
@@ -256,19 +251,17 @@ class _SubtitleTranscriptionDialogState
   }
 
   String _engineLabelFor(_TranscriptionEngine engine) => switch (engine) {
-        _TranscriptionEngine.whisperCppCpu =>
-          LocaleKeys.subtitleTranscriptionWhisperCpu.tr,
-        _TranscriptionEngine.whisperCppBlas =>
-          LocaleKeys.subtitleTranscriptionWhisperBlas.tr,
-        _TranscriptionEngine.whisperCppVulkan =>
-          LocaleKeys.subtitleTranscriptionWhisperVulkan.tr,
-        _TranscriptionEngine.whisperCppCuda =>
-          LocaleKeys.subtitleTranscriptionWhisperCuda.tr,
-        _TranscriptionEngine.customCli =>
-          LocaleKeys.subtitleTranscriptionCustom.tr,
-        _TranscriptionEngine.openAi =>
-          LocaleKeys.subtitleTranscriptionOpenAi.tr,
-      };
+    _TranscriptionEngine.whisperCppCpu =>
+      LocaleKeys.subtitleTranscriptionWhisperCpu.tr,
+    _TranscriptionEngine.whisperCppBlas =>
+      LocaleKeys.subtitleTranscriptionWhisperBlas.tr,
+    _TranscriptionEngine.whisperCppVulkan =>
+      LocaleKeys.subtitleTranscriptionWhisperVulkan.tr,
+    _TranscriptionEngine.whisperCppCuda =>
+      LocaleKeys.subtitleTranscriptionWhisperCuda.tr,
+    _TranscriptionEngine.customCli => LocaleKeys.subtitleTranscriptionCustom.tr,
+    _TranscriptionEngine.openAi => LocaleKeys.subtitleTranscriptionOpenAi.tr,
+  };
 
   static String _defaultModelPath(String model) {
     final home = Platform.environment['HOME'] ?? Directory.current.path;
@@ -282,21 +275,24 @@ class _SubtitleTranscriptionDialogState
   }
 
   static String? _modelVariantFromPath(String modelPath) {
-    final match = RegExp(r'^ggml-(.+)\.bin$', caseSensitive: false)
-        .firstMatch(path.basename(modelPath));
+    final match = RegExp(
+      r'^ggml-(.+)\.bin$',
+      caseSensitive: false,
+    ).firstMatch(path.basename(modelPath));
     return _validModelVariant(match?.group(1));
   }
 
   static String? _validModelVariant(String? value) =>
       SubtitleTranscriptionService.whisperModelVariants.contains(value)
-          ? value
-          : null;
+      ? value
+      : null;
 
   static String? _validLanguage(String? value) =>
-      SubtitleTranscriptionService.whisperLanguages
-              .any((language) => language.code == value)
-          ? value
-          : null;
+      SubtitleTranscriptionService.whisperLanguages.any(
+        (language) => language.code == value,
+      )
+      ? value
+      : null;
 
   Future<void> _startRealtime() async {
     setState(() => _working = true);
@@ -344,21 +340,25 @@ class _SubtitleTranscriptionDialogState
     final srt = LiveSubtitleTranscriptionController.to.completedSrt.value;
     if (srt.trim().isEmpty) return;
     final currentVideo = VideoAndControlController.to.currentVideo.value;
-    final location = currentVideo?.playbackLocation ??
+    final location =
+        currentVideo?.playbackLocation ??
         currentVideo?.location ??
         _mediaController.text.trim();
     final mediaName = path.basename(location);
     final baseName = mediaName.contains('.')
         ? mediaName.substring(0, mediaName.lastIndexOf('.'))
         : mediaName;
-    final savePath = await FilePicker.platform.saveFile(
+    final savePath = await FilePicker.saveFile(
       fileName: '${baseName.isEmpty ? "subtitles" : baseName}.srt',
+      bytes: Uint8List(0),
       type: FileType.custom,
       allowedExtensions: const ['srt'],
     );
     if (savePath == null) return;
-    final normalizedPath =
-        savePath.toLowerCase().endsWith('.srt') ? savePath : '$savePath.srt';
+    final selectedPath = savePath.toFilePath();
+    final normalizedPath = selectedPath.toLowerCase().endsWith('.srt')
+        ? selectedPath
+        : '$selectedPath.srt';
     try {
       await File(normalizedPath).writeAsString(srt, flush: true);
       if (mounted) {
@@ -405,8 +405,10 @@ class _SubtitleTranscriptionDialogState
             'The selected model variant does not match the model file.',
           );
         }
-        if (RegExp(r'\.en(?:\.|$)', caseSensitive: false)
-                .hasMatch(path.basename(modelPath)) &&
+        if (RegExp(
+              r'\.en(?:\.|$)',
+              caseSensitive: false,
+            ).hasMatch(path.basename(modelPath)) &&
             _language != 'auto' &&
             _language != 'en') {
           throw const FormatException(
@@ -450,9 +452,7 @@ class _SubtitleTranscriptionDialogState
           );
           break;
         case _TranscriptionEngine.openAi:
-          openAiApi = OpenAiTranscriptionApi(
-            apiKey: _apiKeyController.text,
-          );
+          openAiApi = OpenAiTranscriptionApi(apiKey: _apiKeyController.text);
           subtitleContents = await openAiApi.transcribe(
             audioPath: audioPath,
             language: language,
@@ -471,18 +471,19 @@ class _SubtitleTranscriptionDialogState
       final baseName = mediaName.contains('.')
           ? mediaName.substring(0, mediaName.lastIndexOf('.'))
           : mediaName;
-      final savePath = await FilePicker.platform.saveFile(
+      final savePath = await FilePicker.saveFile(
         fileName: '$baseName.srt',
+        bytes: Uint8List(0),
         type: FileType.custom,
         allowedExtensions: const ['srt'],
       );
       if (savePath == null) return;
-      final normalizedPath =
-          savePath.toLowerCase().endsWith('.srt') ? savePath : '$savePath.srt';
-      await File(normalizedPath).writeAsString(
-        document.serialize(),
-        flush: true,
-      );
+      final selectedPath = savePath.toFilePath();
+      final normalizedPath = selectedPath.toLowerCase().endsWith('.srt')
+          ? selectedPath
+          : '$selectedPath.srt';
+      await File(normalizedPath)
+          .writeAsString(document.serialize(), flush: true);
       if (SettingsController.to.settings.playbackBackend ==
           PlaybackBackendKind.mpv) {
         await SubtitleController.to.loadSubtitleFromPath(normalizedPath);
@@ -518,9 +519,8 @@ class _SubtitleTranscriptionDialogState
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final visibleAudioStreamIndex = _audioStreams.any(
-      (stream) => stream.audioIndex == _audioStreamIndex,
-    )
+    final visibleAudioStreamIndex =
+        _audioStreams.any((stream) => stream.audioIndex == _audioStreamIndex)
         ? _audioStreamIndex
         : -1;
     return Dialog(
@@ -538,9 +538,8 @@ class _SubtitleTranscriptionDialogState
                     children: [
                       Text(
                         LocaleKeys.subtitleTranscriptionTitle.tr,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: RpColors.white,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(color: RpColors.white),
                       ),
                       const SizedBox(height: 12),
                       TextField(
@@ -574,7 +573,8 @@ class _SubtitleTranscriptionDialogState
                                   value: -1,
                                   child: Text(
                                     LocaleKeys
-                                        .subtitleTranscriptionAudioAutomatic.tr,
+                                        .subtitleTranscriptionAudioAutomatic
+                                        .tr,
                                   ),
                                 ),
                                 for (final stream in _audioStreams)
@@ -625,13 +625,15 @@ class _SubtitleTranscriptionDialogState
                             ),
                           DropdownMenuItem(
                             value: _TranscriptionEngine.customCli,
-                            child:
-                                Text(LocaleKeys.subtitleTranscriptionCustom.tr),
+                            child: Text(
+                              LocaleKeys.subtitleTranscriptionCustom.tr,
+                            ),
                           ),
                           DropdownMenuItem(
                             value: _TranscriptionEngine.openAi,
-                            child:
-                                Text(LocaleKeys.subtitleTranscriptionOpenAi.tr),
+                            child: Text(
+                              LocaleKeys.subtitleTranscriptionOpenAi.tr,
+                            ),
                           ),
                         ],
                         onChanged: _working
@@ -671,13 +673,15 @@ class _SubtitleTranscriptionDialogState
                             initialValue: _modelVariant,
                             decoration: InputDecoration(
                               labelText: LocaleKeys
-                                  .subtitleTranscriptionModelVariant.tr,
+                                  .subtitleTranscriptionModelVariant
+                                  .tr,
                               helperText:
                                   LocaleKeys.subtitleTranscriptionModelHelp.tr,
                             ),
                             items: [
-                              for (final model in SubtitleTranscriptionService
-                                  .whisperModelVariants)
+                              for (final model
+                                  in SubtitleTranscriptionService
+                                      .whisperModelVariants)
                                 DropdownMenuItem(
                                   value: model,
                                   child: Text(model),
@@ -698,8 +702,9 @@ class _SubtitleTranscriptionDialogState
                             labelText: LocaleKeys.subtitleTranscriptionModel.tr,
                             suffixIcon: _usesWhisperCpp
                                 ? IconButton(
-                                    onPressed:
-                                        _working ? null : _chooseModelFile,
+                                    onPressed: _working
+                                        ? null
+                                        : _chooseModelFile,
                                     icon: const Icon(Icons.folder_open),
                                   )
                                 : null,
@@ -714,7 +719,8 @@ class _SubtitleTranscriptionDialogState
                               labelText:
                                   LocaleKeys.subtitleTranscriptionArguments.tr,
                               helperText: LocaleKeys
-                                  .subtitleTranscriptionArgumentsHelp.tr,
+                                  .subtitleTranscriptionArgumentsHelp
+                                  .tr,
                             ),
                           ),
                       ],
@@ -756,8 +762,8 @@ class _SubtitleTranscriptionDialogState
                           onChanged: _working
                               ? null
                               : (value) => setState(
-                                    () => _allowRemoteUpload = value ?? false,
-                                  ),
+                                  () => _allowRemoteUpload = value ?? false,
+                                ),
                           title: Text(
                             LocaleKeys.subtitleTranscriptionRemoteConsent.tr,
                             style: const TextStyle(color: RpColors.white_300),
@@ -773,12 +779,14 @@ class _SubtitleTranscriptionDialogState
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.graphic_eq),
-                        label:
-                            Text(LocaleKeys.subtitleTranscriptionGenerate.tr),
+                        label: Text(
+                          LocaleKeys.subtitleTranscriptionGenerate.tr,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Obx(() {
@@ -815,7 +823,8 @@ class _SubtitleTranscriptionDialogState
                                 icon: const Icon(Icons.stop),
                                 label: Text(
                                   LocaleKeys
-                                      .subtitleTranscriptionRealtimeStop.tr,
+                                      .subtitleTranscriptionRealtimeStop
+                                      .tr,
                                 ),
                               )
                             else if (_usesWhisperCpp)
@@ -824,7 +833,8 @@ class _SubtitleTranscriptionDialogState
                                 icon: const Icon(Icons.graphic_eq),
                                 label: Text(
                                   LocaleKeys
-                                      .subtitleTranscriptionRealtimeStart.tr,
+                                      .subtitleTranscriptionRealtimeStart
+                                      .tr,
                                 ),
                               ),
                             if (!active && srt.trim().isNotEmpty)
@@ -833,15 +843,17 @@ class _SubtitleTranscriptionDialogState
                                 icon: const Icon(Icons.save_alt),
                                 label: Text(
                                   LocaleKeys
-                                      .subtitleTranscriptionRealtimeSave.tr,
+                                      .subtitleTranscriptionRealtimeSave
+                                      .tr,
                                 ),
                               ),
                           ],
                         );
                       }),
                       TextButton(
-                        onPressed:
-                            _working ? null : () => Navigator.pop(context),
+                        onPressed: _working
+                            ? null
+                            : () => Navigator.pop(context),
                         child: Text(LocaleKeys.close.tr),
                       ),
                     ],

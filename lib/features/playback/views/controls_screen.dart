@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
 import 'package:get/get.dart';
 import 'package:rein_player/utils/constants/rp_app_icons.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
@@ -9,6 +9,7 @@ import 'package:rein_player/features/playlist/controller/playlist_controller.dar
 import 'package:rein_player/utils/constants/rp_colors.dart';
 
 import 'video_progress_and_volume.dart';
+import '../../../common/widgets/rp_svg_asset.dart';
 
 class RpControls extends StatelessWidget {
   const RpControls({super.key});
@@ -37,7 +38,7 @@ class RpControls extends StatelessWidget {
 
                 /// type and time counter
                 const RpVideoTypeAndTimeCounter(),
-                
+
                 const Spacer(),
 
                 /// toggle playlist
@@ -59,16 +60,15 @@ class RpControls extends StatelessWidget {
                     ),
                     child: Obx(() {
                       if (PlaylistController.to.isPlaylistWindowOpened.value) {
-                        return SvgPicture.asset(RpAppIcons.playlistBurgerIcon);
+                        return RpSvgAsset(RpAppIcons.playlistBurgerIcon);
                       }
-                      return SvgPicture.asset(
+                      return RpSvgAsset(
                         RpAppIcons.playlistBurgerIcon,
-                        colorFilter: const ColorFilter.mode(
-                            RpColors.white, BlendMode.srcIn),
+                        color: RpColors.white,
                       );
                     }),
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -79,9 +79,7 @@ class RpControls extends StatelessWidget {
 }
 
 class RpVideoTypeAndTimeCounter extends StatelessWidget {
-  const RpVideoTypeAndTimeCounter({
-    super.key,
-  });
+  const RpVideoTypeAndTimeCounter({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -93,15 +91,17 @@ class RpVideoTypeAndTimeCounter extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Obx(() => Text(ControlsController.to.getFormattedTimeWatched(),
-                style: Theme.of(context).textTheme.bodySmall)),
+            Obx(
+              () => Text(
+                ControlsController.to.getFormattedTimeWatched(),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 7),
               child: Text(
                 "/",
-                style: Theme.of(context)
-                    .textTheme
-                    .labelSmall!
+                style: Theme.of(context).textTheme.labelSmall!
                     .copyWith(color: RpColors.black_500),
               ),
             ),

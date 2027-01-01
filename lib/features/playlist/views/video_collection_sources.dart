@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -15,9 +15,7 @@ enum _PlaylistBulkAction {
 }
 
 class RpVideoCollectionSources extends StatelessWidget {
-  const RpVideoCollectionSources({
-    super.key,
-  });
+  const RpVideoCollectionSources({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,8 +30,10 @@ class RpVideoCollectionSources extends StatelessWidget {
               InkWell(
                 onTap: () {},
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 29, vertical: 13),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 29,
+                    vertical: 13,
+                  ),
                   decoration: const BoxDecoration(
                     border: Border(
                       left: BorderSide(width: 1, color: RpColors.black),
@@ -44,9 +44,7 @@ class RpVideoCollectionSources extends StatelessWidget {
                   child: Center(
                     child: Text(
                       LocaleKeys.menuPlaylist.tr,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall!
+                      style: Theme.of(context).textTheme.bodySmall!
                           .copyWith(color: RpColors.black_300),
                     ),
                   ),
@@ -58,8 +56,10 @@ class RpVideoCollectionSources extends StatelessWidget {
                   tooltip: LocaleKeys.playlistSort.tr,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints.tightFor(width: 28, height: 32),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 28,
+                    height: 32,
+                  ),
                   icon: Icon(
                     controller.sortAscending.value
                         ? Icons.arrow_upward
@@ -67,7 +67,8 @@ class RpVideoCollectionSources extends StatelessWidget {
                     size: 15,
                     color: RpColors.black_300,
                   ),
-                  onPressed: controller.sortCriterion.value ==
+                  onPressed:
+                      controller.sortCriterion.value ==
                           PlaylistSortCriterion.random
                       ? null
                       : controller.toggleSortDirection,
@@ -109,8 +110,10 @@ class RpVideoCollectionSources extends StatelessWidget {
                   tooltip: LocaleKeys.playlistSearch.tr,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints.tightFor(width: 28, height: 32),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 28,
+                    height: 32,
+                  ),
                   icon: Icon(
                     controller.isPlaylistSearchVisible.value
                         ? Icons.search_off
@@ -126,8 +129,10 @@ class RpVideoCollectionSources extends StatelessWidget {
                   tooltip: LocaleKeys.playlistSelectionMode.tr,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
-                  constraints:
-                      const BoxConstraints.tightFor(width: 28, height: 32),
+                  constraints: const BoxConstraints.tightFor(
+                    width: 28,
+                    height: 32,
+                  ),
                   icon: Icon(
                     controller.isPlaylistSelectionMode.value
                         ? Icons.check_box
@@ -142,8 +147,10 @@ class RpVideoCollectionSources extends StatelessWidget {
                 tooltip: LocaleKeys.playlistAddFiles.tr,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints:
-                    const BoxConstraints.tightFor(width: 28, height: 32),
+                constraints: const BoxConstraints.tightFor(
+                  width: 28,
+                  height: 32,
+                ),
                 icon: const Icon(Icons.add, size: 17),
                 onPressed: controller.isReadOnly.value
                     ? null
@@ -153,8 +160,10 @@ class RpVideoCollectionSources extends StatelessWidget {
                 tooltip: LocaleKeys.playlistAddFolder.tr,
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
-                constraints:
-                    const BoxConstraints.tightFor(width: 28, height: 32),
+                constraints: const BoxConstraints.tightFor(
+                  width: 28,
+                  height: 32,
+                ),
                 icon: const Icon(Icons.create_new_folder_outlined, size: 17),
                 onPressed: controller.isReadOnly.value
                     ? null
@@ -166,8 +175,10 @@ class RpVideoCollectionSources extends StatelessWidget {
         Obx(
           () => controller.isPlaylistSearchVisible.value
               ? Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   child: Row(
                     children: [
                       Expanded(
@@ -179,8 +190,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                             hintText: LocaleKeys.playlistSearchHint.tr,
                             isDense: true,
                             prefixIcon: const Icon(Icons.search, size: 16),
-                            prefixIconConstraints:
-                                const BoxConstraints(minWidth: 32),
+                            prefixIconConstraints: const BoxConstraints(
+                              minWidth: 32,
+                            ),
                             border: const OutlineInputBorder(),
                           ),
                         ),
@@ -190,7 +202,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 32),
+                          width: 28,
+                          height: 32,
+                        ),
                         icon: const Icon(Icons.close, size: 16),
                         onPressed: controller.togglePlaylistSearch,
                       ),
@@ -202,14 +216,16 @@ class RpVideoCollectionSources extends StatelessWidget {
         Obx(
           () => controller.isPlaylistSelectionMode.value
               ? Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
                   child: Row(
                     children: [
                       Text(
                         LocaleKeys.playlistSelectedCount.trParams({
-                          'count':
-                              controller.selectedLocations.length.toString(),
+                          'count': controller.selectedLocations.length
+                              .toString(),
                         }),
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -219,7 +235,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
+                          width: 28,
+                          height: 30,
+                        ),
                         icon: const Icon(Icons.select_all, size: 17),
                         onPressed: controller.selectAllVisibleItems,
                       ),
@@ -228,7 +246,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
+                          width: 28,
+                          height: 30,
+                        ),
                         icon: const Icon(Icons.flip_to_back, size: 16),
                         onPressed: controller.invertVisibleItemSelection,
                       ),
@@ -237,7 +257,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
+                          width: 28,
+                          height: 30,
+                        ),
                         icon: const Icon(Icons.keyboard_arrow_up, size: 17),
                         onPressed: controller.isReadOnly.value
                             ? null
@@ -248,7 +270,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
+                          width: 28,
+                          height: 30,
+                        ),
                         icon: const Icon(Icons.keyboard_arrow_down, size: 17),
                         onPressed: controller.isReadOnly.value
                             ? null
@@ -259,11 +283,13 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
+                          width: 28,
+                          height: 30,
+                        ),
                         icon: const Icon(Icons.copy, size: 16),
                         onPressed: () {
-                          final count =
-                              controller.copySelectedLocationsToClipboard();
+                          final count = controller
+                              .copySelectedLocationsToClipboard();
                           if (count > 0) {
                             RpSnackbar.success(
                               message: LocaleKeys.playlistCopiedLocations.tr,
@@ -291,7 +317,8 @@ class RpVideoCollectionSources extends StatelessWidget {
                                 title:
                                     LocaleKeys.playlistRemoveAllConfirmTitle.tr,
                                 message: LocaleKeys
-                                    .playlistRemoveAllConfirmMessage.tr,
+                                    .playlistRemoveAllConfirmMessage
+                                    .tr,
                                 confirmText: LocaleKeys.playlistRemoveAll.tr,
                               );
                               if (confirmed == true) {
@@ -303,9 +330,7 @@ class RpVideoCollectionSources extends StatelessWidget {
                         itemBuilder: (context) => [
                           PopupMenuItem(
                             value: _PlaylistBulkAction.removeDuplicates,
-                            child: Text(
-                              LocaleKeys.playlistRemoveDuplicates.tr,
-                            ),
+                            child: Text(LocaleKeys.playlistRemoveDuplicates.tr),
                           ),
                           PopupMenuItem(
                             value: _PlaylistBulkAction.removeMissingLocalItems,
@@ -325,7 +350,9 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
+                          width: 28,
+                          height: 30,
+                        ),
                         icon: const Icon(Icons.playlist_remove, size: 17),
                         onPressed: controller.selectedLocations.isEmpty
                             ? null
@@ -336,9 +363,13 @@ class RpVideoCollectionSources extends StatelessWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints.tightFor(
-                            width: 28, height: 30),
-                        icon:
-                            const Icon(Icons.indeterminate_check_box, size: 16),
+                          width: 28,
+                          height: 30,
+                        ),
+                        icon: const Icon(
+                          Icons.indeterminate_check_box,
+                          size: 16,
+                        ),
                         onPressed: controller.selectedLocations.isEmpty
                             ? null
                             : controller.removeUnselectedFromCurrentList,

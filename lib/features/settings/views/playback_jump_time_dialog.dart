@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/controls_controller.dart';
 import 'package:rein_player/features/playback/controller/playback_jump_policy.dart';
@@ -9,9 +9,7 @@ class PlaybackJumpTimeDialog extends StatefulWidget {
   const PlaybackJumpTimeDialog({super.key});
 
   static Future<void> show() async {
-    final target = await Get.dialog<Duration>(
-      const PlaybackJumpTimeDialog(),
-    );
+    final target = await Get.dialog<Duration>(const PlaybackJumpTimeDialog());
     if (target != null) {
       await ControlsController.to.jumpToPosition(target);
     }
@@ -57,10 +55,7 @@ class _PlaybackJumpTimeDialogState extends State<PlaybackJumpTimeDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: Get.back,
-          child: Text(LocaleKeys.cancel.tr),
-        ),
+        TextButton(onPressed: Get.back, child: Text(LocaleKeys.cancel.tr)),
         FilledButton(
           onPressed: _submit,
           child: Text(LocaleKeys.playbackJumpToTime.tr),

@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -50,18 +50,22 @@ class _ScreenCaptureSettingsModalState
       TextEditingController(text: settings.captureArea2Width.toString()),
       TextEditingController(text: settings.captureArea2Height.toString()),
     ];
-    _outputDirectoryController =
-        TextEditingController(text: settings.captureOutputDirectory);
+    _outputDirectoryController = TextEditingController(
+      text: settings.captureOutputDirectory,
+    );
     _pipEnabled = settings.capturePipEnabled;
     _pipPrimaryArea = settings.capturePipPrimaryArea == 2 ? 2 : 1;
     _pipSizePercent = settings.capturePipSizePercent.clamp(10, 90).toInt();
-    _pipHorizontalPosition =
-        settings.capturePipHorizontalPosition.clamp(0, 100).toInt();
-    _pipVerticalPosition =
-        settings.capturePipVerticalPosition.clamp(0, 100).toInt();
-    _liveScreenCaptureFrameRate = Settings.liveScreenCaptureFrameRates.contains(
-      settings.liveScreenCaptureFrameRate,
-    )
+    _pipHorizontalPosition = settings.capturePipHorizontalPosition
+        .clamp(0, 100)
+        .toInt();
+    _pipVerticalPosition = settings.capturePipVerticalPosition
+        .clamp(0, 100)
+        .toInt();
+    _liveScreenCaptureFrameRate =
+        Settings.liveScreenCaptureFrameRates.contains(
+          settings.liveScreenCaptureFrameRate,
+        )
         ? settings.liveScreenCaptureFrameRate
         : Settings.defaultLiveScreenCaptureFrameRate;
     _liveScreenCaptureSmoothingEnabled =
@@ -80,7 +84,7 @@ class _ScreenCaptureSettingsModalState
   }
 
   Future<void> _pickOutputDirectory() async {
-    final directory = await FilePicker.platform.getDirectoryPath();
+    final directory = await FilePicker.getDirectoryPath();
     if (directory != null) _outputDirectoryController.text = directory;
   }
 
@@ -108,9 +112,7 @@ class _ScreenCaptureSettingsModalState
         .toList();
     if ((area1[2] == 0) != (area1[3] == 0) ||
         (area2[2] == 0) != (area2[3] == 0)) {
-      RpSnackbar.error(
-        message: LocaleKeys.captureAreaDisableValidation.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.captureAreaDisableValidation.tr);
       return false;
     }
 
@@ -129,14 +131,18 @@ class _ScreenCaptureSettingsModalState
       pipSizePercent: _pipSizePercent,
       pipHorizontalPosition: _pipHorizontalPosition,
       pipVerticalPosition: _pipVerticalPosition,
-      liveScreenCaptureFrameRate:
-          Platform.isLinux ? _liveScreenCaptureFrameRate : null,
-      liveScreenCaptureSmoothingEnabled:
-          Platform.isLinux ? _liveScreenCaptureSmoothingEnabled : null,
-      liveScreenCaptureIncludeCursor:
-          Platform.isLinux ? _liveScreenCaptureIncludeCursor : null,
-      liveScreenCaptureSplitEnabled:
-          Platform.isLinux ? _liveScreenCaptureSplitEnabled : null,
+      liveScreenCaptureFrameRate: Platform.isLinux
+          ? _liveScreenCaptureFrameRate
+          : null,
+      liveScreenCaptureSmoothingEnabled: Platform.isLinux
+          ? _liveScreenCaptureSmoothingEnabled
+          : null,
+      liveScreenCaptureIncludeCursor: Platform.isLinux
+          ? _liveScreenCaptureIncludeCursor
+          : null,
+      liveScreenCaptureSplitEnabled: Platform.isLinux
+          ? _liveScreenCaptureSplitEnabled
+          : null,
     );
     return true;
   }

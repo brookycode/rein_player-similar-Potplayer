@@ -77,20 +77,46 @@ function build_appimage_package() {
     PACKAGE_DIR="${PROJECT_DIR}/build/ReinPlayer.AppDir"
     VERSION="$(extract_version)"
     validate_version "${VERSION}"
-    if ! command -v appimagetool &> /dev/null; then
-      wget -O appimagetool "${APP_IMAGE_TOOL_URL}"
-      chmod +x appimagetool
-      mv appimagetool /usr/local/bin/appimagetool
+    OUTPUT_IMAGE="${PROJECT_DIR}/build/ReinPlayer-${VERSION}-x86_64.AppImage"
+    local appimagetool="${PROJECT_DIR}/build/tools/appimagetool"
+    mkdir -p "$(dirname "${appimagetool}")"
+    if ! command -v appimagetool &> /dev/null && [[ ! -x "${appimagetool}" ]]; then
+      if command -v curl &> /dev/null; then
+        curl -L --fail --retry 3 -o "${appimagetool}" "${APP_IMAGE_TOOL_URL}"
+      elif command -v wget &> /dev/null; then
+        wget -O "${appimagetool}" "${APP_IMAGE_TOOL_URL}"
+      else
+        echo "Error: curl or wget is required to download appimagetool."
+        exit 1
+      fi
+      chmod 0755 "${appimagetool}"
+    elif command -v appimagetool &> /dev/null; then
+      appimagetool="$(command -v appimagetool)"
+    fi
+    if [[ ! -f "${PROJECT_DIR}/build/linux/x64/release/bundle/rein_player" ]]; then
+      echo "Error: Linux release bundle not found."
+      echo "Run: flutter build linux --release"
+      exit 1
     fi
     rm -rf "${PACKAGE_DIR}"
     cp -fr "${CURRENT_DIR}/appimage/." "${PACKAGE_DIR}"
     cp -fr "${PROJECT_DIR}/build/linux/x64/release/bundle/." "${PACKAGE_DIR}"
-    mv "${PACKAGE_DIR}/rein_player" "${PACKAGE_DIR}/reinplayer"
+    mv -f "${PACKAGE_DIR}/rein_player" "${PACKAGE_DIR}/reinplayer"
+    install -m 0755 "${CURRENT_DIR}/appimage/AppRun" "${PACKAGE_DIR}/AppRun"
+    install -m 0644 "${CURRENT_DIR}/appimage/reinplayer.desktop" \
+      "${PACKAGE_DIR}/reinplayer.desktop"
+    install -m 0644 "${CURRENT_DIR}/appimage/reinplayer_256.png" \
+      "${PACKAGE_DIR}/reinplayer.png"
+    ln -sfn reinplayer.png "${PACKAGE_DIR}/.DirIcon"
+    mkdir -p "${PACKAGE_DIR}/usr/share/metainfo"
+    install -m 0644 "${CURRENT_DIR}/appimage/reinplayer.appdata.xml" \
+      "${PACKAGE_DIR}/usr/share/metainfo/reinplayer.appdata.xml"
     for library in "${PACKAGE_DIR}/lib/"*.so; do
         strip "$library"
     done
-    appimagetool "${PACKAGE_DIR}"
-    mv "./ReinPlayer-x86_64.AppImage" "${PROJECT_DIR}/build/ReinPlayer-${VERSION}-x86_64.AppImage"
+    rm -f "${OUTPUT_IMAGE}"
+    "${appimagetool}" --appimage-extract-and-run "${PACKAGE_DIR}" "${OUTPUT_IMAGE}"
+    chmod 0755 "${OUTPUT_IMAGE}"
 }
 function build_dmg_package() {
     VERSION="$(extract_version)"

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
@@ -9,16 +9,9 @@ import 'package:rein_player/features/settings/controller/settings_controller.dar
 import 'package:rein_player/features/settings/models/window_size_configuration.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
-import 'package:screen_retriever/screen_retriever.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 
-enum WindowPlacement {
-  center,
-  topLeft,
-  topRight,
-  bottomLeft,
-  bottomRight,
-}
+enum WindowPlacement { center, topLeft, topRight, bottomLeft, bottomRight }
 
 class WindowSizeController extends GetxController {
   static WindowSizeController get to => Get.find();
@@ -53,10 +46,7 @@ class WindowSizeController extends GetxController {
       final aspect = bounds.width / bounds.height;
       final width = area.width * percent / 100;
       final height = width / aspect;
-      await _resizeAndCenter(
-        Size(width, height),
-        area,
-      );
+      await _resizeAndCenter(Size(width, height), area);
     });
   }
 
@@ -129,9 +119,9 @@ class WindowSizeController extends GetxController {
   }
 
   Future<void> maximizeToWorkArea() => _runWindowAction(() async {
-        await _restoreWindowedState();
-        await windowManager.maximize();
-      });
+    await _restoreWindowedState();
+    await windowManager.maximize();
+  });
 
   Future<void> fitToVideoAspectRatio() async {
     final state =
@@ -149,10 +139,7 @@ class WindowSizeController extends GetxController {
       final targetHeight = windowHeightForVideoAspectRatio(
         videoAspectRatio: width / height,
         windowWidth: bounds.width,
-        nonVideoHeight: math.max(
-          80,
-          bounds.height - bounds.width * 9 / 16,
-        ),
+        nonVideoHeight: math.max(80, bounds.height - bounds.width * 9 / 16),
       );
       await _resizeAndCenter(Size(bounds.width, targetHeight), area);
     });
@@ -186,9 +173,9 @@ class WindowSizeController extends GetxController {
       final maxY = math.max(area.top, area.bottom - bounds.height);
       final position = switch (placement) {
         WindowPlacement.center => Offset(
-            area.center.dx - bounds.width / 2,
-            area.center.dy - bounds.height / 2,
-          ),
+          area.center.dx - bounds.width / 2,
+          area.center.dy - bounds.height / 2,
+        ),
         WindowPlacement.topLeft => Offset(area.left, area.top),
         WindowPlacement.topRight => Offset(maxX, area.top),
         WindowPlacement.bottomLeft => Offset(area.left, maxY),
@@ -201,8 +188,9 @@ class WindowSizeController extends GetxController {
   Future<bool> updateConfiguration(
     WindowSizeConfiguration nextConfiguration,
   ) async {
-    final validated =
-        WindowSizeConfiguration.fromJson(nextConfiguration.toJson());
+    final validated = WindowSizeConfiguration.fromJson(
+      nextConfiguration.toJson(),
+    );
     if (validated != nextConfiguration) {
       RpSnackbar.error(message: LocaleKeys.windowSizeInvalid.tr);
       return false;
@@ -261,7 +249,8 @@ class WindowSizeController extends GetxController {
     }
     final bounds = await windowManager.getBounds();
     final center = bounds.center;
-    final display = displays.where((item) {
+    final display =
+        displays.where((item) {
           final position = item.visiblePosition ?? Offset.zero;
           final size = item.visibleSize ?? item.size;
           return Rect.fromLTWH(

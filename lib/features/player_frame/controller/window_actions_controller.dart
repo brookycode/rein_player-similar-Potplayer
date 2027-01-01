@@ -1,16 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bitsdojo_window/bitsdojo_window.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
-import 'package:rein_player/utils/device/rp_device_utils.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 
 enum FullscreenPresentation { windowed, keepAspectRatio, stretch }
 
@@ -87,10 +85,7 @@ class WindowActionsController extends GetxController {
     await _syncAlwaysOnTop();
   }
 
-  void updatePlaybackState({
-    required bool hasMedia,
-    required bool isPlaying,
-  }) {
+  void updatePlaybackState({required bool hasMedia, required bool isPlaying}) {
     _hasMediaOpen = hasMedia;
     _isMediaPlaying = isPlaying;
     if (Platform.isLinux && _stayOnTopMode != StayOnTopMode.never) {
@@ -120,7 +115,15 @@ class WindowActionsController extends GetxController {
 
   void maximizeOrRestoreWindow() {
     isMaximize = !isMaximize;
-    appWindow.maximizeOrRestore();
+    unawaited(
+      windowManager.isMaximized().then((maximized) {
+        if (maximized) {
+          windowManager.unmaximize();
+        } else {
+          windowManager.maximize();
+        }
+      }),
+    );
   }
 
   Future<void> toggleFullScreenWindow() async {
@@ -162,10 +165,6 @@ class WindowActionsController extends GetxController {
     isFullScreenMode.value = true;
     isPinned.value = true;
 
-    if (RpDeviceUtils.isMacOS()) {
-      await windowManager.setTitleBarStyle(TitleBarStyle.hidden);
-    }
-
     await windowManager.setFullScreen(true);
     await _syncAlwaysOnTop();
   }
@@ -174,10 +173,6 @@ class WindowActionsController extends GetxController {
     isFullscreenStretch.value = false;
     if (isFullScreenMode.value) {
       isFullScreenMode.value = false;
-
-      if (RpDeviceUtils.isMacOS()) {
-        await windowManager.setTitleBarStyle(TitleBarStyle.normal);
-      }
 
       await windowManager.setFullScreen(false);
       // Reset always on top to match pinned state
@@ -194,7 +189,12 @@ class WindowActionsController extends GetxController {
     if (isFullScreenMode.value) {
       exitFullscreen();
     } else {
-      appWindow.maximizeOrRestore();
+      final maximized = await windowManager.isMaximized();
+      if (maximized) {
+        await windowManager.unmaximize();
+      } else {
+        await windowManager.maximize();
+      }
     }
   }
 }

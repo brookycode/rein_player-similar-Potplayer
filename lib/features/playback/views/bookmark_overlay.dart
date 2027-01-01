@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
@@ -56,14 +56,13 @@ class BookmarkOverlay extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     final videoName =
-        VideoAndControlController.to.currentVideo.value?.name ?? LocaleKeys.abLoopNoVideo.tr;
+        VideoAndControlController.to.currentVideo.value?.name ??
+        LocaleKeys.abLoopNoVideo.tr;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: RpColors.black, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: RpColors.black, width: 1)),
       ),
       child: Row(
         children: [
@@ -99,8 +98,11 @@ class BookmarkOverlay extends StatelessWidget {
                 final count = BookmarkController.to.bookmarks.length;
                 if (count > 0) {
                   return IconButton(
-                    icon: const Icon(Icons.delete_sweep,
-                        color: Colors.white, size: 18),
+                    icon: const Icon(
+                      Icons.delete_sweep,
+                      color: Colors.white,
+                      size: 18,
+                    ),
                     onPressed: () => _showClearConfirmation(),
                     tooltip: LocaleKeys.bookmarkClearAllTooltip.tr,
                   );
@@ -160,10 +162,7 @@ class BookmarkOverlay extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemCount: bookmarks.length,
       itemBuilder: (context, index) {
-        return _BookmarkItem(
-          bookmark: bookmarks[index],
-          index: index,
-        );
+        return _BookmarkItem(bookmark: bookmarks[index], index: index);
       },
     );
   }
@@ -172,9 +171,7 @@ class BookmarkOverlay extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: RpColors.black, width: 1),
-        ),
+        border: Border(top: BorderSide(color: RpColors.black, width: 1)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -256,10 +253,7 @@ class _BookmarkItem extends StatefulWidget {
   final VideoBookmark bookmark;
   final int index;
 
-  const _BookmarkItem({
-    required this.bookmark,
-    required this.index,
-  });
+  const _BookmarkItem({required this.bookmark, required this.index});
 
   @override
   State<_BookmarkItem> createState() => _BookmarkItemState();
@@ -388,8 +382,9 @@ class _BookmarkItemState extends State<_BookmarkItem> {
             ? Colors.white.withValues(alpha: 0.4)
             : Colors.white.withValues(alpha: 0.9),
         fontSize: 13,
-        fontStyle:
-            widget.bookmark.name.isEmpty ? FontStyle.italic : FontStyle.normal,
+        fontStyle: widget.bookmark.name.isEmpty
+            ? FontStyle.italic
+            : FontStyle.normal,
       ),
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
@@ -401,10 +396,7 @@ class _BookmarkItemState extends State<_BookmarkItem> {
       controller: _nameController,
       focusNode: _focusNode,
       autofocus: true,
-      style: const TextStyle(
-        color: Colors.white,
-        fontSize: 13,
-      ),
+      style: const TextStyle(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         hintText: LocaleKeys.bookmarkEnterName.tr,
         hintStyle: TextStyle(

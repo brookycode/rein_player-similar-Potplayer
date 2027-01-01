@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class RpSizes {
   RpSizes._();
@@ -9,7 +9,6 @@ class RpSizes {
   static const double md = 16.0;
   static const double lg = 24.0;
   static const double xl = 32.0;
-
 
   // layout sizes
   static const double minPlaylistWindowSize = 250;

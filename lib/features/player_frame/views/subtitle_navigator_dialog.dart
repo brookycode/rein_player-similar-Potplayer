@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/subtitle_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -107,8 +107,9 @@ class SubtitleNavigatorPanel extends StatelessWidget {
               itemBuilder: (context, index) {
                 final track = tracks[index];
                 final selected = track.id == selectedId;
-                final displayName =
-                    SubtitleController.subtitleTrackDisplayName(track);
+                final displayName = SubtitleController.subtitleTrackDisplayName(
+                  track,
+                );
                 final tile = ListTile(
                   dense: true,
                   selected: selected,
@@ -116,8 +117,9 @@ class SubtitleNavigatorPanel extends StatelessWidget {
                     selected
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    color:
-                        selected ? RpColors.accent : Color(secondaryTextColor),
+                    color: selected
+                        ? RpColors.accent
+                        : Color(secondaryTextColor),
                   ),
                   title: Text(
                     displayName,

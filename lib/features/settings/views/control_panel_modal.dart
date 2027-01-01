@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
@@ -125,7 +125,7 @@ class _AudioTab extends StatelessWidget {
     final volumeController = VolumeController.to;
     final supportsExternalAudio =
         SettingsController.to.settings.playbackBackend ==
-            PlaybackBackendKind.mpv;
+        PlaybackBackendKind.mpv;
 
     return Column(
       children: [
@@ -234,9 +234,11 @@ class _AudioTab extends StatelessWidget {
                     }
                   },
                 ),
-                for (var index = 0;
-                    index < equalizerController.gains.length;
-                    index++)
+                for (
+                  var index = 0;
+                  index < equalizerController.gains.length;
+                  index++
+                )
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
@@ -254,14 +256,14 @@ class _AudioTab extends StatelessWidget {
                       activeColor: RpColors.accent,
                       onChanged: equalizerController.enabled.value
                           ? (value) =>
-                              equalizerController.setBandGain(index, value)
+                                equalizerController.setBandGain(index, value)
                           : null,
                       onChangeEnd: equalizerController.enabled.value
                           ? (_) => unawaited(
-                                _runEqualizerAction(
-                                  equalizerController.applyAndSaveCustomGains,
-                                ),
-                              )
+                              _runEqualizerAction(
+                                equalizerController.applyAndSaveCustomGains,
+                              ),
+                            )
                           : null,
                     ),
                     trailing: SizedBox(
@@ -332,207 +334,234 @@ class _AudioProcessingControls extends StatelessWidget {
     final controller = Get.isRegistered<AudioProcessingController>()
         ? AudioProcessingController.to
         : Get.put(AudioProcessingController());
-    return GetBuilder<SettingsController>(builder: (settingsController) {
-      final settings = settingsController.settings;
-      final backend = settings.playbackBackend;
-      return ExpansionTile(
-        tilePadding: EdgeInsets.zero,
-        collapsedIconColor: RpColors.white_300,
-        iconColor: RpColors.accent,
-        title: const Text(
-          'Audio processing',
-          style: TextStyle(color: RpColors.white),
-        ),
-        subtitle: backend == PlaybackBackendKind.mpv
-            ? const Text(
-                'mpv/Linux processing',
-                style: TextStyle(color: RpColors.white_300, fontSize: 12),
-              )
-            : const Text(
-                'Available for mpv; GStreamer/VLC paths are unchanged',
-                style: TextStyle(color: RpColors.white_300, fontSize: 12),
+    return GetBuilder<SettingsController>(
+      builder: (settingsController) {
+        final settings = settingsController.settings;
+        final backend = settings.playbackBackend;
+        return ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          collapsedIconColor: RpColors.white_300,
+          iconColor: RpColors.accent,
+          title: const Text(
+            'Audio processing',
+            style: TextStyle(color: RpColors.white),
+          ),
+          subtitle: backend == PlaybackBackendKind.mpv
+              ? const Text(
+                  'mpv/Linux processing',
+                  style: TextStyle(color: RpColors.white_300, fontSize: 12),
+                )
+              : const Text(
+                  'Available for mpv; GStreamer/VLC paths are unchanged',
+                  style: TextStyle(color: RpColors.white_300, fontSize: 12),
+                ),
+          children: [
+            DropdownButtonFormField<AudioChannelMode>(
+              isExpanded: true,
+              initialValue: settings.audioChannelMode,
+              dropdownColor: RpColors.gray_900,
+              decoration: const InputDecoration(
+                labelText: 'Channel mode',
+                labelStyle: TextStyle(color: RpColors.white_300),
               ),
-        children: [
-          DropdownButtonFormField<AudioChannelMode>(
-            isExpanded: true,
-            initialValue: settings.audioChannelMode,
-            dropdownColor: RpColors.gray_900,
-            decoration: const InputDecoration(
-              labelText: 'Channel mode',
-              labelStyle: TextStyle(color: RpColors.white_300),
-            ),
-            items: const [
-              DropdownMenuItem(
-                  value: AudioChannelMode.both, child: Text('Both')),
-              DropdownMenuItem(
-                  value: AudioChannelMode.left, child: Text('Left channel')),
-              DropdownMenuItem(
-                  value: AudioChannelMode.right, child: Text('Right channel')),
-              DropdownMenuItem(
+              items: const [
+                DropdownMenuItem(
+                  value: AudioChannelMode.both,
+                  child: Text('Both'),
+                ),
+                DropdownMenuItem(
+                  value: AudioChannelMode.left,
+                  child: Text('Left channel'),
+                ),
+                DropdownMenuItem(
+                  value: AudioChannelMode.right,
+                  child: Text('Right channel'),
+                ),
+                DropdownMenuItem(
                   value: AudioChannelMode.swap,
-                  child: Text('Swap stereo channels')),
-            ],
-            onChanged: backend == PlaybackBackendKind.mpv
-                ? (value) => unawaited(_updateProcessing(
-                      controller,
-                      channelMode: value,
-                    ))
-                : null,
-          ),
-          _AudioSlider(
-            label: 'Audio sync',
-            value: settings.audioSyncMs.toDouble(),
-            min: Settings.minAudioSyncMs.toDouble(),
-            max: Settings.maxAudioSyncMs.toDouble(),
-            divisions: 100,
-            valueLabel: '${settings.audioSyncMs} ms',
-            enabled: backend == PlaybackBackendKind.mpv,
-            onChanged: (value) => unawaited(_updateProcessing(
-              controller,
-              syncMs: value.round(),
-            )),
-          ),
-          _AudioSlider(
-            label: 'Left balance',
-            value: settings.audioLeftBalancePercent.toDouble(),
-            min: Settings.minAudioBalancePercent.toDouble(),
-            max: Settings.maxAudioBalancePercent.toDouble(),
-            divisions: 40,
-            valueLabel: '${settings.audioLeftBalancePercent}%',
-            enabled: backend == PlaybackBackendKind.mpv,
-            onChanged: (value) => unawaited(_updateProcessing(
-              controller,
-              leftBalancePercent: value.round(),
-            )),
-          ),
-          _AudioSlider(
-            label: 'Right balance',
-            value: settings.audioRightBalancePercent.toDouble(),
-            min: Settings.minAudioBalancePercent.toDouble(),
-            max: Settings.maxAudioBalancePercent.toDouble(),
-            divisions: 40,
-            valueLabel: '${settings.audioRightBalancePercent}%',
-            enabled: backend == PlaybackBackendKind.mpv,
-            onChanged: (value) => unawaited(_updateProcessing(
-              controller,
-              rightBalancePercent: value.round(),
-            )),
-          ),
-          DropdownButtonFormField<AudioOutputLayout>(
-            isExpanded: true,
-            initialValue: settings.audioOutputLayout,
-            dropdownColor: RpColors.gray_900,
-            decoration: const InputDecoration(
-              labelText: 'Output layout',
-              labelStyle: TextStyle(color: RpColors.white_300),
-            ),
-            items: const [
-              DropdownMenuItem(
-                  value: AudioOutputLayout.sameAsInput,
-                  child: Text('Same as input')),
-              DropdownMenuItem(
-                  value: AudioOutputLayout.mono, child: Text('1.0 Mono')),
-              DropdownMenuItem(
-                  value: AudioOutputLayout.stereo, child: Text('2.0 Stereo')),
-              DropdownMenuItem(
-                  value: AudioOutputLayout.quad, child: Text('4.0 Quad')),
-              DropdownMenuItem(
-                  value: AudioOutputLayout.surround5_1,
-                  child: Text('5.1 Surround')),
-              DropdownMenuItem(
-                  value: AudioOutputLayout.surround7_1,
-                  child: Text('7.1 Surround')),
-            ],
-            onChanged: backend == PlaybackBackendKind.mpv
-                ? (value) => unawaited(_updateProcessing(
-                      controller,
-                      outputLayout: value,
-                    ))
-                : null,
-          ),
-          DropdownButtonFormField<AudioSampleRateMode>(
-            isExpanded: true,
-            initialValue: settings.audioSampleRateMode,
-            dropdownColor: RpColors.gray_900,
-            decoration: const InputDecoration(
-              labelText: 'Sample rate',
-              labelStyle: TextStyle(color: RpColors.white_300),
-            ),
-            items: const [
-              DropdownMenuItem(
-                  value: AudioSampleRateMode.sameAsInput,
-                  child: Text('Same as input')),
-              DropdownMenuItem(
-                  value: AudioSampleRateMode.hz32000, child: Text('32000 Hz')),
-              DropdownMenuItem(
-                  value: AudioSampleRateMode.hz44100, child: Text('44100 Hz')),
-              DropdownMenuItem(
-                  value: AudioSampleRateMode.hz48000, child: Text('48000 Hz')),
-              DropdownMenuItem(
-                  value: AudioSampleRateMode.hz96000, child: Text('96000 Hz')),
-            ],
-            onChanged: backend == PlaybackBackendKind.mpv
-                ? (value) => unawaited(_updateProcessing(
-                      controller,
-                      sampleRateMode: value,
-                    ))
-                : null,
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Voice removal',
-              style: TextStyle(color: RpColors.white),
-            ),
-            value: settings.audioVoiceRemovalEnabled,
-            activeThumbColor: RpColors.accent,
-            onChanged: backend == PlaybackBackendKind.mpv
-                ? (value) => unawaited(_updateProcessing(
-                      controller,
-                      voiceRemovalEnabled: value,
-                    ))
-                : null,
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text(
-              'Voice emphasis',
-              style: TextStyle(color: RpColors.white),
-            ),
-            value: settings.audioVoiceEmphasisEnabled,
-            activeThumbColor: RpColors.accent,
-            onChanged: backend == PlaybackBackendKind.mpv
-                ? (value) => unawaited(_updateProcessing(
-                      controller,
-                      voiceEmphasisEnabled: value,
-                    ))
-                : null,
-          ),
-          _AudioSlider(
-            label: 'Audio pitch',
-            value: settings.audioPitchPercent.toDouble(),
-            min: Settings.minAudioPitchPercent.toDouble(),
-            max: Settings.maxAudioPitchPercent.toDouble(),
-            divisions: 30,
-            valueLabel: '${settings.audioPitchPercent}%',
-            enabled: backend == PlaybackBackendKind.mpv,
-            onChanged: (value) => unawaited(_updateProcessing(
-              controller,
-              pitchPercent: value.round(),
-            )),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: backend == PlaybackBackendKind.mpv
-                  ? () => unawaited(controller.reset())
+                  child: Text('Swap stereo channels'),
+                ),
+              ],
+              onChanged: backend == PlaybackBackendKind.mpv
+                  ? (value) => unawaited(
+                      _updateProcessing(controller, channelMode: value),
+                    )
                   : null,
-              child: const Text('Reset audio processing'),
             ),
-          ),
-        ],
-      );
-    });
+            _AudioSlider(
+              label: 'Audio sync',
+              value: settings.audioSyncMs.toDouble(),
+              min: Settings.minAudioSyncMs.toDouble(),
+              max: Settings.maxAudioSyncMs.toDouble(),
+              divisions: 100,
+              valueLabel: '${settings.audioSyncMs} ms',
+              enabled: backend == PlaybackBackendKind.mpv,
+              onChanged: (value) => unawaited(
+                _updateProcessing(controller, syncMs: value.round()),
+              ),
+            ),
+            _AudioSlider(
+              label: 'Left balance',
+              value: settings.audioLeftBalancePercent.toDouble(),
+              min: Settings.minAudioBalancePercent.toDouble(),
+              max: Settings.maxAudioBalancePercent.toDouble(),
+              divisions: 40,
+              valueLabel: '${settings.audioLeftBalancePercent}%',
+              enabled: backend == PlaybackBackendKind.mpv,
+              onChanged: (value) => unawaited(
+                _updateProcessing(
+                  controller,
+                  leftBalancePercent: value.round(),
+                ),
+              ),
+            ),
+            _AudioSlider(
+              label: 'Right balance',
+              value: settings.audioRightBalancePercent.toDouble(),
+              min: Settings.minAudioBalancePercent.toDouble(),
+              max: Settings.maxAudioBalancePercent.toDouble(),
+              divisions: 40,
+              valueLabel: '${settings.audioRightBalancePercent}%',
+              enabled: backend == PlaybackBackendKind.mpv,
+              onChanged: (value) => unawaited(
+                _updateProcessing(
+                  controller,
+                  rightBalancePercent: value.round(),
+                ),
+              ),
+            ),
+            DropdownButtonFormField<AudioOutputLayout>(
+              isExpanded: true,
+              initialValue: settings.audioOutputLayout,
+              dropdownColor: RpColors.gray_900,
+              decoration: const InputDecoration(
+                labelText: 'Output layout',
+                labelStyle: TextStyle(color: RpColors.white_300),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: AudioOutputLayout.sameAsInput,
+                  child: Text('Same as input'),
+                ),
+                DropdownMenuItem(
+                  value: AudioOutputLayout.mono,
+                  child: Text('1.0 Mono'),
+                ),
+                DropdownMenuItem(
+                  value: AudioOutputLayout.stereo,
+                  child: Text('2.0 Stereo'),
+                ),
+                DropdownMenuItem(
+                  value: AudioOutputLayout.quad,
+                  child: Text('4.0 Quad'),
+                ),
+                DropdownMenuItem(
+                  value: AudioOutputLayout.surround5_1,
+                  child: Text('5.1 Surround'),
+                ),
+                DropdownMenuItem(
+                  value: AudioOutputLayout.surround7_1,
+                  child: Text('7.1 Surround'),
+                ),
+              ],
+              onChanged: backend == PlaybackBackendKind.mpv
+                  ? (value) => unawaited(
+                      _updateProcessing(controller, outputLayout: value),
+                    )
+                  : null,
+            ),
+            DropdownButtonFormField<AudioSampleRateMode>(
+              isExpanded: true,
+              initialValue: settings.audioSampleRateMode,
+              dropdownColor: RpColors.gray_900,
+              decoration: const InputDecoration(
+                labelText: 'Sample rate',
+                labelStyle: TextStyle(color: RpColors.white_300),
+              ),
+              items: const [
+                DropdownMenuItem(
+                  value: AudioSampleRateMode.sameAsInput,
+                  child: Text('Same as input'),
+                ),
+                DropdownMenuItem(
+                  value: AudioSampleRateMode.hz32000,
+                  child: Text('32000 Hz'),
+                ),
+                DropdownMenuItem(
+                  value: AudioSampleRateMode.hz44100,
+                  child: Text('44100 Hz'),
+                ),
+                DropdownMenuItem(
+                  value: AudioSampleRateMode.hz48000,
+                  child: Text('48000 Hz'),
+                ),
+                DropdownMenuItem(
+                  value: AudioSampleRateMode.hz96000,
+                  child: Text('96000 Hz'),
+                ),
+              ],
+              onChanged: backend == PlaybackBackendKind.mpv
+                  ? (value) => unawaited(
+                      _updateProcessing(controller, sampleRateMode: value),
+                    )
+                  : null,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Voice removal',
+                style: TextStyle(color: RpColors.white),
+              ),
+              value: settings.audioVoiceRemovalEnabled,
+              activeThumbColor: RpColors.accent,
+              onChanged: backend == PlaybackBackendKind.mpv
+                  ? (value) => unawaited(
+                      _updateProcessing(controller, voiceRemovalEnabled: value),
+                    )
+                  : null,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text(
+                'Voice emphasis',
+                style: TextStyle(color: RpColors.white),
+              ),
+              value: settings.audioVoiceEmphasisEnabled,
+              activeThumbColor: RpColors.accent,
+              onChanged: backend == PlaybackBackendKind.mpv
+                  ? (value) => unawaited(
+                      _updateProcessing(
+                        controller,
+                        voiceEmphasisEnabled: value,
+                      ),
+                    )
+                  : null,
+            ),
+            _AudioSlider(
+              label: 'Audio pitch',
+              value: settings.audioPitchPercent.toDouble(),
+              min: Settings.minAudioPitchPercent.toDouble(),
+              max: Settings.maxAudioPitchPercent.toDouble(),
+              divisions: 30,
+              valueLabel: '${settings.audioPitchPercent}%',
+              enabled: backend == PlaybackBackendKind.mpv,
+              onChanged: (value) => unawaited(
+                _updateProcessing(controller, pitchPercent: value.round()),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: backend == PlaybackBackendKind.mpv
+                    ? () => unawaited(controller.reset())
+                    : null,
+                child: const Text('Reset audio processing'),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _updateProcessing(
@@ -633,85 +662,82 @@ class _AudioOutputSelectorState extends State<_AudioOutputSelector> {
 
   @override
   Widget build(BuildContext context) => Obx(() {
-        final backend = SettingsController.to.settings.playbackBackend;
-        final defaultId = backend == PlaybackBackendKind.mpv ? 'auto' : '';
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final backend = SettingsController.to.settings.playbackBackend;
+    final defaultId = backend == PlaybackBackendKind.mpv ? 'auto' : '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                SizedBox(
-                  width: 132,
-                  child: Text(
-                    LocaleKeys.controlPanelAudioOutput.tr,
-                    style: const TextStyle(color: RpColors.white),
-                  ),
-                ),
-                Expanded(
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    value: _controller.selectedDeviceId.value,
-                    items: [
-                      for (final device in _controller.devices)
-                        DropdownMenuItem(
-                          value: device.id,
-                          enabled: device.isAvailable,
-                          child: Text(
-                            device.id == defaultId
-                                ? LocaleKeys.controlPanelDefaultAudioOutput.tr
-                                : device.isAvailable
-                                    ? device.name
-                                    : '${LocaleKeys.controlPanelUnavailableAudioOutput.tr}: ${device.name}',
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: _controller.isLoading.value
-                        ? null
-                        : (deviceId) {
-                            if (deviceId != null) {
-                              unawaited(_selectDevice(deviceId));
-                            }
-                          },
-                  ),
-                ),
-                IconButton(
-                  tooltip: LocaleKeys.controlPanelRefreshAudioOutputs.tr,
-                  onPressed: _controller.isLoading.value
-                      ? null
-                      : () => unawaited(_controller.refreshDevices()),
-                  icon: _controller.isLoading.value
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.refresh),
-                ),
-              ],
+            SizedBox(
+              width: 132,
+              child: Text(
+                LocaleKeys.controlPanelAudioOutput.tr,
+                style: const TextStyle(color: RpColors.white),
+              ),
             ),
-            if (backend != PlaybackBackendKind.mpv)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  LocaleKeys.controlPanelAudioOutputNextMedia.tr,
-                  style: const TextStyle(
-                    color: RpColors.white_300,
-                    fontSize: 11,
-                  ),
-                ),
+            Expanded(
+              child: DropdownButton<String>(
+                isExpanded: true,
+                value: _controller.selectedDeviceId.value,
+                items: [
+                  for (final device in _controller.devices)
+                    DropdownMenuItem(
+                      value: device.id,
+                      enabled: device.isAvailable,
+                      child: Text(
+                        device.id == defaultId
+                            ? LocaleKeys.controlPanelDefaultAudioOutput.tr
+                            : device.isAvailable
+                            ? device.name
+                            : '${LocaleKeys.controlPanelUnavailableAudioOutput.tr}: ${device.name}',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: _controller.isLoading.value
+                    ? null
+                    : (deviceId) {
+                        if (deviceId != null) {
+                          unawaited(_selectDevice(deviceId));
+                        }
+                      },
               ),
-            if (_controller.error.value.isNotEmpty)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  _controller.error.value,
-                  style: const TextStyle(color: Colors.orangeAccent),
-                ),
-              ),
+            ),
+            IconButton(
+              tooltip: LocaleKeys.controlPanelRefreshAudioOutputs.tr,
+              onPressed: _controller.isLoading.value
+                  ? null
+                  : () => unawaited(_controller.refreshDevices()),
+              icon: _controller.isLoading.value
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.refresh),
+            ),
           ],
-        );
-      });
+        ),
+        if (backend != PlaybackBackendKind.mpv)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              LocaleKeys.controlPanelAudioOutputNextMedia.tr,
+              style: const TextStyle(color: RpColors.white_300, fontSize: 11),
+            ),
+          ),
+        if (_controller.error.value.isNotEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              _controller.error.value,
+              style: const TextStyle(color: Colors.orangeAccent),
+            ),
+          ),
+      ],
+    );
+  });
 
   Future<void> _selectDevice(String deviceId) async {
     try {
@@ -747,56 +773,56 @@ class _SystemVolumeControlState extends State<_SystemVolumeControl> {
 
   @override
   Widget build(BuildContext context) => Column(
+    children: [
+      Row(
         children: [
-          Row(
-            children: [
-              SizedBox(
-                width: 132,
-                child: Text(
-                  LocaleKeys.controlPanelSystemVolume.tr,
-                  style: const TextStyle(color: RpColors.white),
-                ),
-              ),
-              IconButton(
-                tooltip: LocaleKeys.controlPanelRefreshAudioOutputs.tr,
-                onPressed: _isBusy ? null : () => unawaited(_refresh()),
-                icon: const Icon(Icons.refresh),
-              ),
-              Expanded(
-                child: Slider(
-                  value: (_volume ?? 0).toDouble(),
-                  min: 0,
-                  max: 100,
-                  divisions: 100,
-                  activeColor: RpColors.accent,
-                  onChanged: _isBusy || _volume == null
-                      ? null
-                      : (value) => setState(() => _volume = value.round()),
-                  onChangeEnd: _isBusy || _volume == null
-                      ? null
-                      : (value) => unawaited(_setVolume(value.round())),
-                ),
-              ),
-              SizedBox(
-                width: 42,
-                child: Text(
-                  _volume == null ? '—' : '$_volume%',
-                  textAlign: TextAlign.end,
-                  style: const TextStyle(color: RpColors.white_300),
-                ),
-              ),
-            ],
-          ),
-          if (_error.isNotEmpty)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                '${LocaleKeys.controlPanelSystemVolumeUnavailable.tr} $_error',
-                style: const TextStyle(color: Colors.orangeAccent),
-              ),
+          SizedBox(
+            width: 132,
+            child: Text(
+              LocaleKeys.controlPanelSystemVolume.tr,
+              style: const TextStyle(color: RpColors.white),
             ),
+          ),
+          IconButton(
+            tooltip: LocaleKeys.controlPanelRefreshAudioOutputs.tr,
+            onPressed: _isBusy ? null : () => unawaited(_refresh()),
+            icon: const Icon(Icons.refresh),
+          ),
+          Expanded(
+            child: Slider(
+              value: (_volume ?? 0).toDouble(),
+              min: 0,
+              max: 100,
+              divisions: 100,
+              activeColor: RpColors.accent,
+              onChanged: _isBusy || _volume == null
+                  ? null
+                  : (value) => setState(() => _volume = value.round()),
+              onChangeEnd: _isBusy || _volume == null
+                  ? null
+                  : (value) => unawaited(_setVolume(value.round())),
+            ),
+          ),
+          SizedBox(
+            width: 42,
+            child: Text(
+              _volume == null ? '—' : '$_volume%',
+              textAlign: TextAlign.end,
+              style: const TextStyle(color: RpColors.white_300),
+            ),
+          ),
         ],
-      );
+      ),
+      if (_error.isNotEmpty)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            '${LocaleKeys.controlPanelSystemVolumeUnavailable.tr} $_error',
+            style: const TextStyle(color: Colors.orangeAccent),
+          ),
+        ),
+    ],
+  );
 
   Future<void> _refresh() async {
     setState(() {
@@ -908,7 +934,8 @@ class _SubtitleTab extends StatelessWidget {
     final stylingController = Get.isRegistered<SubtitleStylingController>()
         ? SubtitleStylingController.to
         : Get.put(SubtitleStylingController());
-    final isMpv = SettingsController.to.settings.playbackBackend ==
+    final isMpv =
+        SettingsController.to.settings.playbackBackend ==
         PlaybackBackendKind.mpv;
 
     return Column(

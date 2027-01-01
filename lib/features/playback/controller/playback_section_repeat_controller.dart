@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:rein_player/core/file_picker.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -55,20 +55,17 @@ class PlaybackSectionRepeatController extends GetxController {
       ControlsController.to.videoPosition,
       _onPositionChanged,
     );
-    _mediaWorker = ever(
-      VideoAndControlController.to.currentVideo,
-      (media) {
-        final location = media?.location;
-        if (_repeatMediaLocation != null && location != _repeatMediaLocation) {
-          stopRepeat(resumePlayback: false);
-        }
-        if (_subtitleMediaLocation != null &&
-            location != _subtitleMediaLocation) {
-          _subtitleCues = const [];
-          _subtitleMediaLocation = null;
-        }
-      },
-    );
+    _mediaWorker = ever(VideoAndControlController.to.currentVideo, (media) {
+      final location = media?.location;
+      if (_repeatMediaLocation != null && location != _repeatMediaLocation) {
+        stopRepeat(resumePlayback: false);
+      }
+      if (_subtitleMediaLocation != null &&
+          location != _subtitleMediaLocation) {
+        _subtitleCues = const [];
+        _subtitleMediaLocation = null;
+      }
+    });
   }
 
   void setSubtitleCues(List<SubtitleCue> cues, {required String source}) {
@@ -78,14 +75,15 @@ class PlaybackSectionRepeatController extends GetxController {
       RpSnackbar.warning(message: LocaleKeys.noVideoPlaying.tr);
       return;
     }
-    final sortedCues = cues
-        .where(
-          (cue) =>
-              cue.startMilliseconds >= 0 &&
-              cue.endMilliseconds > cue.startMilliseconds,
-        )
-        .toList()
-      ..sort((a, b) => a.startMilliseconds.compareTo(b.startMilliseconds));
+    final sortedCues =
+        cues
+            .where(
+              (cue) =>
+                  cue.startMilliseconds >= 0 &&
+                  cue.endMilliseconds > cue.startMilliseconds,
+            )
+            .toList()
+          ..sort((a, b) => a.startMilliseconds.compareTo(b.startMilliseconds));
     _subtitleCues = List.unmodifiable(sortedCues);
     _subtitleMediaLocation = mediaLocation;
     if (_subtitleCues.isEmpty) {
@@ -102,12 +100,11 @@ class PlaybackSectionRepeatController extends GetxController {
 
   Future<void> loadSubtitleFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
       );
-      final selectedFile =
-          result == null || result.files.isEmpty ? null : result.files.first;
+      final selectedFile = result.isEmpty ? null : result.first;
       final path = selectedFile?.path;
       if (path == null) return;
       final contents = await File(path).readAsString();
@@ -123,9 +120,7 @@ class PlaybackSectionRepeatController extends GetxController {
     }
   }
 
-  Future<void> repeatSubtitleSection(
-    SectionRepeatNavigation navigation,
-  ) async {
+  Future<void> repeatSubtitleSection(SectionRepeatNavigation navigation) async {
     if (_subtitleCues.isEmpty) {
       RpSnackbar.warning(message: LocaleKeys.subtitleRepeatLoadFirst.tr);
       return;
@@ -162,9 +157,7 @@ class PlaybackSectionRepeatController extends GetxController {
     );
   }
 
-  Future<void> repeatMarkedSection(
-    SectionRepeatNavigation navigation,
-  ) async {
+  Future<void> repeatMarkedSection(SectionRepeatNavigation navigation) async {
     final sections = ABLoopController.to.segments.toList()
       ..sort((a, b) => a.startTimeMs.compareTo(b.startTimeMs));
     if (sections.isEmpty) {

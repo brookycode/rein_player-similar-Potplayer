@@ -2,11 +2,11 @@ enum SubtitleDocumentFormat { srt, webvtt, ass, ssa }
 
 extension SubtitleDocumentFormatFromPath on SubtitleDocumentFormat {
   String get extension => switch (this) {
-        SubtitleDocumentFormat.srt => 'srt',
-        SubtitleDocumentFormat.webvtt => 'vtt',
-        SubtitleDocumentFormat.ass => 'ass',
-        SubtitleDocumentFormat.ssa => 'ssa',
-      };
+    SubtitleDocumentFormat.srt => 'srt',
+    SubtitleDocumentFormat.webvtt => 'vtt',
+    SubtitleDocumentFormat.ass => 'ass',
+    SubtitleDocumentFormat.ssa => 'ssa',
+  };
 
   static SubtitleDocumentFormat fromPath(String path) {
     final extension = path.split('.').last.toLowerCase();
@@ -25,41 +25,31 @@ class SubtitleCue {
     required this.startMilliseconds,
     required this.endMilliseconds,
     required this.text,
-    required List<String> leadingLines,
-    required String timingPrefix,
-    required String timingArrow,
-    required String timingSuffix,
-    required String startTimestampTemplate,
-    required String endTimestampTemplate,
-  })  : _leadingLines = leadingLines,
-        _timingPrefix = timingPrefix,
-        _timingArrow = timingArrow,
-        _timingSuffix = timingSuffix,
-        _startTimestampTemplate = startTimestampTemplate,
-        _endTimestampTemplate = endTimestampTemplate,
-        _dialoguePrefix = '',
-        _fieldsBeforeText = null,
-        _startFieldIndex = 0,
-        _endFieldIndex = 0;
+    required List<String> this._leadingLines,
+    required String this._timingPrefix,
+    required String this._timingArrow,
+    required String this._timingSuffix,
+    required String this._startTimestampTemplate,
+    required String this._endTimestampTemplate,
+  }) : _dialoguePrefix = '',
+       _fieldsBeforeText = null,
+       _startFieldIndex = 0,
+       _endFieldIndex = 0;
 
   SubtitleCue._ass({
     required this.startMilliseconds,
     required this.endMilliseconds,
     required this.text,
-    required String dialoguePrefix,
-    required List<String> fieldsBeforeText,
-    required int startFieldIndex,
-    required int endFieldIndex,
-  })  : _dialoguePrefix = dialoguePrefix,
-        _fieldsBeforeText = fieldsBeforeText,
-        _startFieldIndex = startFieldIndex,
-        _endFieldIndex = endFieldIndex,
-        _leadingLines = null,
-        _timingPrefix = null,
-        _timingArrow = null,
-        _timingSuffix = null,
-        _startTimestampTemplate = null,
-        _endTimestampTemplate = null;
+    required this._dialoguePrefix,
+    required List<String> this._fieldsBeforeText,
+    required this._startFieldIndex,
+    required this._endFieldIndex,
+  }) : _leadingLines = null,
+       _timingPrefix = null,
+       _timingArrow = null,
+       _timingSuffix = null,
+       _startTimestampTemplate = null,
+       _endTimestampTemplate = null;
 
   final List<String>? _leadingLines;
   final String? _timingPrefix;
@@ -111,16 +101,12 @@ class SubtitleCue {
 class SubtitleDocument {
   SubtitleDocument._({
     required this.format,
-    required List<_SubtitleDocumentPart> parts,
-    required String lineEnding,
-    required List<String>? assFormatFields,
-    required int? assInsertionIndex,
-    required bool hadFinalNewline,
-  })  : _parts = parts,
-        _lineEnding = lineEnding,
-        _assFormatFields = assFormatFields,
-        _assInsertionIndex = assInsertionIndex,
-        _hadFinalNewline = hadFinalNewline;
+    required this._parts,
+    required this._lineEnding,
+    required this._assFormatFields,
+    required this._assInsertionIndex,
+    required this._hadFinalNewline,
+  });
 
   final SubtitleDocumentFormat format;
   final List<_SubtitleDocumentPart> _parts;
@@ -130,9 +116,9 @@ class SubtitleDocument {
   bool _hadFinalNewline;
 
   List<SubtitleCue> get cues => [
-        for (final part in _parts)
-          if (part is _SubtitleCuePart) part.cue,
-      ];
+    for (final part in _parts)
+      if (part is _SubtitleCuePart) part.cue,
+  ];
 
   void shiftAllCues(int milliseconds) {
     final documentCues = cues;
@@ -167,8 +153,9 @@ class SubtitleDocument {
   String serialize() {
     if (format == SubtitleDocumentFormat.ass ||
         format == SubtitleDocumentFormat.ssa) {
-      final text =
-          _parts.map((part) => part.serialize(_lineEnding)).join(_lineEnding);
+      final text = _parts
+          .map((part) => part.serialize(_lineEnding))
+          .join(_lineEnding);
       return _hadFinalNewline ? '$text$_lineEnding' : text;
     }
     return _parts.map((part) => part.serialize(_lineEnding)).join();
@@ -298,8 +285,10 @@ class SubtitleDocument {
     for (final match in separators.allMatches(contents)) {
       final block = contents.substring(cursor, match.start);
       if (block.isNotEmpty) {
-        parts.add(_parseTimedBlock(block, format, lineEnding) ??
-            _RawSubtitlePart(block));
+        parts.add(
+          _parseTimedBlock(block, format, lineEnding) ??
+              _RawSubtitlePart(block),
+        );
       }
       parts.add(_RawSubtitlePart(match.group(0)!));
       cursor = match.end;
@@ -418,8 +407,10 @@ class SubtitleDocument {
     String line,
     List<String> formatFields,
   ) {
-    final dialogue = RegExp(r'^(\s*Dialogue\s*:)(.*)$', caseSensitive: false)
-        .firstMatch(line);
+    final dialogue = RegExp(
+      r'^(\s*Dialogue\s*:)(.*)$',
+      caseSensitive: false,
+    ).firstMatch(line);
     if (dialogue == null) return null;
     final textIndex = formatFields.indexOf('text');
     final startIndex = formatFields.indexOf('start');
@@ -497,8 +488,8 @@ int? parseSubtitleTimestamp(String value) {
 }
 
 int? _parseAssTimestamp(String value) {
-  final match =
-      RegExp(r'^(\d+):([0-5]\d):([0-5]\d)\.(\d{1,2})$').firstMatch(value);
+  final match = RegExp(r'^(\d+):([0-5]\d):([0-5]\d)\.(\d{1,2})$')
+      .firstMatch(value);
   if (match == null) return null;
   final hours = int.tryParse(match[1]!);
   final minutes = int.tryParse(match[2]!);
@@ -519,12 +510,13 @@ String _formatTimedTimestamp(int milliseconds, String template) {
   final seconds = (milliseconds ~/ 1000) % 60;
   final fractionDigits = template.split(RegExp(r'[,.]')).last.length;
   final separator = template.contains(',') ? ',' : '.';
-  final fraction = (milliseconds % 1000) ~/
+  final fraction =
+      (milliseconds % 1000) ~/
       (fractionDigits == 1
           ? 100
           : fractionDigits == 2
-              ? 10
-              : 1);
+          ? 10
+          : 1);
   String twoDigits(int value) => value.toString().padLeft(2, '0');
   final time = template.split(separator).first;
   final formattedTime = time.split(':').length == 2

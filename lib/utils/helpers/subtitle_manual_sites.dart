@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
@@ -8,10 +8,7 @@ import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SubtitleManualSite {
-  const SubtitleManualSite({
-    required this.name,
-    required this.url,
-  });
+  const SubtitleManualSite({required this.name, required this.url});
 
   final String name;
   final String url;
@@ -22,10 +19,7 @@ const subtitleTranslationManualSites = [
     name: 'Bing Translator',
     url: 'https://www.bing.com/translator',
   ),
-  SubtitleManualSite(
-    name: 'DeepL',
-    url: 'https://www.deepl.com/translator',
-  ),
+  SubtitleManualSite(name: 'DeepL', url: 'https://www.deepl.com/translator'),
   SubtitleManualSite(
     name: 'Google Translate',
     url: 'https://translate.google.com/',
@@ -38,10 +32,7 @@ const subtitleTranslationManualSites = [
     name: 'LM Studio (local app)',
     url: 'https://lmstudio.ai/',
   ),
-  SubtitleManualSite(
-    name: 'Naver Papago',
-    url: 'https://papago.naver.com/',
-  ),
+  SubtitleManualSite(name: 'Naver Papago', url: 'https://papago.naver.com/'),
   SubtitleManualSite(
     name: 'Yandex Translate',
     url: 'https://translate.yandex.com/',
@@ -49,22 +40,10 @@ const subtitleTranslationManualSites = [
 ];
 
 const subtitleSearchManualSites = [
-  SubtitleManualSite(
-    name: 'Napisy24',
-    url: 'https://napisy24.pl/',
-  ),
-  SubtitleManualSite(
-    name: 'Podnapisi',
-    url: 'https://www.podnapisi.net/',
-  ),
-  SubtitleManualSite(
-    name: 'SubDL',
-    url: 'https://subdl.com/',
-  ),
-  SubtitleManualSite(
-    name: 'Titlovi',
-    url: 'https://titlovi.com/',
-  ),
+  SubtitleManualSite(name: 'Napisy24', url: 'https://napisy24.pl/'),
+  SubtitleManualSite(name: 'Podnapisi', url: 'https://www.podnapisi.net/'),
+  SubtitleManualSite(name: 'SubDL', url: 'https://subdl.com/'),
+  SubtitleManualSite(name: 'Titlovi', url: 'https://titlovi.com/'),
   SubtitleManualSite(
     name: 'YSUB / YIFY Subtitles (possible match)',
     url: 'https://yifysubtitles.ch/',
@@ -78,18 +57,13 @@ Future<void> showSubtitleManualSitesDialog({
 }) {
   return showDialog<void>(
     context: context,
-    builder: (context) => _SubtitleManualSitesDialog(
-      title: title,
-      sites: sites,
-    ),
+    builder: (context) =>
+        _SubtitleManualSitesDialog(title: title, sites: sites),
   );
 }
 
 class _SubtitleManualSitesDialog extends StatelessWidget {
-  const _SubtitleManualSitesDialog({
-    required this.title,
-    required this.sites,
-  });
+  const _SubtitleManualSitesDialog({required this.title, required this.sites});
 
   final String title;
   final List<SubtitleManualSite> sites;
@@ -133,7 +107,7 @@ class _SubtitleManualSitesDialog extends StatelessWidget {
             Expanded(
               child: ListView.separated(
                 itemCount: sites.length,
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const Divider(color: RpColors.gray_800),
                 itemBuilder: (context, index) {
                   final site = sites[index];

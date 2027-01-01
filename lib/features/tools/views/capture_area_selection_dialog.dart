@@ -1,17 +1,14 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/tools/models/capture_region.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 
 class CaptureAreaSelectionDialog extends StatefulWidget {
-  const CaptureAreaSelectionDialog({
-    required this.screenshotBytes,
-    super.key,
-  });
+  const CaptureAreaSelectionDialog({required this.screenshotBytes, super.key});
 
   final Uint8List screenshotBytes;
 
@@ -110,81 +107,79 @@ class _CaptureAreaSelectionDialogState
                   child: Center(
                     child: _error != null
                         ? Text(
-                            LocaleKeys.captureSelectionLoadFailed.trParams(
-                              {'error': _error!},
-                            ),
+                            LocaleKeys.captureSelectionLoadFailed.trParams({
+                              'error': _error!,
+                            }),
                             style: const TextStyle(color: Colors.redAccent),
                           )
                         : image == null
-                            ? const CircularProgressIndicator()
-                            : LayoutBuilder(
-                                builder: (context, constraints) {
-                                  final aspectRatio =
-                                      image.width / image.height;
-                                  var displayWidth = constraints.maxWidth;
-                                  var displayHeight =
-                                      displayWidth / aspectRatio;
-                                  if (displayHeight > constraints.maxHeight) {
-                                    displayHeight = constraints.maxHeight;
-                                    displayWidth = displayHeight * aspectRatio;
-                                  }
-                                  final displaySize =
-                                      Size(displayWidth, displayHeight);
-                                  final sourceSize = Size(
-                                    image.width.toDouble(),
-                                    image.height.toDouble(),
-                                  );
-                                  final selection = _selection;
-                                  final displaySelection = selection == null
-                                      ? null
-                                      : Rect.fromLTRB(
-                                          selection.left *
-                                              displaySize.width /
-                                              sourceSize.width,
-                                          selection.top *
-                                              displaySize.height /
-                                              sourceSize.height,
-                                          selection.right *
-                                              displaySize.width /
-                                              sourceSize.width,
-                                          selection.bottom *
-                                              displaySize.height /
-                                              sourceSize.height,
-                                        );
-                                  return SizedBox(
-                                    width: displayWidth,
-                                    height: displayHeight,
-                                    child: GestureDetector(
-                                      onPanStart: (details) {
-                                        _dragStart = details.localPosition *
-                                            sourceSize.width /
-                                            displaySize.width;
-                                        _updateSelection(
-                                          _dragStart!,
-                                          _dragStart!,
-                                        );
-                                      },
-                                      onPanUpdate: (details) {
-                                        final start = _dragStart;
-                                        if (start == null) return;
-                                        _updateSelection(
-                                          start,
-                                          details.localPosition *
-                                              sourceSize.width /
-                                              displaySize.width,
-                                        );
-                                      },
-                                      onPanEnd: (_) => _dragStart = null,
-                                      child: CustomPaint(
-                                        painter: _CaptureSelectionPainter(
-                                          screenshot: image,
-                                          selection: displaySelection,
-                                        ),
-                                      ),
+                        ? const CircularProgressIndicator()
+                        : LayoutBuilder(
+                            builder: (context, constraints) {
+                              final aspectRatio = image.width / image.height;
+                              var displayWidth = constraints.maxWidth;
+                              var displayHeight = displayWidth / aspectRatio;
+                              if (displayHeight > constraints.maxHeight) {
+                                displayHeight = constraints.maxHeight;
+                                displayWidth = displayHeight * aspectRatio;
+                              }
+                              final displaySize = Size(
+                                displayWidth,
+                                displayHeight,
+                              );
+                              final sourceSize = Size(
+                                image.width.toDouble(),
+                                image.height.toDouble(),
+                              );
+                              final selection = _selection;
+                              final displaySelection = selection == null
+                                  ? null
+                                  : Rect.fromLTRB(
+                                      selection.left *
+                                          displaySize.width /
+                                          sourceSize.width,
+                                      selection.top *
+                                          displaySize.height /
+                                          sourceSize.height,
+                                      selection.right *
+                                          displaySize.width /
+                                          sourceSize.width,
+                                      selection.bottom *
+                                          displaySize.height /
+                                          sourceSize.height,
+                                    );
+                              return SizedBox(
+                                width: displayWidth,
+                                height: displayHeight,
+                                child: GestureDetector(
+                                  onPanStart: (details) {
+                                    _dragStart =
+                                        details.localPosition *
+                                        sourceSize.width /
+                                        displaySize.width;
+                                    _updateSelection(_dragStart!, _dragStart!);
+                                  },
+                                  onPanUpdate: (details) {
+                                    final start = _dragStart;
+                                    if (start == null) return;
+                                    _updateSelection(
+                                      start,
+                                      details.localPosition *
+                                          sourceSize.width /
+                                          displaySize.width,
+                                    );
+                                  },
+                                  onPanEnd: (_) => _dragStart = null,
+                                  child: CustomPaint(
+                                    painter: _CaptureSelectionPainter(
+                                      screenshot: image,
+                                      selection: displaySelection,
                                     ),
-                                  );
-                                },
-                              ),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
                   ),
                 ),
                 const SizedBox(height: 12),

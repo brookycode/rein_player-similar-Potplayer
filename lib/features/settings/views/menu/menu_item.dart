@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:rein_player/features/settings/controller/menu_controller.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 
@@ -72,9 +72,7 @@ class RpMenuItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.only(top: 5, bottom: 5, left: 16, right: 3),
       width: 200,
-      decoration: const BoxDecoration(
-        color: RpColors.gray_800,
-      ),
+      decoration: const BoxDecoration(color: RpColors.gray_800),
       child: child,
     );
   }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -73,8 +73,9 @@ class SeekPreviewController extends GetxController {
     final duration = ControlsController.to.videoDuration.value;
     if (duration == null) return;
 
-    final timestamp =
-        Duration(seconds: (progress * duration.inSeconds).toInt());
+    final timestamp = Duration(
+      seconds: (progress * duration.inSeconds).toInt(),
+    );
     previewTimestamp.value = timestamp;
     previewProgress.value = progress;
 
@@ -123,8 +124,9 @@ class SeekPreviewController extends GetxController {
       final duration = ControlsController.to.videoDuration.value;
       if (duration == null) return;
 
-      final timestamp =
-          Duration(seconds: (progress * duration.inSeconds).toInt());
+      final timestamp = Duration(
+        seconds: (progress * duration.inSeconds).toInt(),
+      );
       previewTimestamp.value = timestamp;
       previewProgress.value = progress;
 

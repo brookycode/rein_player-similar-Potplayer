@@ -1,6 +1,10 @@
 #!/bin/sh
-HERE="$(dirname "$(readlink -f "${0}")")"
+HERE="$(dirname "$(readlink -f "$0")")"
 
-# Just run the app
-cd "${HERE}"
-exec "${HERE}/reinplayer" "$@"
+cd "$HERE" || exit 1
+
+export APPDIR="$HERE"
+export LD_LIBRARY_PATH="$HERE/lib:${LD_LIBRARY_PATH:-}"
+export XDG_DATA_DIRS="$HERE/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+
+exec "$HERE/reinplayer" "$@"

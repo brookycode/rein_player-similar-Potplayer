@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
@@ -58,34 +58,44 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
   void initState() {
     super.initState();
     final settings = SettingsController.to.settings;
-    _skipIntroController =
-        TextEditingController(text: settings.skipIntroSeconds.toString());
-    _skipOutroController =
-        TextEditingController(text: settings.skipOutroSeconds.toString());
+    _skipIntroController = TextEditingController(
+      text: settings.skipIntroSeconds.toString(),
+    );
+    _skipOutroController = TextEditingController(
+      text: settings.skipOutroSeconds.toString(),
+    );
     _abQuickRepeatController = TextEditingController(
       text: settings.abQuickRepeatIntervalMs.toString(),
     );
     final subtitleRepeat = settings.subtitleSectionRepeatPreferences;
-    _subtitleLoopCountController =
-        TextEditingController(text: subtitleRepeat.loopCount.toString());
-    _subtitleRepeatDelayController =
-        TextEditingController(text: subtitleRepeat.repeatDelayMs.toString());
-    _subtitleStartShiftController =
-        TextEditingController(text: subtitleRepeat.startShiftMs.toString());
-    _subtitleEndShiftController =
-        TextEditingController(text: subtitleRepeat.endShiftMs.toString());
+    _subtitleLoopCountController = TextEditingController(
+      text: subtitleRepeat.loopCount.toString(),
+    );
+    _subtitleRepeatDelayController = TextEditingController(
+      text: subtitleRepeat.repeatDelayMs.toString(),
+    );
+    _subtitleStartShiftController = TextEditingController(
+      text: subtitleRepeat.startShiftMs.toString(),
+    );
+    _subtitleEndShiftController = TextEditingController(
+      text: subtitleRepeat.endShiftMs.toString(),
+    );
     _subtitleDelayAtEnd = subtitleRepeat.delayAtEnd;
     _subtitleRepeatNextSection = subtitleRepeat.repeatNextSection;
 
     final markedRepeat = settings.markedSectionRepeatPreferences;
-    _markedLoopCountController =
-        TextEditingController(text: markedRepeat.loopCount.toString());
-    _markedRepeatDelayController =
-        TextEditingController(text: markedRepeat.repeatDelayMs.toString());
-    _markedStartShiftController =
-        TextEditingController(text: markedRepeat.startShiftMs.toString());
-    _markedEndShiftController =
-        TextEditingController(text: markedRepeat.endShiftMs.toString());
+    _markedLoopCountController = TextEditingController(
+      text: markedRepeat.loopCount.toString(),
+    );
+    _markedRepeatDelayController = TextEditingController(
+      text: markedRepeat.repeatDelayMs.toString(),
+    );
+    _markedStartShiftController = TextEditingController(
+      text: markedRepeat.startShiftMs.toString(),
+    );
+    _markedEndShiftController = TextEditingController(
+      text: markedRepeat.endShiftMs.toString(),
+    );
     _markedDelayAtEnd = markedRepeat.delayAtEnd;
     _markedRepeatNextSection = markedRepeat.repeatNextSection;
     _repeatMode = settings.playbackRepeatMode;
@@ -137,19 +147,21 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
 
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final skipIntervals = _skipIntervalDrafts
-        .map(
-          (draft) => PlaybackSkipInterval(
-            startMilliseconds: int.parse(draft.startSeconds.text.trim()) * 1000,
-            endMilliseconds: int.parse(draft.endSeconds.text.trim()) * 1000,
-            skipBackward: draft.skipBackward,
-          ),
-        )
-        .toList()
-      ..sort(
-        (first, second) =>
-            first.startMilliseconds.compareTo(second.startMilliseconds),
-      );
+    final skipIntervals =
+        _skipIntervalDrafts
+            .map(
+              (draft) => PlaybackSkipInterval(
+                startMilliseconds:
+                    int.parse(draft.startSeconds.text.trim()) * 1000,
+                endMilliseconds: int.parse(draft.endSeconds.text.trim()) * 1000,
+                skipBackward: draft.skipBackward,
+              ),
+            )
+            .toList()
+          ..sort(
+            (first, second) =>
+                first.startMilliseconds.compareTo(second.startMilliseconds),
+          );
     if (skipIntervals.indexed.any(
       (entry) =>
           entry.$1 > 0 &&
@@ -165,8 +177,9 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.playbackAudioAlgorithmUnavailable
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.playbackAudioAlgorithmUnavailable.trParams({
+          'error': error.toString(),
+        }),
       );
       return;
     }
@@ -380,7 +393,8 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                         ),
                       ),
                     ],
-                    onChanged: SettingsController.to.settings.playbackBackend ==
+                    onChanged:
+                        SettingsController.to.settings.playbackBackend ==
                             PlaybackBackendKind.mpv
                         ? (value) {
                             if (value != null) {
@@ -406,10 +420,11 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                       style: const TextStyle(color: RpColors.white),
                     ),
                     value: _autoLoadExternalAudio,
-                    onChanged: SettingsController.to.settings.playbackBackend ==
+                    onChanged:
+                        SettingsController.to.settings.playbackBackend ==
                             PlaybackBackendKind.mpv
                         ? (value) =>
-                            setState(() => _autoLoadExternalAudio = value)
+                              setState(() => _autoLoadExternalAudio = value)
                         : null,
                   ),
                   TextFormField(
@@ -455,9 +470,9 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                           tooltip: LocaleKeys.playbackSkipIntervalBackward.tr,
                           onPressed: _skipFeatureEnabled
                               ? () => setState(
-                                    () => draft.skipBackward =
-                                        !draft.skipBackward,
-                                  )
+                                  () =>
+                                      draft.skipBackward = !draft.skipBackward,
+                                )
                               : null,
                           icon: Icon(
                             draft.skipBackward
@@ -480,14 +495,14 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                      onPressed: _skipFeatureEnabled &&
+                      onPressed:
+                          _skipFeatureEnabled &&
                               _skipIntervalDrafts.length <
                                   PlaybackSkipInterval.maxIntervals
                           ? () => setState(
-                                () => _skipIntervalDrafts.add(
-                                  _SkipIntervalDraft(),
-                                ),
-                              )
+                              () =>
+                                  _skipIntervalDrafts.add(_SkipIntervalDraft()),
+                            )
                           : null,
                       icon: const Icon(Icons.add),
                       label: Text(LocaleKeys.playbackSkipIntervalAdd.tr),
@@ -533,7 +548,8 @@ class _PlaybackSettingsModalState extends State<PlaybackSettingsModal> {
                   const SizedBox(height: 12),
                   _buildSectionRepeatGroup(
                     title: LocaleKeys
-                        .playbackSubtitleSectionRepeatSettingsTitle.tr,
+                        .playbackSubtitleSectionRepeatSettingsTitle
+                        .tr,
                     loopCountController: _subtitleLoopCountController,
                     repeatDelayController: _subtitleRepeatDelayController,
                     startShiftController: _subtitleStartShiftController,
@@ -841,8 +857,8 @@ class _SkipIntervalDraft {
     String startSeconds = '',
     String endSeconds = '',
     this.skipBackward = false,
-  })  : startSeconds = TextEditingController(text: startSeconds),
-        endSeconds = TextEditingController(text: endSeconds);
+  }) : startSeconds = TextEditingController(text: startSeconds),
+       endSeconds = TextEditingController(text: endSeconds);
 
   final TextEditingController startSeconds;
   final TextEditingController endSeconds;

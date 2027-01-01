@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:get/get.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -109,7 +109,8 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
       return ContextMenuRegion(
         contextMenu: createContextMenu(),
         child: MouseRegion(
-          cursor: SettingsController.to.hideMouseCursorDuringPlayback.value &&
+          cursor:
+              SettingsController.to.hideMouseCursorDuringPlayback.value &&
                   videoController.isVideoPlaying.value
               ? SystemMouseCursors.none
               : MouseCursor.defer,
@@ -133,10 +134,10 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                 final windowActions = WindowActionsController.to;
                 final fullscreenKeepAspectRatio =
                     windowActions.isFullScreenMode.value &&
-                        !windowActions.isFullscreenStretch.value;
+                    !windowActions.isFullscreenStretch.value;
                 final fullscreenStretch =
                     windowActions.isFullScreenMode.value &&
-                        windowActions.isFullscreenStretch.value;
+                    windowActions.isFullscreenStretch.value;
                 return LayoutBuilder(
                   builder: (context, constraints) => SizedBox(
                     width: fullscreenStretch
@@ -155,7 +156,9 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                           child: GestureDetector(
                             onTap: () {
                               switch (SettingsController
-                                  .to.settings.mouseClickAction) {
+                                  .to
+                                  .settings
+                                  .mouseClickAction) {
                                 case MouseClickAction.doNothing:
                                   break;
                                 case MouseClickAction.switchToPlayer:
@@ -169,7 +172,9 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                             },
                             onDoubleTap: () {
                               final doubleClickAction = SettingsController
-                                  .to.settings.doubleClickAction;
+                                  .to
+                                  .settings
+                                  .doubleClickAction;
 
                               if (doubleClickAction ==
                                   DoubleClickAction.toggleWindowSize) {
@@ -185,22 +190,26 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                             },
                             onPanUpdate: (details) {
                               if (SettingsController
-                                      .to.settings.touchGesturesEnabled &&
+                                      .to
+                                      .settings
+                                      .touchGesturesEnabled &&
                                   _touchPointerStarts.isNotEmpty) {
                                 return;
                               }
                               if (Get.isRegistered<
-                                  VideoProcessingController>()) {
+                                VideoProcessingController
+                              >()) {
                                 VideoProcessingController.to
                                     .updateVideo360FromPointer(
-                                  deltaX: details.delta.dx,
-                                  deltaY: details.delta.dy,
-                                );
+                                      deltaX: details.delta.dx,
+                                      deltaY: details.delta.dy,
+                                    );
                               }
                             },
                             onPanEnd: (_) {
                               if (Get.isRegistered<
-                                  VideoProcessingController>()) {
+                                VideoProcessingController
+                              >()) {
                                 unawaited(
                                   VideoProcessingController.to
                                       .finishVideo360PointerPan(),
@@ -209,7 +218,8 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                             },
                             onPanCancel: () {
                               if (Get.isRegistered<
-                                  VideoProcessingController>()) {
+                                VideoProcessingController
+                              >()) {
                                 unawaited(
                                   VideoProcessingController.to
                                       .finishVideo360PointerPan(),
@@ -217,21 +227,28 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                               }
                             },
                             child: Obx(() {
-                              final mediaVideo = VideoAndControlController
-                                      .to.currentVideoUrl.isEmpty
+                              final mediaVideo =
+                                  VideoAndControlController
+                                      .to
+                                      .currentVideoUrl
+                                      .isEmpty
                                   ? const RpNoMediaPlaceholder()
                                   : SettingsController
-                                              .to.settings.playbackBackend !=
-                                          PlaybackBackendKind.mpv
-                                      ? const NativeBackendVideo()
-                                      : _buildMpvVideo(
-                                          videoController,
-                                          fullscreenStretch,
-                                          fullscreenKeepAspectRatio,
-                                        );
+                                            .to
+                                            .settings
+                                            .playbackBackend !=
+                                        PlaybackBackendKind.mpv
+                                  ? const NativeBackendVideo()
+                                  : _buildMpvVideo(
+                                      videoController,
+                                      fullscreenStretch,
+                                      fullscreenKeepAspectRatio,
+                                    );
 
                               if (VideoAndControlController
-                                  .to.currentVideoUrl.isEmpty) {
+                                  .to
+                                  .currentVideoUrl
+                                  .isEmpty) {
                                 return mediaVideo;
                               }
 
@@ -239,24 +256,29 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                                 builder: (context, constraints) {
                                   final frameSize =
                                       Get.isRegistered<FrameSizeController>()
-                                          ? FrameSizeController.to
-                                          : null;
-                                  final margins = frameSize?.effectiveMargins(
+                                      ? FrameSizeController.to
+                                      : null;
+                                  final margins =
+                                      frameSize?.effectiveMargins(
                                         fullscreen: windowActions
-                                            .isFullScreenMode.value,
+                                            .isFullScreenMode
+                                            .value,
                                       ) ??
                                       FrameSizeMargins.defaultValue;
                                   final left =
                                       constraints.maxWidth * margins.left / 100;
                                   final top =
                                       constraints.maxHeight * margins.top / 100;
-                                  final right = constraints.maxWidth *
+                                  final right =
+                                      constraints.maxWidth *
                                       margins.right /
                                       100;
-                                  final bottom = constraints.maxHeight *
+                                  final bottom =
+                                      constraints.maxHeight *
                                       margins.bottom /
                                       100;
-                                  final transform = frameSize != null &&
+                                  final transform =
+                                      frameSize != null &&
                                           frameSize
                                               .presentationTransformSupported
                                       ? frameSize.transform
@@ -272,20 +294,22 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
                                       ),
                                       child: LayoutBuilder(
                                         builder:
-                                            (context, contentConstraints) =>
-                                                Transform.translate(
-                                          offset: Offset(
-                                            contentConstraints.maxWidth *
-                                                transform.positionX,
-                                            contentConstraints.maxHeight *
-                                                transform.positionY,
-                                          ),
-                                          child: Transform.scale(
-                                            scaleX: transform.scaleX,
-                                            scaleY: transform.scaleY,
-                                            child: mediaVideo,
-                                          ),
-                                        ),
+                                            (
+                                              context,
+                                              contentConstraints,
+                                            ) => Transform.translate(
+                                              offset: Offset(
+                                                contentConstraints.maxWidth *
+                                                    transform.positionX,
+                                                contentConstraints.maxHeight *
+                                                    transform.positionY,
+                                              ),
+                                              child: Transform.scale(
+                                                scaleX: transform.scaleX,
+                                                scaleY: transform.scaleY,
+                                                child: mediaVideo,
+                                              ),
+                                            ),
                                       ),
                                     ),
                                   );
@@ -329,8 +353,8 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
         final processing = VideoProcessingController.to;
         final aspectRatio =
             Platform.isLinux && Get.isRegistered<AspectRatioController>()
-                ? AspectRatioController.to.configuration.value
-                : AspectRatioConfiguration.defaultValue;
+            ? AspectRatioController.to.configuration.value
+            : AspectRatioConfiguration.defaultValue;
         final extraSubtitlePadding = processing.subtitleOnlyMarginPixels(
           constraints.maxHeight,
         );
@@ -344,15 +368,13 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
         final fit = effectiveMode.stretchesToOutput
             ? BoxFit.fill
             : effectiveMode.fillsOutputPreservingAspect
-                ? BoxFit.cover
-                : BoxFit.contain;
+            ? BoxFit.cover
+            : BoxFit.contain;
         final outputScale = fullscreenStretch || fullscreenKeepAspectRatio
             ? 1.0
             : aspectRatio.mode.outputScale;
         final video = Video(
-          key: ValueKey(
-            VideoAndControlController.to.currentVideoUrl,
-          ),
+          key: ValueKey(VideoAndControlController.to.currentVideoUrl),
           controller: videoController.videoPlayerController,
           controls: NoVideoControls,
           fit: fit,
@@ -374,10 +396,7 @@ class _RpVideoScreenState extends State<RpVideoScreen> {
         return outputScale == 1
             ? video
             : ClipRect(
-                child: Transform.scale(
-                  scale: outputScale,
-                  child: video,
-                ),
+                child: Transform.scale(scale: outputScale, child: video),
               );
       }),
     );

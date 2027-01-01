@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
@@ -24,8 +24,10 @@ class RpDialog {
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,11 +54,7 @@ class RpDialog {
                     const SizedBox(height: 16),
 
                     // Content
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: content,
-                      ),
-                    ),
+                    Flexible(child: SingleChildScrollView(child: content)),
 
                     // Actions
                     if (actions != null && actions.isNotEmpty) ...[
@@ -93,10 +91,7 @@ class RpDialog {
       maxWidth: maxWidth,
       content: Text(
         message,
-        style: const TextStyle(
-          color: RpColors.black_300,
-          fontSize: 14,
-        ),
+        style: const TextStyle(color: RpColors.black_300, fontSize: 14),
       ),
       actions: [
         TextButton(
@@ -113,7 +108,9 @@ class RpDialog {
             backgroundColor: confirmColor,
             foregroundColor: Colors.white,
           ),
-          child: Text(confirmText.isEmpty ? LocaleKeys.confirm.tr : confirmText),
+          child: Text(
+            confirmText.isEmpty ? LocaleKeys.confirm.tr : confirmText,
+          ),
         ),
       ],
     );
@@ -162,10 +159,7 @@ class RpDialog {
     } else {
       return TextButton(
         onPressed: onPressed,
-        child: Text(
-          text,
-          style: const TextStyle(color: RpColors.black_300),
-        ),
+        child: Text(text, style: const TextStyle(color: RpColors.black_300)),
       );
     }
   }

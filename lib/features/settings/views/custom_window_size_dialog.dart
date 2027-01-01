@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/player_frame/controller/window_size_controller.dart';
@@ -36,44 +36,41 @@ class _CustomWindowSizeDialogState extends State<CustomWindowSizeDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(LocaleKeys.menuWindowSizeCustom.tr),
-        content: SizedBox(
-          width: 320,
-          child: Form(
-            key: _formKey,
-            child: Row(
-              children: [
-                Expanded(
-                  child: _dimensionField(
-                    _widthController,
-                    LocaleKeys.windowSizeWidth.tr,
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12),
-                  child: Text('×'),
-                ),
-                Expanded(
-                  child: _dimensionField(
-                    _heightController,
-                    LocaleKeys.windowSizeHeight.tr,
-                  ),
-                ),
-              ],
+    title: Text(LocaleKeys.menuWindowSizeCustom.tr),
+    content: SizedBox(
+      width: 320,
+      child: Form(
+        key: _formKey,
+        child: Row(
+          children: [
+            Expanded(
+              child: _dimensionField(
+                _widthController,
+                LocaleKeys.windowSizeWidth.tr,
+              ),
             ),
-          ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Text('×'),
+            ),
+            Expanded(
+              child: _dimensionField(
+                _heightController,
+                LocaleKeys.windowSizeHeight.tr,
+              ),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(LocaleKeys.cancel.tr),
-          ),
-          FilledButton(
-            onPressed: _apply,
-            child: Text(LocaleKeys.windowSizeApply.tr),
-          ),
-        ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: Get.back, child: Text(LocaleKeys.cancel.tr)),
+      FilledButton(
+        onPressed: _apply,
+        child: Text(LocaleKeys.windowSizeApply.tr),
+      ),
+    ],
+  );
 
   Widget _dimensionField(TextEditingController controller, String label) =>
       TextFormField(

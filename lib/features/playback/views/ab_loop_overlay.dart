@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
@@ -58,14 +58,13 @@ class ABLoopOverlay extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     final videoName =
-        VideoAndControlController.to.currentVideo.value?.name ?? LocaleKeys.abLoopNoVideo.tr;
+        VideoAndControlController.to.currentVideo.value?.name ??
+        LocaleKeys.abLoopNoVideo.tr;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: RpColors.black, width: 1),
-        ),
+        border: Border(bottom: BorderSide(color: RpColors.black, width: 1)),
       ),
       child: Row(
         children: [
@@ -144,9 +143,9 @@ class ABLoopOverlay extends StatelessWidget {
             onPressed: ABLoopController.to.addSegmentAtCurrentPosition,
             icon: const Icon(Icons.add, size: 16),
             label: Text(
-                LocaleKeys.abLoopNewSegment.tr,
-                style: const TextStyle(fontSize: 12),
-              ),
+              LocaleKeys.abLoopNewSegment.tr,
+              style: const TextStyle(fontSize: 12),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: RpColors.accent,
               foregroundColor: RpColors.white,
@@ -163,18 +162,18 @@ class ABLoopOverlay extends StatelessWidget {
               onPressed: ABLoopController.to.toggleABLoopPlayback,
               icon: Icon(isActive ? Icons.stop : Icons.play_arrow, size: 16),
               label: Text(
-                  isActive
-                      ? LocaleKeys.abLoopStop.tr
-                      : LocaleKeys.abLoopStart.tr,
-                  style: const TextStyle(fontSize: 12),
-                ),
+                isActive ? LocaleKeys.abLoopStop.tr : LocaleKeys.abLoopStart.tr,
+                style: const TextStyle(fontSize: 12),
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: isActive
                     ? RpColors.red.withValues(alpha: 0.8)
                     : RpColors.green.withValues(alpha: 0.8),
                 foregroundColor: RpColors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 minimumSize: Size.zero,
               ),
             );
@@ -260,10 +259,7 @@ class ABLoopOverlay extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       itemCount: segments.length,
       itemBuilder: (context, index) {
-        return _SegmentItem(
-          segment: segments[index],
-          index: index,
-        );
+        return _SegmentItem(segment: segments[index], index: index);
       },
     );
   }
@@ -272,9 +268,7 @@ class ABLoopOverlay extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: const BoxDecoration(
-        border: Border(
-          top: BorderSide(color: RpColors.black, width: 1),
-        ),
+        border: Border(top: BorderSide(color: RpColors.black, width: 1)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -355,10 +349,7 @@ class _SegmentItem extends StatefulWidget {
   final ABLoopSegment segment;
   final int index;
 
-  const _SegmentItem({
-    required this.segment,
-    required this.index,
-  });
+  const _SegmentItem({required this.segment, required this.index});
 
   @override
   State<_SegmentItem> createState() => _SegmentItemState();
@@ -396,8 +387,10 @@ class _SegmentItemState extends State<_SegmentItem> {
                 children: [
                   // Segment index
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: RpColors.accent.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(3),
@@ -429,9 +422,11 @@ class _SegmentItemState extends State<_SegmentItem> {
                   // Loop count
                   Row(
                     children: [
-                      Icon(Icons.repeat,
-                          size: 14,
-                          color: RpColors.white.withValues(alpha: 0.7)),
+                      Icon(
+                        Icons.repeat,
+                        size: 14,
+                        color: RpColors.white.withValues(alpha: 0.7),
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         '${widget.segment.loopCount}×',
@@ -449,9 +444,11 @@ class _SegmentItemState extends State<_SegmentItem> {
                     const SizedBox(width: 8),
                     Row(
                       children: [
-                        Icon(Icons.pause,
-                            size: 14,
-                            color: RpColors.white.withValues(alpha: 0.7)),
+                        Icon(
+                          Icons.pause,
+                          size: 14,
+                          color: RpColors.white.withValues(alpha: 0.7),
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           '${(widget.segment.repeatDelayMs / 1000).toStringAsFixed(1)}s',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -9,10 +9,7 @@ import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/constants/rp_colors.dart';
 
 class MpvCustomFilterDialog extends StatefulWidget {
-  const MpvCustomFilterDialog({
-    super.key,
-    required this.isAudio,
-  });
+  const MpvCustomFilterDialog({super.key, required this.isAudio});
 
   final bool isAudio;
 
@@ -116,14 +113,8 @@ class _MpvCustomFilterDialogState extends State<MpvCustomFilterDialog> {
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextButton(
-              onPressed: Get.back,
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: _save,
-              child: const Text('Apply'),
-            ),
+            TextButton(onPressed: Get.back, child: const Text('Cancel')),
+            TextButton(onPressed: _save, child: const Text('Apply')),
           ],
         ),
       ],

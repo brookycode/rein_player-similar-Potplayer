@@ -1,8 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/subtitle_credentials_store.dart';
@@ -44,10 +45,10 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
   }
 
   Future<void> _openManualSites() => showSubtitleManualSitesDialog(
-        context: context,
-        title: LocaleKeys.subtitleOnlineManualSites.tr,
-        sites: subtitleSearchManualSites,
-      );
+    context: context,
+    title: LocaleKeys.subtitleOnlineManualSites.tr,
+    sites: subtitleSearchManualSites,
+  );
 
   Future<void> _search() async {
     if (_isSearching) return;
@@ -93,8 +94,9 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
         throw StateError('Load a local media file before searching by hash.');
       }
       final mediaUri = Uri.tryParse(media.location);
-      final mediaPath =
-          mediaUri?.scheme == 'file' ? mediaUri!.toFilePath() : media.location;
+      final mediaPath = mediaUri?.scheme == 'file'
+          ? mediaUri!.toFilePath()
+          : media.location;
       if (mediaUri != null && mediaUri.hasScheme && mediaUri.scheme != 'file') {
         throw const FormatException(
           'OpenSubtitles hash search supports local media files only.',
@@ -136,9 +138,7 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
       final password = await _credentials.readOpenSubtitlesPassword();
       if (apiKey == null || username == null || password == null) {
         if (mounted) {
-          RpSnackbar.warning(
-            message: LocaleKeys.subtitleOnlineSettings.tr,
-          );
+          RpSnackbar.warning(message: LocaleKeys.subtitleOnlineSettings.tr);
           await _openSettings();
         }
         return;
@@ -158,16 +158,18 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
       final format = SubtitleDocumentFormatFromPath.fromPath(subtitle.fileName);
       SubtitleDocument.parse(subtitle.contents, format: format);
 
-      final path = await FilePicker.platform.saveFile(
+      final path = await FilePicker.saveFile(
         fileName: subtitle.fileName,
+        bytes: Uint8List(0),
         type: FileType.custom,
         allowedExtensions: [extension],
       );
       if (path == null) return;
+      final selectedPath = path.toFilePath();
       final expectedExtension = '.$extension';
-      final savePath = path.toLowerCase().endsWith(expectedExtension)
-          ? path
-          : '$path$expectedExtension';
+      final savePath = selectedPath.toLowerCase().endsWith(expectedExtension)
+          ? selectedPath
+          : '$selectedPath$expectedExtension';
       await File(savePath).writeAsString(subtitle.contents, flush: true);
       await SubtitleController.to.loadSubtitleFromPath(savePath);
       if (mounted) {
@@ -207,9 +209,8 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
                   Expanded(
                     child: Text(
                       LocaleKeys.subtitleOnlineSearchTitle.tr,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: RpColors.white,
-                          ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(color: RpColors.white),
                     ),
                   ),
                   IconButton(
@@ -285,7 +286,7 @@ class _OpenSubtitlesDialogState extends State<OpenSubtitlesDialog> {
                       )
                     : ListView.separated(
                         itemCount: _results.length,
-                        separatorBuilder: (_, __) =>
+                        separatorBuilder: (_, _) =>
                             const Divider(color: RpColors.gray_800),
                         itemBuilder: (context, index) {
                           final result = _results[index];

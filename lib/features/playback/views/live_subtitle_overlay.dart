@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/live_subtitle_transcription_controller.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
@@ -18,8 +18,9 @@ class LiveSubtitleOverlay extends StatelessWidget {
 
       final settings = stylingController.settings.value;
       final viewportHeight = MediaQuery.sizeOf(context).width * 9 / 16;
-      final extraSubtitlePadding =
-          videoProcessing.subtitleOnlyMarginPixels(viewportHeight);
+      final extraSubtitlePadding = videoProcessing.subtitleOnlyMarginPixels(
+        viewportHeight,
+      );
       return Positioned(
         left: 0,
         right: 0,

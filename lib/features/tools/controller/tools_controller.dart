@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
@@ -27,8 +27,9 @@ import 'package:url_launcher/url_launcher.dart';
 class ToolsController extends GetxController {
   static ToolsController get to => Get.find();
 
-  static const MethodChannel _channel =
-      MethodChannel('rein_player/native_playback');
+  static const MethodChannel _channel = MethodChannel(
+    'rein_player/native_playback',
+  );
   bool _thumbnailSheetRunning = false;
   final isStreamRecording = false.obs;
   final FfmpegStreamRecorder _ffmpegStreamRecorder = FfmpegStreamRecorder();
@@ -83,10 +84,9 @@ class ToolsController extends GetxController {
         throw FormatException(LocaleKeys.browserInvalidAddress.tr);
       }
       if (Platform.isLinux) {
-        final opened = await _channel.invokeMethod<bool>(
-          'openBrowserWindow',
-          {'url': uri.toString()},
-        );
+        final opened = await _channel.invokeMethod<bool>('openBrowserWindow', {
+          'url': uri.toString(),
+        });
         if (opened != true) {
           throw StateError('The in-app browser could not be opened.');
         }
@@ -119,9 +119,9 @@ class ToolsController extends GetxController {
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoFrameCaptureFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoFrameCaptureFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -134,8 +134,9 @@ class ToolsController extends GetxController {
           'Copying video frames to the clipboard is supported on Linux only.',
         );
       }
-      temporaryDirectory =
-          await Directory.systemTemp.createTemp('rein-player-frame-');
+      temporaryDirectory = await Directory.systemTemp.createTemp(
+        'rein-player-frame-',
+      );
       final outputPath = path.join(temporaryDirectory.path, 'frame.png');
       await _captureVideoFrameToPath(outputPath);
       final copied = await _channel.invokeMethod<bool>(
@@ -148,9 +149,9 @@ class ToolsController extends GetxController {
       RpSnackbar.success(message: LocaleKeys.videoFrameCopiedToClipboard.tr);
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoFrameClipboardFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoFrameClipboardFailed.trParams({
+          'error': '$error',
+        }),
       );
     } finally {
       if (temporaryDirectory != null) {
@@ -158,9 +159,9 @@ class ToolsController extends GetxController {
           await temporaryDirectory.delete(recursive: true);
         } catch (error) {
           RpSnackbar.error(
-            message: LocaleKeys.videoFrameClipboardCleanupFailed.trParams(
-              {'error': '$error'},
-            ),
+            message: LocaleKeys.videoFrameClipboardCleanupFailed.trParams({
+              'error': '$error',
+            }),
           );
         }
       }
@@ -170,7 +171,8 @@ class ToolsController extends GetxController {
   Future<void> captureVideoFrameSequence() async {
     final settings = SettingsController.to.settings;
     final backend = settings.playbackBackend;
-    final frameInterval = settings.videoFrameSequenceIntervalMode ==
+    final frameInterval =
+        settings.videoFrameSequenceIntervalMode ==
             VideoFrameSequenceIntervalMode.frames
         ? settings.videoFrameSequenceIntervalFrames
         : null;
@@ -217,9 +219,7 @@ class ToolsController extends GetxController {
         }
         for (final outputPath in outputPaths) {
           if (await File(outputPath).exists()) {
-            throw StateError(
-              LocaleKeys.videoFrameSequenceFilenameConflict.tr,
-            );
+            throw StateError(LocaleKeys.videoFrameSequenceFilenameConflict.tr);
           }
         }
       }
@@ -233,9 +233,10 @@ class ToolsController extends GetxController {
           await _captureVideoFrameWithFormat(outputPaths[index], format);
           if (index < frameCount - 1) {
             if (frameInterval != null) {
-              await VideoPlayer.getInstance.command(
-                ['frame-step', '$frameInterval'],
-              );
+              await VideoPlayer.getInstance.command([
+                'frame-step',
+                '$frameInterval',
+              ]);
               await Future<void>.delayed(const Duration(milliseconds: 50));
             } else {
               await Future<void>.delayed(
@@ -250,15 +251,16 @@ class ToolsController extends GetxController {
         }
       }
       RpSnackbar.success(
-        message: LocaleKeys.videoFrameSequenceSaved.trParams(
-          {'count': '$frameCount', 'path': outputDirectory.path},
-        ),
+        message: LocaleKeys.videoFrameSequenceSaved.trParams({
+          'count': '$frameCount',
+          'path': outputDirectory.path,
+        }),
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoFrameSequenceFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoFrameSequenceFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -322,22 +324,22 @@ class ToolsController extends GetxController {
           ? outputPath
           : FfmpegStreamRecorder.outputPatternFor(outputPath, segmentDuration);
       RpSnackbar.success(
-        message: LocaleKeys.videoRecordingStarted.trParams(
-          {'path': displayPath},
-        ),
+        message: LocaleKeys.videoRecordingStarted.trParams({
+          'path': displayPath,
+        }),
       );
       RpSnackbar.info(
         message: audioOnly
             ? LocaleKeys.videoRecordingAudioOnlyCaution.tr
             : !usesFfmpeg
-                ? LocaleKeys.videoRecordingCaution.tr
-                : LocaleKeys.videoRecordingSourceCaution.tr,
+            ? LocaleKeys.videoRecordingCaution.tr
+            : LocaleKeys.videoRecordingSourceCaution.tr,
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoRecordingStartFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoRecordingStartFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -375,19 +377,15 @@ class ToolsController extends GetxController {
           throw StateError('The selected recorder produced no output file.');
         }
         if (usesFfmpeg) {
-          final probe = await Process.run(
-            'ffprobe',
-            [
-              '-v',
-              'error',
-              '-show_entries',
-              'stream=codec_type',
-              '-of',
-              'csv=p=0',
-              outputFile.path,
-            ],
-            runInShell: false,
-          );
+          final probe = await Process.run('ffprobe', [
+            '-v',
+            'error',
+            '-show_entries',
+            'stream=codec_type',
+            '-of',
+            'csv=p=0',
+            outputFile.path,
+          ], runInShell: false);
           final streamTypes = probe.stdout.toString().trim().split('\n');
           if (probe.exitCode != 0 ||
               !(audioOnly
@@ -420,16 +418,16 @@ class ToolsController extends GetxController {
         );
       } else {
         RpSnackbar.success(
-          message: LocaleKeys.videoRecordingStopped.trParams(
-            {'path': outputFiles.single.path},
-          ),
+          message: LocaleKeys.videoRecordingStopped.trParams({
+            'path': outputFiles.single.path,
+          }),
         );
       }
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoRecordingStopFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoRecordingStopFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -448,9 +446,9 @@ class ToolsController extends GetxController {
     final originalPosition = controls.videoPosition.value;
     if (originalPosition == null) {
       RpSnackbar.error(
-        message: LocaleKeys.videoThumbnailSheetFailed.trParams(
-          {'error': 'There is no active video position.'},
-        ),
+        message: LocaleKeys.videoThumbnailSheetFailed.trParams({
+          'error': 'There is no active video position.',
+        }),
       );
       return;
     }
@@ -459,8 +457,9 @@ class ToolsController extends GetxController {
     Directory? temporaryDirectory;
 
     try {
-      final tempDirectory =
-          await Directory.systemTemp.createTemp('rein-player-thumbnails-');
+      final tempDirectory = await Directory.systemTemp.createTemp(
+        'rein-player-thumbnails-',
+      );
       temporaryDirectory = tempDirectory;
       final settings = SettingsController.to.settings;
       final duration = controls.videoDuration.value;
@@ -515,15 +514,15 @@ class ToolsController extends GetxController {
       );
       await File(outputPath).writeAsBytes(sheet, flush: true);
       RpSnackbar.success(
-        message: LocaleKeys.videoThumbnailSheetSaved.trParams(
-          {'path': outputPath},
-        ),
+        message: LocaleKeys.videoThumbnailSheetSaved.trParams({
+          'path': outputPath,
+        }),
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoThumbnailSheetFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoThumbnailSheetFailed.trParams({
+          'error': '$error',
+        }),
       );
     } finally {
       try {
@@ -535,9 +534,9 @@ class ToolsController extends GetxController {
         }
       } catch (error) {
         RpSnackbar.error(
-          message: LocaleKeys.videoThumbnailRestoreFailed.trParams(
-            {'error': '$error'},
-          ),
+          message: LocaleKeys.videoThumbnailRestoreFailed.trParams({
+            'error': '$error',
+          }),
         );
       } finally {
         try {
@@ -554,8 +553,9 @@ class ToolsController extends GetxController {
   Future<void> _captureVideoFrameToPath(String outputPath) async {
     if (SettingsController.to.settings.playbackBackend ==
         PlaybackBackendKind.mpv) {
-      final bytes =
-          await VideoPlayer.getInstance.player.screenshot(format: 'image/png');
+      final bytes = await VideoPlayer.getInstance.player.screenshot(
+        format: 'image/png',
+      );
       if (bytes == null || bytes.isEmpty) {
         throw StateError('The mpv backend returned no video frame.');
       }
@@ -574,8 +574,9 @@ class ToolsController extends GetxController {
       return;
     }
 
-    final temporaryDirectory =
-        await Directory.systemTemp.createTemp('rein-player-frame-encode-');
+    final temporaryDirectory = await Directory.systemTemp.createTemp(
+      'rein-player-frame-encode-',
+    );
     try {
       final pngPath = path.join(temporaryDirectory.path, 'frame.png');
       await _captureVideoFrameToPath(pngPath);
@@ -595,9 +596,7 @@ class ToolsController extends GetxController {
     }
   }
 
-  Future<void> _resumeAfterThumbnailCapture(
-    PlaybackBackendKind backend,
-  ) async {
+  Future<void> _resumeAfterThumbnailCapture(PlaybackBackendKind backend) async {
     if (backend == PlaybackBackendKind.mpv) {
       await VideoPlayer.getInstance.player.play();
     } else {
@@ -612,8 +611,9 @@ class ToolsController extends GetxController {
     if (backend == PlaybackBackendKind.mpv) {
       await VideoPlayer.getInstance.player.seek(position);
     } else {
-      await NativePlaybackBackendController.to
-          .seek(position.inMilliseconds / 1000);
+      await NativePlaybackBackendController.to.seek(
+        position.inMilliseconds / 1000,
+      );
     }
   }
 
@@ -646,9 +646,7 @@ class ToolsController extends GetxController {
 
   Future<void> setCapturePipPrimaryArea(int areaNumber) async {
     if (!Platform.isLinux) {
-      RpSnackbar.error(
-        message: LocaleKeys.capturePipUnsupported.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.capturePipUnsupported.tr);
       return;
     }
     if (areaNumber != 1 && areaNumber != 2) {
@@ -658,9 +656,9 @@ class ToolsController extends GetxController {
 
     await SettingsController.to.updateCapturePipPrimaryArea(areaNumber);
     RpSnackbar.success(
-      message: LocaleKeys.capturePipPrimaryAreaSelected.trParams(
-        {'area': '$areaNumber'},
-      ),
+      message: LocaleKeys.capturePipPrimaryAreaSelected.trParams({
+        'area': '$areaNumber',
+      }),
     );
   }
 
@@ -678,9 +676,7 @@ class ToolsController extends GetxController {
         primary.height <= 0 ||
         secondary.width <= 0 ||
         secondary.height <= 0) {
-      RpSnackbar.error(
-        message: LocaleKeys.capturePipConfigureAreas.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.capturePipConfigureAreas.tr);
       return;
     }
 
@@ -719,17 +715,15 @@ class ToolsController extends GetxController {
     bool closeSettingsModal = false,
   }) async {
     if (!Platform.isLinux || (areaNumber != 1 && areaNumber != 2)) {
-      RpSnackbar.error(
-        message: LocaleKeys.captureAreaSelectionUnsupported.tr,
-      );
+      RpSnackbar.error(message: LocaleKeys.captureAreaSelectionUnsupported.tr);
       return;
     }
 
     if (Get.context == null) {
       RpSnackbar.error(
-        message: LocaleKeys.captureAreaSelectionFailed.trParams(
-          {'error': 'Could not open the screen area selector.'},
-        ),
+        message: LocaleKeys.captureAreaSelectionFailed.trParams({
+          'error': 'Could not open the screen area selector.',
+        }),
       );
       return;
     }
@@ -749,13 +743,15 @@ class ToolsController extends GetxController {
         area1X: areaNumber == 1 ? region.x : settings.captureArea1X,
         area1Y: areaNumber == 1 ? region.y : settings.captureArea1Y,
         area1Width: areaNumber == 1 ? region.width : settings.captureArea1Width,
-        area1Height:
-            areaNumber == 1 ? region.height : settings.captureArea1Height,
+        area1Height: areaNumber == 1
+            ? region.height
+            : settings.captureArea1Height,
         area2X: areaNumber == 2 ? region.x : settings.captureArea2X,
         area2Y: areaNumber == 2 ? region.y : settings.captureArea2Y,
         area2Width: areaNumber == 2 ? region.width : settings.captureArea2Width,
-        area2Height:
-            areaNumber == 2 ? region.height : settings.captureArea2Height,
+        area2Height: areaNumber == 2
+            ? region.height
+            : settings.captureArea2Height,
         outputDirectory: settings.captureOutputDirectory,
         pipEnabled: settings.capturePipEnabled,
         pipPrimaryArea: settings.capturePipPrimaryArea,
@@ -772,9 +768,9 @@ class ToolsController extends GetxController {
       );
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.captureAreaSelectionFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.captureAreaSelectionFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -800,7 +796,8 @@ class ToolsController extends GetxController {
             x == null ||
             y == null)) {
       RpSnackbar.error(
-        message: 'Configure a positive width and height for capture area '
+        message:
+            'Configure a positive width and height for capture area '
             '$areaNumber first.',
       );
       return;
@@ -813,18 +810,17 @@ class ToolsController extends GetxController {
           .replaceAll(':', '-')
           .replaceAll('.', '-');
       final suffix = areaNumber == null ? 'fullscreen' : 'area-$areaNumber';
-      final outputPath =
-          path.join(outputDirectory.path, 'rein-player-$suffix-$timestamp.png');
-      final savedPath = await _channel.invokeMethod<String>(
-        'captureScreen',
-        {
-          'outputPath': outputPath,
-          'x': x ?? 0,
-          'y': y ?? 0,
-          'width': width ?? 0,
-          'height': height ?? 0,
-        },
+      final outputPath = path.join(
+        outputDirectory.path,
+        'rein-player-$suffix-$timestamp.png',
       );
+      final savedPath = await _channel.invokeMethod<String>('captureScreen', {
+        'outputPath': outputPath,
+        'x': x ?? 0,
+        'y': y ?? 0,
+        'width': width ?? 0,
+        'height': height ?? 0,
+      });
       if (savedPath == null || savedPath.isEmpty) {
         throw StateError('The screen capture backend returned no file path.');
       }
@@ -846,20 +842,18 @@ class ToolsController extends GetxController {
   }
 
   Future<Uint8List> _captureScreenshotBytes() async {
-    final temporaryDirectory =
-        await Directory.systemTemp.createTemp('rein-player-capture-');
+    final temporaryDirectory = await Directory.systemTemp.createTemp(
+      'rein-player-capture-',
+    );
     try {
       final outputPath = path.join(temporaryDirectory.path, 'screen.png');
-      final savedPath = await _channel.invokeMethod<String>(
-        'captureScreen',
-        {
-          'outputPath': outputPath,
-          'x': 0,
-          'y': 0,
-          'width': 0,
-          'height': 0,
-        },
-      );
+      final savedPath = await _channel.invokeMethod<String>('captureScreen', {
+        'outputPath': outputPath,
+        'x': 0,
+        'y': 0,
+        'width': 0,
+        'height': 0,
+      });
       if (savedPath == null || savedPath.isEmpty) {
         throw StateError('The screen capture backend returned no file path.');
       }

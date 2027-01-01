@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 env:
-  FLUTTER_VERSION: ${{ github.event.inputs.flutter_version || '3.50.4' }}
-  FLUTTER_CHANNEL: ${{ github.event.inputs.flutter_channel || 'stable' }}
+  FLUTTER_VERSION: ${{ github.event.inputs.flutter_version || '3.52.0-0.2.pre' }}
+  FLUTTER_CHANNEL: ${{ github.event.inputs.flutter_channel || 'master' }}
 
 jobs:
   build-linux:
@@ -27,7 +27,7 @@ jobs:
       - name: Install flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
+          channel: "master"
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
@@ -155,40 +155,40 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Install AppImage dependencies
+        run: sudo apt-get update && sudo apt-get install -y libfuse2 fuse
+
       - name: Download app archive
         uses: actions/download-artifact@v4.1.7
         with:
           name: reinplayer_linux_amd64_portable
 
-      - name: uncompress app archive
+      - name: Uncompress app archive
         run: |
           mkdir -p build/linux/x64/release/bundle
           tar -C build/linux/x64/release/bundle -xvf reinplayer_linux_amd64_portable.tar.gz
 
-      - name: Prepare snap build
-        run: ./dist/build.sh snap
+      - name: Create .AppImage package
+        run: ./dist/build.sh appimage
 
-      - name: Build .snap
-        uses: snapcore/action-build@v1
-        id: build-snap
-        with:
-          path: dist/snap
-
-      - name: copy snap
+      - name: Get version
+        id: get_version
         run: |
-          cp ${{ steps.build-snap.outputs.snap }} reinplayer_linux_amd64.snap
-      - name: Upload snap
+          VERSION=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | sed 's/+.*//' | tr -d '"')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
         with:
-          name: reinplayer-snap
-          path: reinplayer_linux_amd64.snap
+          name: reinplayer_linux_amd64_appimage
+          path: build/ReinPlayer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
 
-      - name: Upload linux snap
+      - name: Upload AppImage release asset
         uses: svenstaro/upload-release-action@v2
         if: startsWith(github.ref, 'refs/tags/v')
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: ${{ steps.build-snap.outputs.snap }}
-          asset_name: reinplayer_linux_amd64.snap
-          tag: ${{ github.ref }}
+          file: build/ReinPlayer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+          asset_name: ReinPlayer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+          tag: ${{ github.ref_name }}
           overwrite: true

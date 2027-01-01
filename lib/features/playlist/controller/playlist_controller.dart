@@ -1,5 +1,5 @@
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
@@ -9,7 +9,7 @@ import 'package:rein_player/features/playlist/models/album.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 
 import '../views/add_playlist_modal.dart';
 
@@ -62,13 +62,12 @@ class PlaylistController extends GetxController {
   }
 
   Future<void> pickExternalPlaylist() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['m3u', 'm3u8', 'pls'],
-      allowMultiple: false,
     );
-    if (result == null || result.files.single.path == null) return;
-    externalSource.value = result.files.single.path!;
+    if (result.single.path == null) return;
+    externalSource.value = result.single.path!;
     externalSourceController.text = externalSource.value;
   }
 
@@ -85,8 +84,9 @@ class PlaylistController extends GetxController {
 
     if (wasOpened) {
       // Closing playlist - subtract playlist width
-      await windowManager.setSize(Size(
-          currentSize.width - playlistWindowWidth.value, currentSize.height));
+      await windowManager.setSize(
+        Size(currentSize.width - playlistWindowWidth.value, currentSize.height),
+      );
     } else {
       // Opening playlist - add playlist width
       final newWidth = currentSize.width + playlistWindowWidth.value;
@@ -157,7 +157,7 @@ class PlaylistController extends GetxController {
   }
 
   Future<void> pickFolder() async {
-    String? folderPath = await FilePicker.platform.getDirectoryPath();
+    String? folderPath = await FilePicker.getDirectoryPath();
     selectedFolderPath.value = folderPath ?? "";
   }
 
@@ -194,8 +194,9 @@ class PlaylistController extends GetxController {
     if ((type == AlbumType.internalPlaylist ||
             type == AlbumType.localFileNavigator) &&
         (folderPath.isEmpty ||
-            AlbumController.to.albums
-                .any((album) => album.location == folderPath))) {
+            AlbumController.to.albums.any(
+              (album) => album.location == folderPath,
+            ))) {
       RpSnackbar.error(message: LocaleKeys.snackFillAllFields.tr);
       return;
     }
@@ -237,7 +238,8 @@ class PlaylistController extends GetxController {
     final album = Album(
       id: albumId.isEmpty ? null : albumId,
       name: name.trim(),
-      location: (type == AlbumType.internalPlaylist ||
+      location:
+          (type == AlbumType.internalPlaylist ||
               type == AlbumType.localFileNavigator)
           ? folderPath
           : '',
@@ -300,8 +302,9 @@ class PlaylistController extends GetxController {
     }
     AlbumController.to.albums.add(album);
     await AlbumController.to.dumpAllAlbumsToStorage();
-    await AlbumController.to
-        .updateSelectedAlbumIndex(AlbumController.to.albums.length - 1);
+    await AlbumController.to.updateSelectedAlbumIndex(
+      AlbumController.to.albums.length - 1,
+    );
     clearForm();
     Get.back(result: openRemoteNavigator ? true : null);
   }
@@ -313,8 +316,9 @@ class PlaylistController extends GetxController {
       return;
     }
 
-    if (AlbumController.to.albums
-        .any((album) => album.location == selectedFolderPath.value)) {
+    if (AlbumController.to.albums.any(
+      (album) => album.location == selectedFolderPath.value,
+    )) {
       RpSnackbar.warning(
         title: LocaleKeys.snackAlreadyAdded.tr,
         message: LocaleKeys.snackAlreadyAddedMsg.tr,
@@ -331,8 +335,9 @@ class PlaylistController extends GetxController {
 
     /// dump list to local storage
     AlbumController.to.dumpAllAlbumsToStorage();
-    await AlbumController.to
-        .updateSelectedAlbumIndex(AlbumController.to.albums.length - 1);
+    await AlbumController.to.updateSelectedAlbumIndex(
+      AlbumController.to.albums.length - 1,
+    );
     clearForm();
     Get.back();
 

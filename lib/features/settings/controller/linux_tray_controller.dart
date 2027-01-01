@@ -12,7 +12,7 @@ import 'package:rein_player/features/playback/controller/video_and_controls_cont
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:tray_manager/tray_manager.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 
 class LinuxTrayController extends GetxController {
   static LinuxTrayController get to => Get.find();
@@ -57,7 +57,8 @@ class LinuxTrayController extends GetxController {
       menu?.dispose();
       trayImage?.dispose();
       throw StateError(
-          'The tray menu or application icon could not be loaded.');
+        'The tray menu or application icon could not be loaded.',
+      );
     }
 
     try {
@@ -104,10 +105,7 @@ class LinuxTrayController extends GetxController {
   }
 
   void _addMenuItem(Menu menu, String label, Future<void> Function() action) {
-    final item = MenuItem.createWithLabelAndType(
-      label,
-      MenuItemType.normal,
-    );
+    final item = MenuItem.createWithLabelAndType(label, MenuItemType.normal);
     if (item == null) {
       throw StateError('The desktop could not create a tray menu item.');
     }

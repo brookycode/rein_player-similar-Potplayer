@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -20,13 +20,14 @@ void main() {
   late Directory storageDirectory;
 
   setUpAll(() async {
-    storageDirectory =
-        await Directory.systemTemp.createTemp('rein-player-native-tests-');
+    storageDirectory = await Directory.systemTemp.createTemp(
+      'rein-player-native-tests-',
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      pathProviderChannel,
-      (_) async => storageDirectory.path,
-    );
+          pathProviderChannel,
+          (_) async => storageDirectory.path,
+        );
     await GetStorage.init();
   });
 
@@ -34,25 +35,25 @@ void main() {
     calls.clear();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return switch (call.method) {
-        'initialize' => 17,
-        'captureVideoFrame' => '/tmp/frame.png',
-        'startV4l2Timeshift' => 'file:///tmp/playlist.m3u8',
-        'getV4l2TimeshiftError' => '',
-        'getState' => {
-            'isPlaying': true,
-            'completed': false,
-            'position': 5.25,
-            'duration': 120.0,
-            'error': '',
-          },
-        'listAudioOutputDevices' => [
-            {'id': 'alsa:device-1', 'name': 'Built-in Audio'},
-          ],
-        _ => true,
-      };
-    });
+          calls.add(call);
+          return switch (call.method) {
+            'initialize' => 17,
+            'captureVideoFrame' => '/tmp/frame.png',
+            'startV4l2Timeshift' => 'file:///tmp/playlist.m3u8',
+            'getV4l2TimeshiftError' => '',
+            'getState' => {
+              'isPlaying': true,
+              'completed': false,
+              'position': 5.25,
+              'duration': 120.0,
+              'error': '',
+            },
+            'listAudioOutputDevices' => [
+              {'id': 'alsa:device-1', 'name': 'Built-in Audio'},
+            ],
+            _ => true,
+          };
+        });
   });
 
   tearDown(() async {
@@ -71,33 +72,32 @@ void main() {
         .setMockMethodCallHandler(pathProviderChannel, null);
   });
 
-  test('opens selected native backend and reflects texture and playback state',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.setBackend(PlaybackBackendKind.gstreamer);
-    await controller.open('/tmp/video.mp4');
+  test(
+    'opens selected native backend and reflects texture and playback state',
+    () async {
+      final controller = NativePlaybackBackendController();
+      await controller.setBackend(PlaybackBackendKind.gstreamer);
+      await controller.open('/tmp/video.mp4');
 
-    expect(controller.textureId.value, 17);
-    expect(controller.isPlaying.value, isTrue);
-    expect(controller.position.value, const Duration(milliseconds: 5250));
-    expect(controller.duration.value, const Duration(seconds: 120));
-    expect(
-      calls.map((call) => call.method),
-      containsAll(['initialize', 'setBackend', 'open', 'getState']),
-    );
-    expect(
-      calls.firstWhere((call) => call.method == 'open').arguments,
-      {'location': '/tmp/video.mp4'},
-    );
+      expect(controller.textureId.value, 17);
+      expect(controller.isPlaying.value, isTrue);
+      expect(controller.position.value, const Duration(milliseconds: 5250));
+      expect(controller.duration.value, const Duration(seconds: 120));
+      expect(
+        calls.map((call) => call.method),
+        containsAll(['initialize', 'setBackend', 'open', 'getState']),
+      );
+      expect(calls.firstWhere((call) => call.method == 'open').arguments, {
+        'location': '/tmp/video.mp4',
+      });
 
-    controller.onClose();
-  });
+      controller.onClose();
+    },
+  );
 
   test('loads an external subtitle on a native Linux backend', () async {
     final subtitleFile = File('${storageDirectory.path}/native-subtitle.srt');
-    await subtitleFile.writeAsString(
-      '1\n00:00:01,000 --> 00:00:02,000\nHello',
-    );
+    await subtitleFile.writeAsString('1\n00:00:01,000 --> 00:00:02,000\nHello');
     final controller = NativePlaybackBackendController();
     await controller.setBackend(PlaybackBackendKind.gstreamer);
     await controller.open('/tmp/video.mp4');
@@ -113,32 +113,31 @@ void main() {
     await subtitleFile.delete();
   }, skip: !Platform.isLinux);
 
-  test('passes Linux live capture rate and smoothing settings to native code',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.open(
-      '',
-      sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
-    );
+  test(
+    'passes Linux live capture rate and smoothing settings to native code',
+    () async {
+      final controller = NativePlaybackBackendController();
+      await controller.open(
+        '',
+        sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+      );
 
-    expect(
-      calls.firstWhere((call) => call.method == 'open').arguments,
-      {
+      expect(calls.firstWhere((call) => call.method == 'open').arguments, {
         'location': '',
         'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
         'captureFrameRate': 30,
         'captureSmoothingSigma': 0.0,
         'captureIncludeCursor': true,
         'captureSplit': false,
-      },
-    );
-    controller.onClose();
-  }, skip: !Platform.isLinux);
+      });
+      controller.onClose();
+    },
+    skip: !Platform.isLinux,
+  );
 
-  testWidgets(
-      'passes saved areas and layout settings for Linux live PIP '
+  testWidgets('passes saved areas and layout settings for Linux live PIP '
       'capture', (tester) async {
-    await tester.pumpWidget(const GetMaterialApp(home: SizedBox.shrink()));
+    await tester.pumpWidget(const MaterialApp(home: SizedBox.shrink()));
     final settingsController = Get.put(SettingsController());
     await tester.pump();
     settingsController.settings = Settings(
@@ -162,30 +161,27 @@ void main() {
       sourceDevice: LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
     );
 
-    expect(
-      calls.firstWhere((call) => call.method == 'open').arguments,
-      {
-        'location': 'screen-capture://desktop-pip',
-        'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
-        'captureFrameRate': Settings.defaultLiveScreenCaptureFrameRate,
-        'captureSmoothingSigma': 0.0,
-        'capturePip': true,
-        'captureArea1X': 10,
-        'captureArea1Y': 20,
-        'captureArea1Width': 320,
-        'captureArea1Height': 180,
-        'captureArea2X': 40,
-        'captureArea2Y': 60,
-        'captureArea2Width': 160,
-        'captureArea2Height': 90,
-        'capturePipPrimaryArea': 2,
-        'capturePipSizePercent': 35,
-        'capturePipHorizontalPosition': 75,
-        'capturePipVerticalPosition': 25,
-        'captureIncludeCursor': true,
-        'captureSplit': true,
-      },
-    );
+    expect(calls.firstWhere((call) => call.method == 'open').arguments, {
+      'location': 'screen-capture://desktop-pip',
+      'sourceDevice': LinuxMediaInputLocations.liveScreenCaptureSourceDevice,
+      'captureFrameRate': Settings.defaultLiveScreenCaptureFrameRate,
+      'captureSmoothingSigma': 0.0,
+      'capturePip': true,
+      'captureArea1X': 10,
+      'captureArea1Y': 20,
+      'captureArea1Width': 320,
+      'captureArea1Height': 180,
+      'captureArea2X': 40,
+      'captureArea2Y': 60,
+      'captureArea2Width': 160,
+      'captureArea2Height': 90,
+      'capturePipPrimaryArea': 2,
+      'capturePipSizePercent': 35,
+      'capturePipHorizontalPosition': 75,
+      'capturePipVerticalPosition': 25,
+      'captureIncludeCursor': true,
+      'captureSplit': true,
+    });
     controller.onClose();
   }, skip: !Platform.isLinux);
 
@@ -202,10 +198,7 @@ void main() {
     expect(error, isEmpty);
     expect(
       calls.firstWhere((call) => call.method == 'startV4l2Timeshift').arguments,
-      {
-        'devicePath': '/dev/video2',
-        'audioCaptureDevice': 'alsa_input.test',
-      },
+      {'devicePath': '/dev/video2', 'audioCaptureDevice': 'alsa_input.test'},
     );
     expect(calls.map((call) => call.method), contains('stopV4l2Timeshift'));
     controller.onClose();
@@ -231,8 +224,9 @@ void main() {
     final controller = NativePlaybackBackendController();
     await controller.setBackend(PlaybackBackendKind.gstreamer);
 
-    final devices =
-        await controller.listAudioOutputDevices(PlaybackBackendKind.gstreamer);
+    final devices = await controller.listAudioOutputDevices(
+      PlaybackBackendKind.gstreamer,
+    );
     await controller.setAudioOutputDevice(
       backend: PlaybackBackendKind.gstreamer,
       deviceId: devices.single.id,
@@ -268,9 +262,7 @@ void main() {
   test('selects a GStreamer GLSL shader before playback starts', () async {
     final controller = NativePlaybackBackendController();
     await controller.setBackend(PlaybackBackendKind.gstreamer);
-    await controller.selectGStreamerVideoShader(
-      GStreamerVideoShader.grayscale,
-    );
+    await controller.selectGStreamerVideoShader(GStreamerVideoShader.grayscale);
 
     expect(
       calls.firstWhere((call) => call.method == 'setVideoShader').arguments,
@@ -279,27 +271,29 @@ void main() {
     controller.onClose();
   });
 
-  test('sends a bounded custom GStreamer fragment shader to native code',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.setBackend(PlaybackBackendKind.gstreamer);
-    await controller.selectGStreamerCustomShader(
-      'void main() { gl_FragColor = vec4(1.0); }',
-    );
+  test(
+    'sends a bounded custom GStreamer fragment shader to native code',
+    () async {
+      final controller = NativePlaybackBackendController();
+      await controller.setBackend(PlaybackBackendKind.gstreamer);
+      await controller.selectGStreamerCustomShader(
+        'void main() { gl_FragColor = vec4(1.0); }',
+      );
 
-    expect(
-      calls.lastWhere((call) => call.method == 'setVideoShader').arguments,
-      {
-        'shader': 'custom',
-        'fragment': 'void main() { gl_FragColor = vec4(1.0); }',
-      },
-    );
-    await expectLater(
-      controller.selectGStreamerCustomShader(''),
-      throwsArgumentError,
-    );
-    controller.onClose();
-  });
+      expect(
+        calls.lastWhere((call) => call.method == 'setVideoShader').arguments,
+        {
+          'shader': 'custom',
+          'fragment': 'void main() { gl_FragColor = vec4(1.0); }',
+        },
+      );
+      await expectLater(
+        controller.selectGStreamerCustomShader(''),
+        throwsArgumentError,
+      );
+      controller.onClose();
+    },
+  );
 
   test('sends an ordered GStreamer GLSL stack to native code', () async {
     final controller = NativePlaybackBackendController();
@@ -321,106 +315,104 @@ void main() {
     controller.onClose();
   });
 
-  test('sends and clears an ordered GStreamer post-resize shader stack',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.setBackend(PlaybackBackendKind.gstreamer);
-    const fragments = [
-      'void main() { gl_FragColor = vec4(0.5); }',
-      'void main() { gl_FragColor = vec4(1.0); }',
-    ];
+  test(
+    'sends and clears an ordered GStreamer post-resize shader stack',
+    () async {
+      final controller = NativePlaybackBackendController();
+      await controller.setBackend(PlaybackBackendKind.gstreamer);
+      const fragments = [
+        'void main() { gl_FragColor = vec4(0.5); }',
+        'void main() { gl_FragColor = vec4(1.0); }',
+      ];
 
-    await controller.selectGStreamerPostResizeShaderStack(fragments);
-    expect(
-      calls
-          .lastWhere(
-            (call) => call.method == 'setVideoShaderStack',
-          )
-          .arguments,
-      {'fragments': fragments, 'stage': 'postResize'},
-    );
+      await controller.selectGStreamerPostResizeShaderStack(fragments);
+      expect(
+        calls
+            .lastWhere((call) => call.method == 'setVideoShaderStack')
+            .arguments,
+        {'fragments': fragments, 'stage': 'postResize'},
+      );
 
-    await controller.selectGStreamerPostResizeShaderStack(const []);
-    expect(
-      calls
-          .lastWhere(
-            (call) => call.method == 'setVideoShaderStack',
-          )
-          .arguments,
-      {'fragments': <String>[], 'stage': 'postResize'},
-    );
-    await expectLater(
-      controller.selectGStreamerPostResizeShaderStack(
-        List.filled(17, fragments.first),
-      ),
-      throwsArgumentError,
-    );
-    await expectLater(
-      controller.selectGStreamerPostResizeShaderStack(['']),
-      throwsArgumentError,
-    );
-    controller.onClose();
-  });
+      await controller.selectGStreamerPostResizeShaderStack(const []);
+      expect(
+        calls
+            .lastWhere((call) => call.method == 'setVideoShaderStack')
+            .arguments,
+        {'fragments': <String>[], 'stage': 'postResize'},
+      );
+      await expectLater(
+        controller.selectGStreamerPostResizeShaderStack(
+          List.filled(17, fragments.first),
+        ),
+        throwsArgumentError,
+      );
+      await expectLater(
+        controller.selectGStreamerPostResizeShaderStack(['']),
+        throwsArgumentError,
+      );
+      controller.onClose();
+    },
+  );
 
-  test('sends GStreamer geometry and deinterlace settings to native backend',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.setBackend(PlaybackBackendKind.gstreamer);
-    await controller.setVideoTransform(
-      transform: VideoTransform.rotate90,
-      cropAspect: VideoCropAspect.ratio185x100,
-      cropLeft: 1,
-      cropRight: 2,
-      cropTop: 3,
-      cropBottom: 4,
-      bottomMarginPercent: 15,
-      deinterlaceEnabled: true,
-    );
+  test(
+    'sends GStreamer geometry and deinterlace settings to native backend',
+    () async {
+      final controller = NativePlaybackBackendController();
+      await controller.setBackend(PlaybackBackendKind.gstreamer);
+      await controller.setVideoTransform(
+        transform: VideoTransform.rotate90,
+        cropAspect: VideoCropAspect.ratio185x100,
+        cropLeft: 1,
+        cropRight: 2,
+        cropTop: 3,
+        cropBottom: 4,
+        bottomMarginPercent: 15,
+        deinterlaceEnabled: true,
+      );
 
-    expect(
-      calls.lastWhere((call) => call.method == 'setVideoTransform').arguments,
-      {
-        'transform': 'rotate90',
-        'cropAspect': 'ratio185x100',
-        'cropLeft': 1,
-        'cropRight': 2,
-        'cropTop': 3,
-        'cropBottom': 4,
-        'bottomMarginPercent': 15,
-        'deinterlace': true,
-      },
-    );
-    controller.onClose();
-  });
+      expect(
+        calls.lastWhere((call) => call.method == 'setVideoTransform').arguments,
+        {
+          'transform': 'rotate90',
+          'cropAspect': 'ratio185x100',
+          'cropLeft': 1,
+          'cropRight': 2,
+          'cropTop': 3,
+          'cropBottom': 4,
+          'bottomMarginPercent': 15,
+          'deinterlace': true,
+        },
+      );
+      controller.onClose();
+    },
+  );
 
-  test('sends native video resize settings and validates target dimensions',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.setBackend(PlaybackBackendKind.gstreamer);
-    await controller.setVideoResize(
-      condition: VideoResizeCondition.largerThanTarget,
-      width: 1920,
-      height: 1080,
-    );
+  test(
+    'sends native video resize settings and validates target dimensions',
+    () async {
+      final controller = NativePlaybackBackendController();
+      await controller.setBackend(PlaybackBackendKind.gstreamer);
+      await controller.setVideoResize(
+        condition: VideoResizeCondition.largerThanTarget,
+        width: 1920,
+        height: 1080,
+      );
 
-    expect(
-      calls.lastWhere((call) => call.method == 'setVideoResize').arguments,
-      {
-        'condition': 'largerThanTarget',
-        'width': 1920,
-        'height': 1080,
-      },
-    );
-    await expectLater(
-      controller.setVideoResize(
-        condition: VideoResizeCondition.always,
-        width: 1,
-        height: 720,
-      ),
-      throwsRangeError,
-    );
-    controller.onClose();
-  });
+      expect(
+        calls.lastWhere((call) => call.method == 'setVideoResize').arguments,
+        {'condition': 'largerThanTarget', 'width': 1920, 'height': 1080},
+      );
+      await expectLater(
+        controller.setVideoResize(
+          condition: VideoResizeCondition.always,
+          width: 1,
+          height: 720,
+        ),
+        throwsRangeError,
+      );
+      controller.onClose();
+    },
+  );
 
   test('routes video resize settings to VLC', () async {
     final controller = NativePlaybackBackendController();
@@ -433,11 +425,7 @@ void main() {
 
     expect(
       calls.lastWhere((call) => call.method == 'setVideoResize').arguments,
-      {
-        'condition': 'always',
-        'width': 1280,
-        'height': 720,
-      },
+      {'condition': 'always', 'width': 1280, 'height': 720},
     );
     controller.onClose();
   });
@@ -452,9 +440,13 @@ void main() {
       {'gamma': 1.5, 'sigma': -2.0},
     );
     await expectLater(
-        controller.setVideoEffects(gamma: 5, sigma: 0), throwsArgumentError);
+      controller.setVideoEffects(gamma: 5, sigma: 0),
+      throwsArgumentError,
+    );
     await expectLater(
-        controller.setVideoEffects(gamma: 1, sigma: 21), throwsArgumentError);
+      controller.setVideoEffects(gamma: 1, sigma: 21),
+      throwsArgumentError,
+    );
     controller.onClose();
   });
 
@@ -479,44 +471,39 @@ void main() {
     await controller.open('/tmp/video.mp4');
     await controller.setRate(1.5);
 
-    expect(
-      calls.firstWhere((call) => call.method == 'setRate').arguments,
-      {'rate': 1.5},
-    );
-
-    controller.onClose();
-  });
-
-  test('captures the current frame through the selected native backend',
-      () async {
-    final controller = NativePlaybackBackendController();
-    await controller.setBackend(PlaybackBackendKind.gstreamer);
-    await controller.open('/tmp/video.mp4');
-    await controller.captureVideoFrame('/tmp/frame.png');
-
-    expect(
-      calls.firstWhere((call) => call.method == 'captureVideoFrame').arguments,
-      {'outputPath': '/tmp/frame.png'},
-    );
+    expect(calls.firstWhere((call) => call.method == 'setRate').arguments, {
+      'rate': 1.5,
+    });
 
     controller.onClose();
   });
 
   test(
-    'moves files to Trash through the Linux native handler',
+    'captures the current frame through the selected native backend',
     () async {
       final controller = NativePlaybackBackendController();
-      await controller.moveToTrash('/tmp/test-video.mp4');
+      await controller.setBackend(PlaybackBackendKind.gstreamer);
+      await controller.open('/tmp/video.mp4');
+      await controller.captureVideoFrame('/tmp/frame.png');
 
       expect(
-        calls.map((call) => call.method),
-        contains('moveToTrash'),
+        calls
+            .firstWhere((call) => call.method == 'captureVideoFrame')
+            .arguments,
+        {'outputPath': '/tmp/frame.png'},
       );
-      expect(
-        calls.firstWhere((call) => call.method == 'moveToTrash').arguments,
-        {'location': '/tmp/test-video.mp4'},
-      );
+
+      controller.onClose();
     },
-    skip: !Platform.isLinux,
   );
+
+  test('moves files to Trash through the Linux native handler', () async {
+    final controller = NativePlaybackBackendController();
+    await controller.moveToTrash('/tmp/test-video.mp4');
+
+    expect(calls.map((call) => call.method), contains('moveToTrash'));
+    expect(calls.firstWhere((call) => call.method == 'moveToTrash').arguments, {
+      'location': '/tmp/test-video.mp4',
+    });
+  }, skip: !Platform.isLinux);
 }

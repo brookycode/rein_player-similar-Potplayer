@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -85,9 +85,8 @@ class LinuxDiscSettingsDialog {
                       style: const TextStyle(color: RpColors.white),
                     ),
                     value: selectMainBluRayPlaylist,
-                    onChanged: (enabled) => setState(
-                      () => selectMainBluRayPlaylist = enabled,
-                    ),
+                    onChanged: (enabled) =>
+                        setState(() => selectMainBluRayPlaylist = enabled),
                   ),
                   Text(
                     LocaleKeys.linuxDiscSelectMainBluRayPlaylistHelp.tr,
@@ -101,9 +100,8 @@ class LinuxDiscSettingsDialog {
                       style: const TextStyle(color: RpColors.white),
                     ),
                     value: promptForBluRayPlaylist,
-                    onChanged: (enabled) => setState(
-                      () => promptForBluRayPlaylist = enabled,
-                    ),
+                    onChanged: (enabled) =>
+                        setState(() => promptForBluRayPlaylist = enabled),
                   ),
                   Text(
                     LocaleKeys.linuxDiscPromptForBluRayPlaylistHelp.tr,

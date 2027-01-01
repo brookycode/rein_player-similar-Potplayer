@@ -12,7 +12,7 @@ import 'package:rein_player/features/playback/controller/video_and_controls_cont
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 
 class LinuxMprisController extends GetxController {
   static LinuxMprisController get to => Get.find();
@@ -96,8 +96,9 @@ class LinuxMprisController extends GetxController {
     try {
       await setEnabled(true);
     } on Exception catch (error) {
-      DeveloperLogController.to
-          .log('Could not start MPRIS integration: $error');
+      DeveloperLogController.to.log(
+        'Could not start MPRIS integration: $error',
+      );
       await SettingsController.to.updateWindowPlaybackPreferences(
         systemMediaControlsEnabled: false,
       );
@@ -158,14 +159,14 @@ class _MprisPlayerObject extends DBusObject {
   }
 
   Map<String, DBusValue> _rootProperties() => {
-        'CanQuit': const DBusBoolean(false),
-        'CanRaise': const DBusBoolean(true),
-        'HasTrackList': const DBusBoolean(false),
-        'Identity': const DBusString('Rein Player'),
-        'DesktopEntry': const DBusString('reinplayer'),
-        'SupportedUriSchemes': DBusArray.string(['file', 'http', 'https']),
-        'SupportedMimeTypes': DBusArray.string(const []),
-      };
+    'CanQuit': const DBusBoolean(false),
+    'CanRaise': const DBusBoolean(true),
+    'HasTrackList': const DBusBoolean(false),
+    'Identity': const DBusString('Rein Player'),
+    'DesktopEntry': const DBusString('reinplayer'),
+    'SupportedUriSchemes': DBusArray.string(['file', 'http', 'https']),
+    'SupportedMimeTypes': DBusArray.string(const []),
+  };
 
   Map<String, DBusValue> _playerProperties() {
     final hasMedia = _video.currentVideo.value != null;
@@ -174,18 +175,18 @@ class _MprisPlayerObject extends DBusObject {
         !hasMedia
             ? 'Stopped'
             : _video.isVideoCompleted.value
-                ? 'Stopped'
-                : _video.isVideoPlaying.value
-                    ? 'Playing'
-                    : 'Paused',
+            ? 'Stopped'
+            : _video.isVideoPlaying.value
+            ? 'Playing'
+            : 'Paused',
       ),
       'LoopStatus': DBusString(
         SettingsController.to.settings.playbackRepeatMode.name == 'off'
             ? 'None'
             : SettingsController.to.settings.playbackRepeatMode.name ==
-                    'currentItem'
-                ? 'Track'
-                : 'Playlist',
+                  'currentItem'
+            ? 'Track'
+            : 'Playlist',
       ),
       'Rate': DBusDouble(
         Get.isRegistered<PlaybackSpeedController>()
@@ -199,9 +200,7 @@ class _MprisPlayerObject extends DBusObject {
             ? VolumeController.to.currentVolume.value
             : 1,
       ),
-      'Position': DBusInt64(
-        _controls.videoPosition.value?.inMicroseconds ?? 0,
-      ),
+      'Position': DBusInt64(_controls.videoPosition.value?.inMicroseconds ?? 0),
       'MinimumRate': const DBusDouble(0.25),
       'MaximumRate': const DBusDouble(2),
       'CanGoNext': DBusBoolean(hasMedia),
@@ -215,107 +214,104 @@ class _MprisPlayerObject extends DBusObject {
 
   @override
   List<DBusIntrospectInterface> introspect() => [
-        DBusIntrospectInterface(
-          rootInterface,
-          methods: [
-            DBusIntrospectMethod('Raise'),
-            DBusIntrospectMethod('Quit'),
-          ],
-          properties: [
-            for (final entry in _rootProperties().entries)
-              DBusIntrospectProperty(
-                entry.key,
-                entry.value.signature,
-                access: const {
+    DBusIntrospectInterface(
+      rootInterface,
+      methods: [DBusIntrospectMethod('Raise'), DBusIntrospectMethod('Quit')],
+      properties: [
+        for (final entry in _rootProperties().entries)
+          DBusIntrospectProperty(
+            entry.key,
+            entry.value.signature,
+            access:
+                const {
                   'LoopStatus',
                   'Rate',
                   'Shuffle',
                   'Volume',
                 }.contains(entry.key)
-                    ? DBusPropertyAccess.readwrite
-                    : DBusPropertyAccess.read,
-              ),
+                ? DBusPropertyAccess.readwrite
+                : DBusPropertyAccess.read,
+          ),
+      ],
+    ),
+    DBusIntrospectInterface(
+      playerInterface,
+      methods: [
+        DBusIntrospectMethod('Next'),
+        DBusIntrospectMethod('Previous'),
+        DBusIntrospectMethod('Pause'),
+        DBusIntrospectMethod('PlayPause'),
+        DBusIntrospectMethod('Stop'),
+        DBusIntrospectMethod('Play'),
+        DBusIntrospectMethod(
+          'Seek',
+          args: [
+            DBusIntrospectArgument(
+              DBusSignature('x'),
+              DBusArgumentDirection.in_,
+              name: 'Offset',
+            ),
           ],
         ),
-        DBusIntrospectInterface(
-          playerInterface,
-          methods: [
-            DBusIntrospectMethod('Next'),
-            DBusIntrospectMethod('Previous'),
-            DBusIntrospectMethod('Pause'),
-            DBusIntrospectMethod('PlayPause'),
-            DBusIntrospectMethod('Stop'),
-            DBusIntrospectMethod('Play'),
-            DBusIntrospectMethod(
-              'Seek',
-              args: [
-                DBusIntrospectArgument(
-                  DBusSignature('x'),
-                  DBusArgumentDirection.in_,
-                  name: 'Offset',
-                ),
-              ],
+        DBusIntrospectMethod(
+          'SetPosition',
+          args: [
+            DBusIntrospectArgument(
+              DBusSignature('o'),
+              DBusArgumentDirection.in_,
+              name: 'TrackId',
             ),
-            DBusIntrospectMethod(
-              'SetPosition',
-              args: [
-                DBusIntrospectArgument(
-                  DBusSignature('o'),
-                  DBusArgumentDirection.in_,
-                  name: 'TrackId',
-                ),
-                DBusIntrospectArgument(
-                  DBusSignature('x'),
-                  DBusArgumentDirection.in_,
-                  name: 'Position',
-                ),
-              ],
-            ),
-            DBusIntrospectMethod(
-              'OpenUri',
-              args: [
-                DBusIntrospectArgument(
-                  DBusSignature('s'),
-                  DBusArgumentDirection.in_,
-                  name: 'Uri',
-                ),
-              ],
+            DBusIntrospectArgument(
+              DBusSignature('x'),
+              DBusArgumentDirection.in_,
+              name: 'Position',
             ),
           ],
-          signals: [
-            DBusIntrospectSignal(
-              'Seeked',
-              args: [
-                DBusIntrospectArgument(
-                  DBusSignature('x'),
-                  DBusArgumentDirection.out,
-                  name: 'Position',
-                ),
-              ],
+        ),
+        DBusIntrospectMethod(
+          'OpenUri',
+          args: [
+            DBusIntrospectArgument(
+              DBusSignature('s'),
+              DBusArgumentDirection.in_,
+              name: 'Uri',
             ),
           ],
-          properties: [
-            for (final entry in _playerProperties().entries)
-              DBusIntrospectProperty(
-                entry.key,
-                entry.value.signature,
-                access: const {
+        ),
+      ],
+      signals: [
+        DBusIntrospectSignal(
+          'Seeked',
+          args: [
+            DBusIntrospectArgument(
+              DBusSignature('x'),
+              DBusArgumentDirection.out,
+              name: 'Position',
+            ),
+          ],
+        ),
+      ],
+      properties: [
+        for (final entry in _playerProperties().entries)
+          DBusIntrospectProperty(
+            entry.key,
+            entry.value.signature,
+            access:
+                const {
                   'LoopStatus',
                   'Rate',
                   'Shuffle',
                   'Volume',
                 }.contains(entry.key)
-                    ? DBusPropertyAccess.readwrite
-                    : DBusPropertyAccess.read,
-              ),
-          ],
-        ),
-      ];
+                ? DBusPropertyAccess.readwrite
+                : DBusPropertyAccess.read,
+          ),
+      ],
+    ),
+  ];
 
   @override
-  Future<DBusMethodResponse> handleMethodCall(
-    DBusMethodCall methodCall,
-  ) async {
+  Future<DBusMethodResponse> handleMethodCall(DBusMethodCall methodCall) async {
     try {
       if (methodCall.interface == rootInterface) {
         if (methodCall.name == 'Raise') {
@@ -501,10 +497,7 @@ class _MprisPlayerObject extends DBusObject {
   }
 
   @override
-  Future<DBusMethodResponse> getProperty(
-    String interface,
-    String name,
-  ) async {
+  Future<DBusMethodResponse> getProperty(String interface, String name) async {
     final properties = switch (interface) {
       rootInterface => _rootProperties(),
       playerInterface => _playerProperties(),

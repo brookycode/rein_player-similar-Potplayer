@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -38,8 +38,9 @@ class LinuxMediaInputDialog {
       devices = await LinuxVideoDevice.list(tunersOnly: analogTuner);
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.linuxDeviceControlsUnavailable
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.linuxDeviceControlsUnavailable.trParams({
+          'error': error.toString(),
+        }),
       );
       return;
     }
@@ -93,9 +94,9 @@ class LinuxMediaInputDialog {
                                 style: const TextStyle(color: RpColors.white),
                               ),
                               subtitle: Text(
-                                LocaleKeys.linuxDeviceDriver.trParams(
-                                  {'driver': device.driver},
-                                ),
+                                LocaleKeys.linuxDeviceDriver.trParams({
+                                  'driver': device.driver,
+                                }),
                               ),
                             ),
                           )
@@ -147,8 +148,9 @@ class LinuxMediaInputDialog {
                         }
                       } catch (error) {
                         RpSnackbar.error(
-                          message: LocaleKeys.linuxMediaInputFailed
-                              .trParams({'error': error.toString()}),
+                          message: LocaleKeys.linuxMediaInputFailed.trParams({
+                            'error': error.toString(),
+                          }),
                         );
                       }
                     },
@@ -198,9 +200,9 @@ class LinuxMediaInputDialog {
                   if (snapshot.hasError) {
                     return Center(
                       child: Text(
-                        LocaleKeys.linuxDeviceControlsUnavailable.trParams(
-                          {'error': snapshot.error.toString()},
-                        ),
+                        LocaleKeys.linuxDeviceControlsUnavailable.trParams({
+                          'error': snapshot.error.toString(),
+                        }),
                         style: const TextStyle(color: RpColors.white_300),
                       ),
                     );
@@ -220,9 +222,7 @@ class LinuxMediaInputDialog {
                     children: [
                       Text(
                         '${device.name} (${device.path})\n'
-                        '${LocaleKeys.linuxDeviceDriver.trParams(
-                          {'driver': device.driver},
-                        )}',
+                        '${LocaleKeys.linuxDeviceDriver.trParams({'driver': device.driver})}',
                         style: const TextStyle(color: RpColors.white_300),
                       ),
                       const SizedBox(height: 12),
@@ -265,14 +265,17 @@ class LinuxMediaInputDialog {
                                       ),
                                       items: modes
                                           .map(
-                                            (mode) => DropdownMenuItem<
-                                                LinuxV4l2VideoMode>(
-                                              value: mode,
-                                              child: Text(
-                                                mode.label,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ),
+                                            (mode) =>
+                                                DropdownMenuItem<
+                                                  LinuxV4l2VideoMode
+                                                >(
+                                                  value: mode,
+                                                  child: Text(
+                                                    mode.label,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                  ),
+                                                ),
                                           )
                                           .toList(),
                                       onChanged: (mode) => setState(
@@ -285,8 +288,7 @@ class LinuxMediaInputDialog {
                                         ? null
                                         : () async {
                                             try {
-                                              await LinuxVideoDevice
-                                                  .setVideoMode(
+                                              await LinuxVideoDevice.setVideoMode(
                                                 devicePath: device.path,
                                                 mode: selectedVideoMode!,
                                               );
@@ -294,17 +296,17 @@ class LinuxMediaInputDialog {
                                                 message: LocaleKeys
                                                     .linuxVideoFormatApplied
                                                     .trParams({
-                                                  'mode':
-                                                      selectedVideoMode!.label,
-                                                }),
+                                                      'mode': selectedVideoMode!
+                                                          .label,
+                                                    }),
                                               );
                                             } catch (error) {
                                               RpSnackbar.error(
                                                 message: LocaleKeys
                                                     .linuxVideoFormatSetFailed
                                                     .trParams({
-                                                  'error': error.toString(),
-                                                }),
+                                                      'error': error.toString(),
+                                                    }),
                                               );
                                             }
                                           },
@@ -356,8 +358,8 @@ class LinuxMediaInputDialog {
                               return Text(
                                 LocaleKeys.linuxAudioCaptureUnavailable
                                     .trParams({
-                                  'error': audioSnapshot.error.toString(),
-                                }),
+                                      'error': audioSnapshot.error.toString(),
+                                    }),
                                 style: const TextStyle(
                                   color: RpColors.white_300,
                                 ),
@@ -400,11 +402,12 @@ class LinuxMediaInputDialog {
                                 ),
                                 if (previewAudio)
                                   DropdownButtonFormField<String>(
-                                    initialValue: audioDevices.any(
-                                      (candidate) =>
-                                          candidate.id ==
-                                          selectedAudioCaptureDevice?.id,
-                                    )
+                                    initialValue:
+                                        audioDevices.any(
+                                          (candidate) =>
+                                              candidate.id ==
+                                              selectedAudioCaptureDevice?.id,
+                                        )
                                         ? selectedAudioCaptureDevice!.id
                                         : null,
                                     decoration: InputDecoration(
@@ -415,19 +418,21 @@ class LinuxMediaInputDialog {
                                         .map(
                                           (audioDevice) =>
                                               DropdownMenuItem<String>(
-                                            value: audioDevice.id,
-                                            child: Text(
-                                              audioDevice.name,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          ),
+                                                value: audioDevice.id,
+                                                child: Text(
+                                                  audioDevice.name,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ),
                                         )
                                         .toList(),
                                     onChanged: (deviceId) => setState(() {
-                                      selectedAudioCaptureDevice =
-                                          audioDevices.firstWhere(
-                                        (candidate) => candidate.id == deviceId,
-                                      );
+                                      selectedAudioCaptureDevice = audioDevices
+                                          .firstWhere(
+                                            (candidate) =>
+                                                candidate.id == deviceId,
+                                          );
                                     }),
                                   ),
                               ],
@@ -455,10 +460,10 @@ class LinuxMediaInputDialog {
                                 RpSnackbar.error(
                                   message: LocaleKeys.linuxControlSetFailed
                                       .trParams({
-                                    'control':
-                                        LocaleKeys.linuxTunerFrequency.tr,
-                                    'error': 'Invalid frequency.',
-                                  }),
+                                        'control':
+                                            LocaleKeys.linuxTunerFrequency.tr,
+                                        'error': 'Invalid frequency.',
+                                      }),
                                 );
                                 return;
                               }
@@ -471,10 +476,10 @@ class LinuxMediaInputDialog {
                                 RpSnackbar.error(
                                   message: LocaleKeys.linuxControlSetFailed
                                       .trParams({
-                                    'control':
-                                        LocaleKeys.linuxTunerFrequency.tr,
-                                    'error': error.toString(),
-                                  }),
+                                        'control':
+                                            LocaleKeys.linuxTunerFrequency.tr,
+                                        'error': error.toString(),
+                                      }),
                                 );
                               }
                             },
@@ -494,7 +499,8 @@ class LinuxMediaInputDialog {
                         _V4l2ControlTile(
                           control: control,
                           onChanged: (value) async {
-                            final steppedValue = control.minimum +
+                            final steppedValue =
+                                control.minimum +
                                 ((value - control.minimum) / control.step)
                                         .round() *
                                     control.step;
@@ -505,16 +511,17 @@ class LinuxMediaInputDialog {
                                 value: steppedValue,
                               );
                               setState(() {
-                                controls =
-                                    LinuxVideoDevice.readControls(device.path);
+                                controls = LinuxVideoDevice.readControls(
+                                  device.path,
+                                );
                               });
                             } catch (error) {
                               RpSnackbar.error(
-                                message:
-                                    LocaleKeys.linuxControlSetFailed.trParams({
-                                  'control': control.name,
-                                  'error': error.toString(),
-                                }),
+                                message: LocaleKeys.linuxControlSetFailed
+                                    .trParams({
+                                      'control': control.name,
+                                      'error': error.toString(),
+                                    }),
                               );
                             }
                           },
@@ -555,8 +562,9 @@ class LinuxMediaInputDialog {
       devices = await _listDevicePaths(RegExp(r'^(?:sr\d+|cdrom|dvd)$'));
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.linuxMediaInputFailed
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.linuxMediaInputFailed.trParams({
+          'error': error.toString(),
+        }),
       );
       return;
     }
@@ -624,8 +632,9 @@ class LinuxMediaInputDialog {
                         }
                       } catch (error) {
                         RpSnackbar.error(
-                          message: LocaleKeys.linuxMediaInputFailed
-                              .trParams({'error': error.toString()}),
+                          message: LocaleKeys.linuxMediaInputFailed.trParams({
+                            'error': error.toString(),
+                          }),
                         );
                       }
                     },
@@ -652,10 +661,7 @@ class LinuxMediaInputDialog {
 }
 
 class _V4l2ControlTile extends StatefulWidget {
-  const _V4l2ControlTile({
-    required this.control,
-    required this.onChanged,
-  });
+  const _V4l2ControlTile({required this.control, required this.onChanged});
 
   final LinuxV4l2Control control;
   final ValueChanged<int> onChanged;
@@ -724,10 +730,7 @@ class _V4l2ControlTileState extends State<_V4l2ControlTile> {
         ),
         Slider(
           value: value
-              .clamp(
-                control.minimum.toDouble(),
-                control.maximum.toDouble(),
-              )
+              .clamp(control.minimum.toDouble(), control.maximum.toDouble())
               .toDouble(),
           min: control.minimum.toDouble(),
           max: control.maximum.toDouble(),

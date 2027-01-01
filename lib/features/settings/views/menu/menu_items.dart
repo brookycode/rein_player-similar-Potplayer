@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/playback/controller/audio_track_controller.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:rein_player/core/file_picker.dart';
 import 'package:rein_player/features/playback/controller/ab_loop_controller.dart';
 import 'package:rein_player/features/playback/controller/bookmark_controller.dart';
 import 'package:rein_player/features/playback/views/bookmark_editor_modal.dart';
@@ -97,34 +97,31 @@ Future<void> _selectMpvVapourSynthScript() async {
   );
   if (confirmed != true) return;
 
-  final selection = await FilePicker.platform.pickFiles(
+  final selection = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: const ['vpy'],
-    lockParentWindow: true,
   );
-  final scriptPath = selection?.files.single.path;
+  final scriptPath = selection.single.path;
   if (scriptPath == null) return;
   await VideoProcessingController.to.setMpvVapourSynthScript(scriptPath);
 }
 
 Future<void> _selectMpvIccProfile() async {
-  final selection = await FilePicker.platform.pickFiles(
+  final selection = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: const ['icc', 'icm'],
-    lockParentWindow: true,
   );
-  final profilePath = selection?.files.single.path;
+  final profilePath = selection.single.path;
   if (profilePath == null) return;
   await VideoProcessingController.to.setMpvIccProfile(profilePath);
 }
 
 Future<void> _selectCustomGStreamerShader() async {
-  final selection = await FilePicker.platform.pickFiles(
+  final selection = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: const ['glsl', 'frag'],
-    lockParentWindow: true,
   );
-  final shaderPath = selection?.files.single.path;
+  final shaderPath = selection.single.path;
   if (shaderPath == null) return;
 
   try {
@@ -147,18 +144,15 @@ Future<void> _selectCustomGStreamerShader() async {
 }
 
 Future<void> _selectGStreamerShaderStack({bool postResize = false}) async {
-  final selection = await FilePicker.platform.pickFiles(
+  final selection = await FilePicker.pickFiles(
     type: FileType.custom,
     allowedExtensions: const ['glsl', 'frag'],
-    allowMultiple: true,
-    lockParentWindow: true,
   );
-  final paths = selection?.files
-          .map((file) => file.path)
-          .whereType<String>()
-          .toSet()
-          .toList() ??
-      const <String>[];
+  final paths = selection
+      .map((file) => file.path)
+      .whereType<String>()
+      .toSet()
+      .toList();
   if (paths.isEmpty) return;
   if (paths.length > 16) {
     RpSnackbar.error(message: LocaleKeys.menuShaderStackTooMany.tr);
@@ -286,31 +280,30 @@ Future<void> _editMpvVideoPanScan(
 }
 
 String _frameSizePresetName(FrameSizePreset preset) => switch (preset.id) {
-      'builtin:default' => LocaleKeys.frameSizePresetDefault.tr,
-      'builtin:zoom-1' => LocaleKeys.frameSizePresetZoom1.tr,
-      'builtin:zoom-2' => LocaleKeys.frameSizePresetZoom2.tr,
-      'builtin:zoom-3' => LocaleKeys.frameSizePresetZoom3.tr,
-      'builtin:width-1' => LocaleKeys.frameSizePresetWidth1.tr,
-      'builtin:width-2' => LocaleKeys.frameSizePresetWidth2.tr,
-      'builtin:width-3' => LocaleKeys.frameSizePresetWidth3.tr,
-      'builtin:height-1' => LocaleKeys.frameSizePresetHeight1.tr,
-      'builtin:height-2' => LocaleKeys.frameSizePresetHeight2.tr,
-      'builtin:height-3' => LocaleKeys.frameSizePresetHeight3.tr,
-      _ => preset.name,
-    };
+  'builtin:default' => LocaleKeys.frameSizePresetDefault.tr,
+  'builtin:zoom-1' => LocaleKeys.frameSizePresetZoom1.tr,
+  'builtin:zoom-2' => LocaleKeys.frameSizePresetZoom2.tr,
+  'builtin:zoom-3' => LocaleKeys.frameSizePresetZoom3.tr,
+  'builtin:width-1' => LocaleKeys.frameSizePresetWidth1.tr,
+  'builtin:width-2' => LocaleKeys.frameSizePresetWidth2.tr,
+  'builtin:width-3' => LocaleKeys.frameSizePresetWidth3.tr,
+  'builtin:height-1' => LocaleKeys.frameSizePresetHeight1.tr,
+  'builtin:height-2' => LocaleKeys.frameSizePresetHeight2.tr,
+  'builtin:height-3' => LocaleKeys.frameSizePresetHeight3.tr,
+  _ => preset.name,
+};
 
 String _aspectRatioModeName(AspectRatioMode mode) => switch (mode) {
-      AspectRatioMode.keepAspectRatio => LocaleKeys.aspectRatioKeepAspect.tr,
-      AspectRatioMode.stretchKeepingAspectRatio =>
-        LocaleKeys.aspectRatioStretchKeepAspect.tr,
-      AspectRatioMode.stretch => LocaleKeys.aspectRatioStretch.tr,
-      AspectRatioMode.halfOutputSize => LocaleKeys.aspectRatioHalfOutputSize.tr,
-      AspectRatioMode.outputSize => LocaleKeys.aspectRatioOutputSize.tr,
-      AspectRatioMode.oneAndHalfOutputSize =>
-        LocaleKeys.aspectRatioOneAndHalfOutputSize.tr,
-      AspectRatioMode.doubleOutputSize =>
-        LocaleKeys.aspectRatioDoubleOutputSize.tr,
-    };
+  AspectRatioMode.keepAspectRatio => LocaleKeys.aspectRatioKeepAspect.tr,
+  AspectRatioMode.stretchKeepingAspectRatio =>
+    LocaleKeys.aspectRatioStretchKeepAspect.tr,
+  AspectRatioMode.stretch => LocaleKeys.aspectRatioStretch.tr,
+  AspectRatioMode.halfOutputSize => LocaleKeys.aspectRatioHalfOutputSize.tr,
+  AspectRatioMode.outputSize => LocaleKeys.aspectRatioOutputSize.tr,
+  AspectRatioMode.oneAndHalfOutputSize =>
+    LocaleKeys.aspectRatioOneAndHalfOutputSize.tr,
+  AspectRatioMode.doubleOutputSize => LocaleKeys.aspectRatioDoubleOutputSize.tr,
+};
 
 String _aspectRatioOverrideName(AspectRatioOverride override) =>
     switch (override) {
@@ -327,8 +320,9 @@ String _aspectRatioOverrideName(AspectRatioOverride override) =>
 
 Future<void> _toggleMpvCustomFilter({required bool isAudio}) async {
   final settings = SettingsController.to.settings;
-  final filter =
-      isAudio ? settings.mpvCustomAudioFilter : settings.mpvCustomVideoFilter;
+  final filter = isAudio
+      ? settings.mpvCustomAudioFilter
+      : settings.mpvCustomVideoFilter;
   if (settings.playbackBackend != PlaybackBackendKind.mpv ||
       filter.trim().isEmpty) {
     RpSnackbar.error(
@@ -365,12 +359,11 @@ Future<void> _toggleMpvCustomFilter({required bool isAudio}) async {
 
 Future<void> _selectPlayerIdleLogo() async {
   try {
-    final selection = await FilePicker.platform.pickFiles(
+    final selection = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['png', 'jpg', 'jpeg', 'webp'],
-      lockParentWindow: true,
     );
-    final logoPath = selection?.files.single.path;
+    final logoPath = selection.single.path;
     if (logoPath == null) return;
 
     final fileSize = await File(logoPath).length();
@@ -462,8 +455,8 @@ List<RpMenuItem> get defaultMenuData {
   ];
 
   String videoShortcut(String action) => keyboardPreferences.getKeyDisplayName(
-        keyboardPreferences.keyBindings[action]!,
-      );
+    keyboardPreferences.keyBindings[action]!,
+  );
 
   String playerIdleLogoPositionName(SkinLogoPosition position) =>
       switch (position) {
@@ -474,47 +467,44 @@ List<RpMenuItem> get defaultMenuData {
       };
 
   String stayOnTopModeName(StayOnTopMode mode) => switch (mode) {
-        StayOnTopMode.never => LocaleKeys.menuStayOnTopNever.tr,
-        StayOnTopMode.whenMediaOpen => LocaleKeys.menuStayOnTopWhenMediaOpen.tr,
-        StayOnTopMode.always => LocaleKeys.menuStayOnTopAlways.tr,
-        StayOnTopMode.whilePlaying => LocaleKeys.menuStayOnTopWhilePlaying.tr,
-      };
+    StayOnTopMode.never => LocaleKeys.menuStayOnTopNever.tr,
+    StayOnTopMode.whenMediaOpen => LocaleKeys.menuStayOnTopWhenMediaOpen.tr,
+    StayOnTopMode.always => LocaleKeys.menuStayOnTopAlways.tr,
+    StayOnTopMode.whilePlaying => LocaleKeys.menuStayOnTopWhilePlaying.tr,
+  };
 
   String videoTransformName(VideoTransform transform) => switch (transform) {
-        VideoTransform.identity => LocaleKeys.menuVideoIdentity.tr,
-        VideoTransform.rotate90 => LocaleKeys.menuVideoRotate90.tr,
-        VideoTransform.rotate180 => LocaleKeys.menuVideoRotate180.tr,
-        VideoTransform.rotate270 => LocaleKeys.menuVideoRotate270.tr,
-        VideoTransform.flipHorizontal => LocaleKeys.menuVideoFlipHorizontal.tr,
-        VideoTransform.flipVertical => LocaleKeys.menuVideoFlipVertical.tr,
-        VideoTransform.transpose => LocaleKeys.menuVideoTranspose.tr,
-        VideoTransform.transverse => LocaleKeys.menuVideoTransverse.tr,
-      };
+    VideoTransform.identity => LocaleKeys.menuVideoIdentity.tr,
+    VideoTransform.rotate90 => LocaleKeys.menuVideoRotate90.tr,
+    VideoTransform.rotate180 => LocaleKeys.menuVideoRotate180.tr,
+    VideoTransform.rotate270 => LocaleKeys.menuVideoRotate270.tr,
+    VideoTransform.flipHorizontal => LocaleKeys.menuVideoFlipHorizontal.tr,
+    VideoTransform.flipVertical => LocaleKeys.menuVideoFlipVertical.tr,
+    VideoTransform.transpose => LocaleKeys.menuVideoTranspose.tr,
+    VideoTransform.transverse => LocaleKeys.menuVideoTransverse.tr,
+  };
 
   String videoCropAspectName(VideoCropAspect aspect) => switch (aspect) {
-        VideoCropAspect.original => LocaleKeys.menuVideoCropOriginal.tr,
-        VideoCropAspect.ratio4x3 => LocaleKeys.menuVideoCrop4x3.tr,
-        VideoCropAspect.ratio16x9 => LocaleKeys.menuVideoCrop16x9.tr,
-        VideoCropAspect.ratio21x9 => LocaleKeys.menuVideoCrop21x9.tr,
-        VideoCropAspect.ratio16x10 => LocaleKeys.menuVideoCrop16x10.tr,
-        VideoCropAspect.ratio185x100 => LocaleKeys.menuVideoCrop185.tr,
-        VideoCropAspect.ratio235x100 => LocaleKeys.menuVideoCrop235.tr,
-        VideoCropAspect.square => LocaleKeys.menuVideoCropSquare.tr,
-      };
+    VideoCropAspect.original => LocaleKeys.menuVideoCropOriginal.tr,
+    VideoCropAspect.ratio4x3 => LocaleKeys.menuVideoCrop4x3.tr,
+    VideoCropAspect.ratio16x9 => LocaleKeys.menuVideoCrop16x9.tr,
+    VideoCropAspect.ratio21x9 => LocaleKeys.menuVideoCrop21x9.tr,
+    VideoCropAspect.ratio16x10 => LocaleKeys.menuVideoCrop16x10.tr,
+    VideoCropAspect.ratio185x100 => LocaleKeys.menuVideoCrop185.tr,
+    VideoCropAspect.ratio235x100 => LocaleKeys.menuVideoCrop235.tr,
+    VideoCropAspect.square => LocaleKeys.menuVideoCropSquare.tr,
+  };
 
   String videoDisplayScalingQualityName(
     VideoDisplayScalingQuality quality,
-  ) =>
-      switch (quality) {
-        VideoDisplayScalingQuality.backendDefault =>
-          LocaleKeys.menuVideoScalingBackendDefault.tr,
-        VideoDisplayScalingQuality.nearest =>
-          LocaleKeys.menuVideoScalingNearest.tr,
-        VideoDisplayScalingQuality.low => LocaleKeys.menuVideoScalingLow.tr,
-        VideoDisplayScalingQuality.medium =>
-          LocaleKeys.menuVideoScalingMedium.tr,
-        VideoDisplayScalingQuality.high => LocaleKeys.menuVideoScalingHigh.tr,
-      };
+  ) => switch (quality) {
+    VideoDisplayScalingQuality.backendDefault =>
+      LocaleKeys.menuVideoScalingBackendDefault.tr,
+    VideoDisplayScalingQuality.nearest => LocaleKeys.menuVideoScalingNearest.tr,
+    VideoDisplayScalingQuality.low => LocaleKeys.menuVideoScalingLow.tr,
+    VideoDisplayScalingQuality.medium => LocaleKeys.menuVideoScalingMedium.tr,
+    VideoDisplayScalingQuality.high => LocaleKeys.menuVideoScalingHigh.tr,
+  };
 
   String videoResizeConditionName(VideoResizeCondition condition) =>
       switch (condition) {
@@ -527,15 +517,14 @@ List<RpMenuItem> get defaultMenuData {
       };
 
   String videoResizerName(VideoResizer resizer) => switch (resizer) {
-        VideoResizer.backendDefault =>
-          LocaleKeys.menuVideoResizerBackendDefault.tr,
-        VideoResizer.fastBilinear => LocaleKeys.menuVideoResizerFastBilinear.tr,
-        VideoResizer.bilinear => LocaleKeys.menuVideoResizerBilinear.tr,
-        VideoResizer.bicubic => LocaleKeys.menuVideoResizerBicubic.tr,
-        VideoResizer.gauss => LocaleKeys.menuVideoResizerGauss.tr,
-        VideoResizer.lanczos => LocaleKeys.menuVideoResizerLanczos.tr,
-        VideoResizer.spline => LocaleKeys.menuVideoResizerSpline.tr,
-      };
+    VideoResizer.backendDefault => LocaleKeys.menuVideoResizerBackendDefault.tr,
+    VideoResizer.fastBilinear => LocaleKeys.menuVideoResizerFastBilinear.tr,
+    VideoResizer.bilinear => LocaleKeys.menuVideoResizerBilinear.tr,
+    VideoResizer.bicubic => LocaleKeys.menuVideoResizerBicubic.tr,
+    VideoResizer.gauss => LocaleKeys.menuVideoResizerGauss.tr,
+    VideoResizer.lanczos => LocaleKeys.menuVideoResizerLanczos.tr,
+    VideoResizer.spline => LocaleKeys.menuVideoResizerSpline.tr,
+  };
 
   String ffmpegVideoRecordingCodecName(FfmpegVideoRecordingCodec codec) =>
       switch (codec) {
@@ -549,13 +538,12 @@ List<RpMenuItem> get defaultMenuData {
 
   String ffmpegRecordingSegmentDurationName(
     FfmpegRecordingSegmentDuration duration,
-  ) =>
-      switch (duration) {
-        FfmpegRecordingSegmentDuration.off =>
-          LocaleKeys.menuVideoRecordingSegmentsOff.tr,
-        FfmpegRecordingSegmentDuration.oneHour =>
-          LocaleKeys.menuVideoRecordingSegmentsHour.tr,
-      };
+  ) => switch (duration) {
+    FfmpegRecordingSegmentDuration.off =>
+      LocaleKeys.menuVideoRecordingSegmentsOff.tr,
+    FfmpegRecordingSegmentDuration.oneHour =>
+      LocaleKeys.menuVideoRecordingSegmentsHour.tr,
+  };
 
   return [
     RpMenuItem(
@@ -984,7 +972,8 @@ List<RpMenuItem> get defaultMenuData {
               ),
             ])
               RpMenuItem(
-                icon: SettingsController.to.settings.videoFrameImageFormat ==
+                icon:
+                    SettingsController.to.settings.videoFrameImageFormat ==
                         format
                     ? Icons.check
                     : null,
@@ -1044,8 +1033,11 @@ List<RpMenuItem> get defaultMenuData {
             subMenuItems: [
               for (final duration in FfmpegRecordingSegmentDuration.values)
                 RpMenuItem(
-                  icon: SettingsController
-                              .to.settings.ffmpegRecordingSegmentDuration ==
+                  icon:
+                      SettingsController
+                              .to
+                              .settings
+                              .ffmpegRecordingSegmentDuration ==
                           duration
                       ? Icons.check
                       : null,
@@ -1063,8 +1055,11 @@ List<RpMenuItem> get defaultMenuData {
             subMenuItems: [
               for (final codec in FfmpegVideoRecordingCodec.values)
                 RpMenuItem(
-                  icon: SettingsController
-                              .to.settings.ffmpegVideoRecordingCodec ==
+                  icon:
+                      SettingsController
+                              .to
+                              .settings
+                              .ffmpegVideoRecordingCodec ==
                           codec
                       ? Icons.check
                       : null,
@@ -1081,8 +1076,8 @@ List<RpMenuItem> get defaultMenuData {
           text: ToolsController.to.isStreamRecording.value
               ? LocaleKeys.menuStopStreamRecording.tr
               : SettingsController.to.settings.ffmpegAudioOnlyRecording
-                  ? LocaleKeys.menuStartAudioOnlyRecording.tr
-                  : LocaleKeys.menuStartStreamRecording.tr,
+              ? LocaleKeys.menuStartAudioOnlyRecording.tr
+              : LocaleKeys.menuStartStreamRecording.tr,
           onTap: ToolsController.to.toggleStreamRecording,
         ),
         RpMenuItem(
@@ -1446,8 +1441,11 @@ List<RpMenuItem> get defaultMenuData {
                 (true, LocaleKeys.menuMpvHardwareDecodingAutoSafe),
               ])
                 RpMenuItem(
-                  icon: SettingsController
-                              .to.settings.mpvHardwareDecodingEnabled ==
+                  icon:
+                      SettingsController
+                              .to
+                              .settings
+                              .mpvHardwareDecodingEnabled ==
                           enabled
                       ? Icons.check
                       : null,
@@ -1466,8 +1464,8 @@ List<RpMenuItem> get defaultMenuData {
                 RpMenuItem(
                   icon:
                       SettingsController.to.settings.gstreamerVideoSink == sink
-                          ? Icons.check
-                          : null,
+                      ? Icons.check
+                      : null,
                   text: _gstreamerVideoSinkName(sink),
                   onTap: () async {
                     try {
@@ -1506,8 +1504,11 @@ List<RpMenuItem> get defaultMenuData {
                       ),
                     ])
                       RpMenuItem(
-                        icon: SettingsController
-                                    .to.settings.gstreamerVideoShader ==
+                        icon:
+                            SettingsController
+                                    .to
+                                    .settings
+                                    .gstreamerVideoShader ==
                                 shader
                             ? Icons.check
                             : null,
@@ -1526,18 +1527,18 @@ List<RpMenuItem> get defaultMenuData {
                     RpMenuItem(
                       icon:
                           SettingsController.to.settings.gstreamerVideoShader ==
-                                  GStreamerVideoShader.custom
-                              ? Icons.check
-                              : Icons.code,
+                              GStreamerVideoShader.custom
+                          ? Icons.check
+                          : Icons.code,
                       text: LocaleKeys.menuGStreamerShaderCustom.tr,
                       onTap: _selectCustomGStreamerShader,
                     ),
                     RpMenuItem(
                       icon:
                           SettingsController.to.settings.gstreamerVideoShader ==
-                                  GStreamerVideoShader.stack
-                              ? Icons.check
-                              : Icons.layers,
+                              GStreamerVideoShader.stack
+                          ? Icons.check
+                          : Icons.layers,
                       text: LocaleKeys.menuGStreamerShaderStack.tr,
                       onTap: _selectGStreamerShaderStack,
                     ),
@@ -1557,8 +1558,11 @@ List<RpMenuItem> get defaultMenuData {
                   text: LocaleKeys.menuGStreamerPostResizeShaderStack.tr,
                   onTap: () => _selectGStreamerShaderStack(postResize: true),
                 ),
-                if (SettingsController.to.settings
-                    .gstreamerVideoPostResizeShaderStackPaths.isNotEmpty) ...[
+                if (SettingsController
+                    .to
+                    .settings
+                    .gstreamerVideoPostResizeShaderStackPaths
+                    .isNotEmpty) ...[
                   RpMenuItem(
                     icon: Icons.refresh,
                     text:
@@ -1581,8 +1585,9 @@ List<RpMenuItem> get defaultMenuData {
             text: LocaleKeys.menuVideo360.tr,
             subMenuItems: [
               RpMenuItem(
-                icon:
-                    videoProcessing.video360Enabled.value ? Icons.check : null,
+                icon: videoProcessing.video360Enabled.value
+                    ? Icons.check
+                    : null,
                 text: LocaleKeys.menuVideo360Enable.tr,
                 onTap: () => videoProcessing.updateVideo360(
                   enabled: !videoProcessing.video360Enabled.value,
@@ -1626,8 +1631,8 @@ List<RpMenuItem> get defaultMenuData {
                     RpMenuItem(
                       icon:
                           videoProcessing.video360Projection.value == projection
-                              ? Icons.check
-                              : null,
+                          ? Icons.check
+                          : null,
                       text: key.tr,
                       onTap: () => videoProcessing.updateVideo360(
                         projection: projection,
@@ -1716,7 +1721,8 @@ List<RpMenuItem> get defaultMenuData {
               ),
               RpMenuItem(
                 icon: Icons.brightness_6,
-                text: '${LocaleKeys.menuSdrLuminance.tr} '
+                text:
+                    '${LocaleKeys.menuSdrLuminance.tr} '
                     '(${videoProcessing.videoSdrLuminanceNits.value} nits)...',
                 onTap: () async {
                   final luminance = await Get.dialog<int>(
@@ -1780,8 +1786,8 @@ List<RpMenuItem> get defaultMenuData {
                   RpMenuItem(
                     icon:
                         videoProcessing.videoResizeCondition.value == condition
-                            ? Icons.check
-                            : null,
+                        ? Icons.check
+                        : null,
                     text: videoResizeConditionName(condition),
                     onTap: () =>
                         videoProcessing.updateVideoResize(condition: condition),
@@ -1820,8 +1826,8 @@ List<RpMenuItem> get defaultMenuData {
               RpMenuItem(
                 icon:
                     videoProcessing.videoDisplayScalingQuality.value == quality
-                        ? Icons.check
-                        : null,
+                    ? Icons.check
+                    : null,
                 text: videoDisplayScalingQualityName(quality),
                 onTap: () =>
                     videoProcessing.updateVideoDisplayScalingQuality(quality),
@@ -1890,7 +1896,8 @@ List<RpMenuItem> get defaultMenuData {
                     (30, LocaleKeys.menuVideoBottomMargin30),
                   ])
                     RpMenuItem(
-                      icon: videoProcessing.videoBottomMarginPercent.value ==
+                      icon:
+                          videoProcessing.videoBottomMarginPercent.value ==
                               percent
                           ? Icons.check
                           : null,
@@ -1919,7 +1926,8 @@ List<RpMenuItem> get defaultMenuData {
                       PlaybackBackendKind.mpv)
                 RpMenuItem(
                   icon: Icons.threed_rotation,
-                  text: SettingsController.to.settings.playbackBackend ==
+                  text:
+                      SettingsController.to.settings.playbackBackend ==
                           PlaybackBackendKind.mpv
                       ? LocaleKeys.menuMpvStereoOutput.tr
                       : LocaleKeys.menuVideoStereoConversion.tr,
@@ -2055,7 +2063,8 @@ List<RpMenuItem> get defaultMenuData {
                                 ),
                               ])
                                 RpMenuItem(
-                                  icon: videoProcessing.mpvStereoOutput.value ==
+                                  icon:
+                                      videoProcessing.mpvStereoOutput.value ==
                                           output
                                       ? Icons.check
                                       : null,
@@ -2072,7 +2081,8 @@ List<RpMenuItem> get defaultMenuData {
                       text: LocaleKeys.menuVideoStereoEye.tr,
                       subMenuItems: [
                         RpMenuItem(
-                          icon: videoProcessing.stereoEye.value ==
+                          icon:
+                              videoProcessing.stereoEye.value ==
                                   VideoStereoEye.left
                               ? Icons.check
                               : null,
@@ -2082,7 +2092,8 @@ List<RpMenuItem> get defaultMenuData {
                           ),
                         ),
                         RpMenuItem(
-                          icon: videoProcessing.stereoEye.value ==
+                          icon:
+                              videoProcessing.stereoEye.value ==
                                   VideoStereoEye.right
                               ? Icons.check
                               : null,
@@ -2135,7 +2146,8 @@ List<RpMenuItem> get defaultMenuData {
                 subMenuItems: [
                   for (final (sigma, label) in effectPresets)
                     RpMenuItem(
-                      icon: (videoProcessing.effectSigma.value - sigma).abs() <
+                      icon:
+                          (videoProcessing.effectSigma.value - sigma).abs() <
                               0.001
                           ? Icons.check
                           : null,
@@ -2317,10 +2329,11 @@ List<RpMenuItem> get defaultMenuData {
             icon: customFilterSettings.mpvCustomVideoFilterEnabled
                 ? Icons.check
                 : null,
-            text: (customFilterSettings.mpvCustomVideoFilterEnabled
-                    ? LocaleKeys.menuDisableCustomMpvVideoFilter
-                    : LocaleKeys.menuEnableCustomMpvVideoFilter)
-                .tr,
+            text:
+                (customFilterSettings.mpvCustomVideoFilterEnabled
+                        ? LocaleKeys.menuDisableCustomMpvVideoFilter
+                        : LocaleKeys.menuEnableCustomMpvVideoFilter)
+                    .tr,
             onTap: () => _toggleMpvCustomFilter(isAudio: false),
           ),
         if (customFilterSettings.playbackBackend == PlaybackBackendKind.mpv &&
@@ -2329,10 +2342,11 @@ List<RpMenuItem> get defaultMenuData {
             icon: customFilterSettings.mpvCustomAudioFilterEnabled
                 ? Icons.check
                 : null,
-            text: (customFilterSettings.mpvCustomAudioFilterEnabled
-                    ? LocaleKeys.menuDisableCustomMpvAudioFilter
-                    : LocaleKeys.menuEnableCustomMpvAudioFilter)
-                .tr,
+            text:
+                (customFilterSettings.mpvCustomAudioFilterEnabled
+                        ? LocaleKeys.menuDisableCustomMpvAudioFilter
+                        : LocaleKeys.menuEnableCustomMpvAudioFilter)
+                    .tr,
             onTap: () => _toggleMpvCustomFilter(isAudio: true),
           ),
         RpMenuItem(
@@ -2398,27 +2412,21 @@ List<RpMenuItem> get defaultMenuData {
             subMenuItems: [
               RpMenuItem(
                 text: LocaleKeys.menuIdleLogoCenter.tr,
-                onTap: () => _setPlayerIdleLogoPosition(
-                  SkinLogoPosition.center,
-                ),
+                onTap: () =>
+                    _setPlayerIdleLogoPosition(SkinLogoPosition.center),
               ),
               RpMenuItem(
                 text: LocaleKeys.menuIdleLogoTile.tr,
-                onTap: () => _setPlayerIdleLogoPosition(
-                  SkinLogoPosition.tile,
-                ),
+                onTap: () => _setPlayerIdleLogoPosition(SkinLogoPosition.tile),
               ),
               RpMenuItem(
                 text: LocaleKeys.menuIdleLogoStretch.tr,
-                onTap: () => _setPlayerIdleLogoPosition(
-                  SkinLogoPosition.stretch,
-                ),
+                onTap: () =>
+                    _setPlayerIdleLogoPosition(SkinLogoPosition.stretch),
               ),
               RpMenuItem(
                 text: LocaleKeys.menuIdleLogoFit.tr,
-                onTap: () => _setPlayerIdleLogoPosition(
-                  SkinLogoPosition.fit,
-                ),
+                onTap: () => _setPlayerIdleLogoPosition(SkinLogoPosition.fit),
               ),
             ],
           ),
@@ -2485,7 +2493,8 @@ List<RpMenuItem> get defaultMenuData {
             ),
             for (final override in AspectRatioOverride.values)
               RpMenuItem(
-                icon: aspectRatio.configuration.value.aspectRatioOverride ==
+                icon:
+                    aspectRatio.configuration.value.aspectRatioOverride ==
                         override
                     ? Icons.check
                     : null,
@@ -2619,9 +2628,8 @@ List<RpMenuItem> get defaultMenuData {
           RpMenuItem(
             icon: Icons.crop,
             text: LocaleKeys.frameSizeMargins.tr,
-            onTap: () => Get.dialog(
-              FrameSizeMarginsDialog(margins: frameSize.margins),
-            ),
+            onTap: () =>
+                Get.dialog(FrameSizeMarginsDialog(margins: frameSize.margins)),
           ),
           RpMenuItem(
             icon: frameSize.configuration.value.marginsOnlyInFullscreen
@@ -2677,9 +2685,11 @@ List<RpMenuItem> get defaultMenuData {
               }),
               onTap: () => windowSize.resizeToVideoOutputScale(scale),
             ),
-          for (var index = 0;
-              index < windowSize.desktopSizePercentages.length;
-              index++)
+          for (
+            var index = 0;
+            index < windowSize.desktopSizePercentages.length;
+            index++
+          )
             RpMenuItem(
               icon: Icons.desktop_windows,
               text: LocaleKeys.menuWindowSizeDesktopPercent.trParams({
@@ -2849,7 +2859,8 @@ List<RpMenuItem> get defaultMenuData {
           icon: Icons.mouse,
           subMenuItems: [
             RpMenuItem(
-              icon: SettingsController.to.settings.doubleClickAction ==
+              icon:
+                  SettingsController.to.settings.doubleClickAction ==
                       DoubleClickAction.toggleWindowSize
                   ? Icons.check
                   : null,
@@ -2861,7 +2872,8 @@ List<RpMenuItem> get defaultMenuData {
               },
             ),
             RpMenuItem(
-              icon: SettingsController.to.settings.doubleClickAction ==
+              icon:
+                  SettingsController.to.settings.doubleClickAction ==
                       DoubleClickAction.playPause
                   ? Icons.check
                   : null,
@@ -2928,7 +2940,8 @@ List<RpMenuItem> get defaultMenuData {
           icon: Icons.playlist_remove,
           subMenuItems: [
             RpMenuItem(
-              icon: SettingsController.to.settings.playlistEndBehavior ==
+              icon:
+                  SettingsController.to.settings.playlistEndBehavior ==
                       PlaylistEndBehavior.showHomeScreen
                   ? Icons.check
                   : null,
@@ -2944,7 +2957,8 @@ List<RpMenuItem> get defaultMenuData {
               },
             ),
             RpMenuItem(
-              icon: SettingsController.to.settings.playlistEndBehavior ==
+              icon:
+                  SettingsController.to.settings.playlistEndBehavior ==
                       PlaylistEndBehavior.shutdown
                   ? Icons.check
                   : null,
@@ -3035,7 +3049,8 @@ List<RpMenuItem> get defaultMenuData {
           icon: Icons.playlist_add,
           subMenuItems: [
             RpMenuItem(
-              icon: SettingsController.to.settings.playlistLoadBehavior ==
+              icon:
+                  SettingsController.to.settings.playlistLoadBehavior ==
                       PlaylistLoadBehavior.clearAndReplace
                   ? Icons.check
                   : null,
@@ -3051,7 +3066,8 @@ List<RpMenuItem> get defaultMenuData {
               },
             ),
             RpMenuItem(
-              icon: SettingsController.to.settings.playlistLoadBehavior ==
+              icon:
+                  SettingsController.to.settings.playlistLoadBehavior ==
                       PlaylistLoadBehavior.appendToExisting
                   ? Icons.check
                   : null,
@@ -3290,14 +3306,12 @@ List<RpMenuItem> get defaultMenuData {
           icon: Icons.file_upload,
           text: LocaleKeys.menuImportPBF.tr,
           onTap: () async {
-            final result = await FilePicker.platform.pickFiles(
+            final result = await FilePicker.pickFiles(
               type: FileType.custom,
               allowedExtensions: ['pbf'],
             );
-            if (result != null && result.files.single.path != null) {
-              await ABLoopController.to.importFromPBF(
-                result.files.single.path!,
-              );
+            if (result.isNotEmpty && result.single.path != null) {
+              await ABLoopController.to.importFromPBF(result.single.path!);
             }
           },
         ),
@@ -3412,10 +3426,10 @@ String _playbackBackendName(PlaybackBackendKind backend) {
 }
 
 String _gstreamerVideoSinkName(GStreamerVideoSink sink) => switch (sink) {
-      GStreamerVideoSink.flutterTexture => 'Flutter texture',
-      GStreamerVideoSink.glimagesink => 'GStreamer OpenGL (glimagesink)',
-      GStreamerVideoSink.vulkansink => 'GStreamer Vulkan (vulkansink)',
-    };
+  GStreamerVideoSink.flutterTexture => 'Flutter texture',
+  GStreamerVideoSink.glimagesink => 'GStreamer OpenGL (glimagesink)',
+  GStreamerVideoSink.vulkansink => 'GStreamer Vulkan (vulkansink)',
+};
 
 RpMenuItem _playbackRepeatModeItem(
   PlaybackRepeatMode mode,
@@ -3607,17 +3621,17 @@ List<ContextMenuEntry> convertToContextMenuEntries(List<RpMenuItem> items) {
   return items.map((item) {
     if (item.hasSubMenu) {
       return MenuItem.submenu(
-        label: item.text,
-        icon: item.icon,
+        label: Text(item.text),
+        icon: item.icon == null ? null : Icon(item.icon),
         items: convertToContextMenuEntries(item.subMenuItems!),
       );
     } else {
       return MenuItem(
-        label: item.text,
-        icon: item.icon,
+        label: Text(item.text),
+        icon: item.icon == null ? null : Icon(item.icon),
         enabled: item.enabled,
         value: item.text,
-        onSelected: item.onTap ?? () {},
+        onSelected: (_) => item.onTap?.call(),
       );
     }
   }).toList();

@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
+
 import '../controller/developer_log_controller.dart';
 
 class DeveloperLogWindow extends StatelessWidget {
@@ -31,12 +32,18 @@ class DeveloperLogWindow extends StatelessWidget {
                   children: [
                     Text(
                       LocaleKeys.devLogTitle.tr,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Row(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.clear_all, color: Colors.white),
+                          icon: const Icon(
+                            Icons.clear_all,
+                            color: Colors.white,
+                          ),
                           onPressed: DeveloperLogController.to.clearLogs,
                           tooltip: LocaleKeys.devLogClearLogs.tr,
                         ),
@@ -50,17 +57,23 @@ class DeveloperLogWindow extends StatelessWidget {
                   ],
                 ),
                 Expanded(
-                  child: Obx(() => ListView.builder(
-                    reverse: true,
-                    itemCount: DeveloperLogController.to.logs.length,
-                    itemBuilder: (context, index) {
-                      final reversedIndex = DeveloperLogController.to.logs.length - 1 - index;
-                      return Text(
-                        DeveloperLogController.to.logs[reversedIndex],
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
-                      );
-                    },
-                  )),
+                  child: Obx(
+                    () => ListView.builder(
+                      reverse: true,
+                      itemCount: DeveloperLogController.to.logs.length,
+                      itemBuilder: (context, index) {
+                        final reversedIndex =
+                            DeveloperLogController.to.logs.length - 1 - index;
+                        return Text(
+                          DeveloperLogController.to.logs[reversedIndex],
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
               ],
             ),

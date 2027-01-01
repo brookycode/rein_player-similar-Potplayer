@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/frame_size_controller.dart';
 import 'package:rein_player/features/settings/models/frame_size_configuration.dart';
@@ -75,113 +75,110 @@ class _FrameSizePresetManagerDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text(LocaleKeys.frameSizePresetManager.tr),
-        content: SizedBox(
-          width: 440,
-          height: 420,
-          child: Obx(() {
-            final presets = _controller.allPresets;
-            if (!presets.any((preset) => preset.id == _selectedId)) {
-              _selectedId = FrameSizePreset.defaultId;
-            }
-            final selectedPreset = _selectedPreset;
-            return Column(
+    title: Text(LocaleKeys.frameSizePresetManager.tr),
+    content: SizedBox(
+      width: 440,
+      height: 420,
+      child: Obx(() {
+        final presets = _controller.allPresets;
+        if (!presets.any((preset) => preset.id == _selectedId)) {
+          _selectedId = FrameSizePreset.defaultId;
+        }
+        final selectedPreset = _selectedPreset;
+        return Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                itemCount: presets.length,
+                itemBuilder: (context, index) {
+                  final preset = presets[index];
+                  final selected = preset.id == _selectedId;
+                  return ListTile(
+                    selected: selected,
+                    leading: Icon(
+                      selected
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                    ),
+                    title: Text(_localizedPresetName(preset)),
+                    subtitle: Text(
+                      'X ${preset.transform.scaleX.toStringAsFixed(2)}  '
+                      'Y ${preset.transform.scaleY.toStringAsFixed(2)}  '
+                      'Pos X ${preset.transform.positionX.toStringAsFixed(2)}  '
+                      'Pos Y ${preset.transform.positionY.toStringAsFixed(2)}',
+                    ),
+                    onTap: () => setState(() => _selectedId = preset.id),
+                  );
+                },
+              ),
+            ),
+            const Divider(),
+            Wrap(
+              spacing: 6,
               children: [
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: presets.length,
-                    itemBuilder: (context, index) {
-                      final preset = presets[index];
-                      final selected = preset.id == _selectedId;
-                      return ListTile(
-                        selected: selected,
-                        leading: Icon(
-                          selected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_off,
-                        ),
-                        title: Text(_localizedPresetName(preset)),
-                        subtitle: Text(
-                          'X ${preset.transform.scaleX.toStringAsFixed(2)}  '
-                          'Y ${preset.transform.scaleY.toStringAsFixed(2)}  '
-                          'Pos X ${preset.transform.positionX.toStringAsFixed(2)}  '
-                          'Pos Y ${preset.transform.positionY.toStringAsFixed(2)}',
-                        ),
-                        onTap: () => setState(() => _selectedId = preset.id),
-                      );
-                    },
-                  ),
+                IconButton(
+                  tooltip: LocaleKeys.frameSizePresetAdd.tr,
+                  onPressed: _addPreset,
+                  icon: const Icon(Icons.add),
                 ),
-                const Divider(),
-                Wrap(
-                  spacing: 6,
-                  children: [
-                    IconButton(
-                      tooltip: LocaleKeys.frameSizePresetAdd.tr,
-                      onPressed: _addPreset,
-                      icon: const Icon(Icons.add),
-                    ),
-                    IconButton(
-                      tooltip: LocaleKeys.frameSizePresetRename.tr,
-                      onPressed:
-                          selectedPreset != null && !selectedPreset.isBuiltIn
-                              ? () => _renamePreset(selectedPreset)
-                              : null,
-                      icon: const Icon(Icons.edit),
-                    ),
-                    IconButton(
-                      tooltip: LocaleKeys.frameSizePresetUpdate.tr,
-                      onPressed:
-                          selectedPreset != null && !selectedPreset.isBuiltIn
-                              ? () => _controller
-                                  .updatePresetFromCurrent(selectedPreset)
-                              : null,
-                      icon: const Icon(Icons.save),
-                    ),
-                    IconButton(
-                      tooltip: LocaleKeys.frameSizePresetMoveUp.tr,
-                      onPressed: _canMoveSelected(-1)
-                          ? () => _controller.movePreset(selectedPreset!, -1)
-                          : null,
-                      icon: const Icon(Icons.arrow_upward),
-                    ),
-                    IconButton(
-                      tooltip: LocaleKeys.frameSizePresetMoveDown.tr,
-                      onPressed: _canMoveSelected(1)
-                          ? () => _controller.movePreset(selectedPreset!, 1)
-                          : null,
-                      icon: const Icon(Icons.arrow_downward),
-                    ),
-                    IconButton(
-                      tooltip: LocaleKeys.delete.tr,
-                      onPressed:
-                          selectedPreset != null && !selectedPreset.isBuiltIn
-                              ? () => _controller.deletePreset(selectedPreset)
-                              : null,
-                      icon: const Icon(Icons.delete_outline),
-                    ),
-                  ],
+                IconButton(
+                  tooltip: LocaleKeys.frameSizePresetRename.tr,
+                  onPressed: selectedPreset != null && !selectedPreset.isBuiltIn
+                      ? () => _renamePreset(selectedPreset)
+                      : null,
+                  icon: const Icon(Icons.edit),
+                ),
+                IconButton(
+                  tooltip: LocaleKeys.frameSizePresetUpdate.tr,
+                  onPressed: selectedPreset != null && !selectedPreset.isBuiltIn
+                      ? () =>
+                            _controller.updatePresetFromCurrent(selectedPreset)
+                      : null,
+                  icon: const Icon(Icons.save),
+                ),
+                IconButton(
+                  tooltip: LocaleKeys.frameSizePresetMoveUp.tr,
+                  onPressed: _canMoveSelected(-1)
+                      ? () => _controller.movePreset(selectedPreset!, -1)
+                      : null,
+                  icon: const Icon(Icons.arrow_upward),
+                ),
+                IconButton(
+                  tooltip: LocaleKeys.frameSizePresetMoveDown.tr,
+                  onPressed: _canMoveSelected(1)
+                      ? () => _controller.movePreset(selectedPreset!, 1)
+                      : null,
+                  icon: const Icon(Icons.arrow_downward),
+                ),
+                IconButton(
+                  tooltip: LocaleKeys.delete.tr,
+                  onPressed: selectedPreset != null && !selectedPreset.isBuiltIn
+                      ? () => _controller.deletePreset(selectedPreset)
+                      : null,
+                  icon: const Icon(Icons.delete_outline),
                 ),
               ],
-            );
-          }),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: Text(LocaleKeys.cancel.tr),
-          ),
-          FilledButton(
-            onPressed: () {
-              final preset = _selectedPreset;
-              if (preset == null) return;
-              _controller.applyPreset(preset);
-              Get.back();
-            },
-            child: Text(LocaleKeys.frameSizePresetApply.tr),
-          ),
-        ],
-      );
+            ),
+          ],
+        );
+      }),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Get.back(),
+        child: Text(LocaleKeys.cancel.tr),
+      ),
+      FilledButton(
+        onPressed: () {
+          final preset = _selectedPreset;
+          if (preset == null) return;
+          _controller.applyPreset(preset);
+          Get.back();
+        },
+        child: Text(LocaleKeys.frameSizePresetApply.tr),
+      ),
+    ],
+  );
 
   bool _canMoveSelected(int offset) {
     final selected = _selectedPreset;
@@ -194,16 +191,16 @@ class _FrameSizePresetManagerDialogState
   }
 
   String _localizedPresetName(FrameSizePreset preset) => switch (preset.id) {
-        'builtin:default' => LocaleKeys.frameSizePresetDefault.tr,
-        'builtin:zoom-1' => LocaleKeys.frameSizePresetZoom1.tr,
-        'builtin:zoom-2' => LocaleKeys.frameSizePresetZoom2.tr,
-        'builtin:zoom-3' => LocaleKeys.frameSizePresetZoom3.tr,
-        'builtin:width-1' => LocaleKeys.frameSizePresetWidth1.tr,
-        'builtin:width-2' => LocaleKeys.frameSizePresetWidth2.tr,
-        'builtin:width-3' => LocaleKeys.frameSizePresetWidth3.tr,
-        'builtin:height-1' => LocaleKeys.frameSizePresetHeight1.tr,
-        'builtin:height-2' => LocaleKeys.frameSizePresetHeight2.tr,
-        'builtin:height-3' => LocaleKeys.frameSizePresetHeight3.tr,
-        _ => preset.name,
-      };
+    'builtin:default' => LocaleKeys.frameSizePresetDefault.tr,
+    'builtin:zoom-1' => LocaleKeys.frameSizePresetZoom1.tr,
+    'builtin:zoom-2' => LocaleKeys.frameSizePresetZoom2.tr,
+    'builtin:zoom-3' => LocaleKeys.frameSizePresetZoom3.tr,
+    'builtin:width-1' => LocaleKeys.frameSizePresetWidth1.tr,
+    'builtin:width-2' => LocaleKeys.frameSizePresetWidth2.tr,
+    'builtin:width-3' => LocaleKeys.frameSizePresetWidth3.tr,
+    'builtin:height-1' => LocaleKeys.frameSizePresetHeight1.tr,
+    'builtin:height-2' => LocaleKeys.frameSizePresetHeight2.tr,
+    'builtin:height-3' => LocaleKeys.frameSizePresetHeight3.tr,
+    _ => preset.name,
+  };
 }

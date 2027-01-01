@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../utils/constants/rp_colors.dart';
 
@@ -15,10 +15,6 @@ class RpHorizontalDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: width,
-      color: backgroundColor,
-    );
+    return Container(height: height, width: width, color: backgroundColor);
   }
 }

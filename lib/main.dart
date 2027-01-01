@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:bitsdojo_window/bitsdojo_window.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
 import 'package:rein_player/utils/constants/app_info.dart';
 import 'package:rein_player/features/playback/controller/video_and_controls_controller.dart';
@@ -30,7 +29,8 @@ void main(List<String> args) async {
   await windowManager.ensureInitialized();
 
   final persistedSettings = GetStorage().read(RpKeysConstants.settingsKey);
-  final enableHardwareDecoding = Platform.isLinux &&
+  final enableHardwareDecoding =
+      Platform.isLinux &&
       persistedSettings is Map &&
       persistedSettings[RpKeysConstants.playbackBackendKey] ==
           PlaybackBackendKind.mpv.name &&
@@ -39,7 +39,8 @@ void main(List<String> args) async {
     enableHardwareDecoding: enableHardwareDecoding,
   );
 
-  final restoreLastWindowState = Platform.isLinux &&
+  final restoreLastWindowState =
+      Platform.isLinux &&
       persistedSettings is Map &&
       persistedSettings[RpKeysConstants.restoreLastWindowStateKey] == true;
   final storedWindowWidth = persistedSettings is Map
@@ -53,8 +54,8 @@ void main(List<String> args) async {
       : null;
   final lastWindowHeight =
       storedWindowHeight is num && storedWindowHeight.isFinite
-          ? storedWindowHeight.toDouble()
-          : null;
+      ? storedWindowHeight.toDouble()
+      : null;
   final initialWindowSize = restoreLastWindowState
       ? Size(
           (lastWindowWidth ?? RpSizes.initialAppWindowSize.width)
@@ -65,17 +66,17 @@ void main(List<String> args) async {
               .toDouble(),
         )
       : RpSizes.initialAppWindowSize;
-  final restoreMaximizedWindow = restoreLastWindowState &&
+  final restoreMaximizedWindow =
+      restoreLastWindowState &&
       persistedSettings[RpKeysConstants.lastWindowMaximizedKey] == true;
 
-  doWhenWindowReady(() {
-    unawaited(
-      _showInitialWindow(
-        initialWindowSize,
-        restoreMaximizedWindow: restoreMaximizedWindow,
-      ),
-    );
-  });
+  await windowManager.waitUntilReadyToShow();
+  unawaited(
+    _showInitialWindow(
+      initialWindowSize,
+      restoreMaximizedWindow: restoreMaximizedWindow,
+    ),
+  );
 
   runApp(RpApp());
 
@@ -89,8 +90,9 @@ void main(List<String> args) async {
       if (call.method == 'openFiles') {
         try {
           final List<String> filePaths = List<String>.from(call.arguments);
-          DeveloperLogController.to
-              .log("Received files from Finder: $filePaths");
+          DeveloperLogController.to.log(
+            "Received files from Finder: $filePaths",
+          );
           if (filePaths.isNotEmpty) {
             await VideoAndControlController.to.handleCommandLineArgs(filePaths);
           }
@@ -121,7 +123,7 @@ Future<void> _showInitialWindow(
 }) async {
   await windowManager.setSize(size);
   await windowManager.setMinimumSize(RpSizes.initialAppWindowSize);
-  appWindow.alignment = Alignment.center;
+  await windowManager.setAlignment(Alignment.center);
   await windowManager.show();
   if (restoreMaximizedWindow) await windowManager.maximize();
 }

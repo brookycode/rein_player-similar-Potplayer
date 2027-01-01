@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -48,14 +48,16 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
       await launchUrl(Uri.parse(AppInfo.repository));
     } catch (e) {
       RpSnackbar.error(
-          message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([e]));
+        message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([e]),
+      );
     }
   }
 
   Future<void> _openLicense() async {
-    final licenseUri =
-        Uri.parse('${AppInfo.repository.replaceFirst(RegExp(r'/$'), '')}'
-            '/blob/main/LICENSE');
+    final licenseUri = Uri.parse(
+      '${AppInfo.repository.replaceFirst(RegExp(r'/$'), '')}'
+      '/blob/main/LICENSE',
+    );
     try {
       final opened = await launchUrl(
         licenseUri,
@@ -63,9 +65,10 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
       );
       if (!opened) {
         RpSnackbar.error(
-            message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([
-          licenseUri.toString(),
-        ]));
+          message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([
+            licenseUri.toString(),
+          ]),
+        );
       }
     } catch (error) {
       RpSnackbar.error(
@@ -92,9 +95,7 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: RpColors.gray_900,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Container(
         width: 400,
         padding: const EdgeInsets.all(24),
@@ -134,20 +135,19 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
               Text(
                 AppInfo.appName,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: RpColors.white,
-                    ),
+                  fontWeight: FontWeight.bold,
+                  color: RpColors.white,
+                ),
               ),
               const SizedBox(height: 8),
 
               // Version
               Text(
                 LocaleKeys.aboutVersion.trArgsFmt([
-                  '$_version${_buildNumber.isNotEmpty ? '+$_buildNumber' : ''}'
+                  '$_version${_buildNumber.isNotEmpty ? '+$_buildNumber' : ''}',
                 ]),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: RpColors.white_300,
-                    ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: RpColors.white_300),
               ),
               const SizedBox(height: 16),
 
@@ -155,9 +155,8 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
               Text(
                 _description,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: RpColors.white_50,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: RpColors.white_50),
               ),
               const SizedBox(height: 16),
 
@@ -166,18 +165,16 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
                 '${Platform.operatingSystem} '
                 '${Platform.operatingSystemVersion}',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: RpColors.white_300,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: RpColors.white_300),
               ),
               const SizedBox(height: 4),
               Text(
                 '${LocaleKeys.aboutDartRuntime.tr}: '
                 '${Platform.version.split(' ').first}',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: RpColors.white_300,
-                    ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: RpColors.white_300),
               ),
               const SizedBox(height: 16),
 

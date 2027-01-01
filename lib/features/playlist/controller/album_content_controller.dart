@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
@@ -110,13 +111,8 @@ class AlbumContentController extends GetxController {
   }
 
   Future<int> addLocalFilesToCurrentPlaylist() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-      allowMultiple: true,
-      lockParentWindow: true,
-    );
-    if (result == null) return 0;
-    final items = result.files
+    final result = await FilePicker.pickFiles(type: FileType.any);
+    final items = result
         .map((file) => file.path)
         .whereType<String>()
         .where(RpMediaHelper.isPlaylistItemSupportedAndNotSubtitle)
@@ -138,7 +134,7 @@ class AlbumContentController extends GetxController {
   }
 
   Future<int> addLocalFolderToCurrentPlaylist() async {
-    final folder = await FilePicker.platform.getDirectoryPath();
+    final folder = await FilePicker.getDirectoryPath();
     if (folder == null || folder.isEmpty) return 0;
     final before = currentContent.length;
     await loadDirectory(folder);
@@ -149,13 +145,13 @@ class AlbumContentController extends GetxController {
   int copySelectedLocationsToClipboard() {
     final locations = selectedLocations.isEmpty
         ? (selectedIndex.value >= 0 &&
-                selectedIndex.value < currentContent.length
-            ? [currentContent[selectedIndex.value].location]
-            : const <String>[])
+                  selectedIndex.value < currentContent.length
+              ? [currentContent[selectedIndex.value].location]
+              : const <String>[])
         : currentContent
-            .where((item) => selectedLocations.contains(item.location))
-            .map((item) => item.location)
-            .toList();
+              .where((item) => selectedLocations.contains(item.location))
+              .map((item) => item.location)
+              .toList();
     if (locations.isEmpty) return 0;
     Clipboard.setData(ClipboardData(text: locations.join('\n')));
     return locations.length;
@@ -165,31 +161,34 @@ class AlbumContentController extends GetxController {
     if (direction == 0 || currentContent.isEmpty) return false;
     var indices = selectedLocations.isEmpty
         ? (selectedIndex.value >= 0 &&
-                selectedIndex.value < currentContent.length
-            ? [selectedIndex.value]
-            : const <int>[])
+                  selectedIndex.value < currentContent.length
+              ? [selectedIndex.value]
+              : const <int>[])
         : currentContent.indexed
-            .where(
-              (entry) => selectedLocations.contains(entry.$2.location),
-            )
-            .map((entry) => entry.$1)
-            .toList();
+              .where((entry) => selectedLocations.contains(entry.$2.location))
+              .map((entry) => entry.$1)
+              .toList();
     indices = indices.toList()..sort();
     if (indices.isEmpty) return false;
     if (direction < 0 && indices.first == 0) return false;
-    if (direction > 0 && indices.last == currentContent.length - 1)
+    if (direction > 0 && indices.last == currentContent.length - 1) {
       return false;
+    }
 
-    final selectedLocationsAtStart =
-        indices.map((index) => currentContent[index].location).toSet();
-    final block =
-        indices.map((index) => currentContent[index]).toList(growable: false);
+    final selectedLocationsAtStart = indices
+        .map((index) => currentContent[index].location)
+        .toSet();
+    final block = indices
+        .map((index) => currentContent[index])
+        .toList(growable: false);
     for (final index in indices.reversed) {
       currentContent.removeAt(index);
     }
     final insertIndex = direction < 0 ? indices.first - 1 : indices.first + 1;
     currentContent.insertAll(
-        insertIndex.clamp(0, currentContent.length), block);
+      insertIndex.clamp(0, currentContent.length),
+      block,
+    );
     selectedLocations
       ..clear()
       ..addAll(selectedLocationsAtStart);
@@ -208,16 +207,18 @@ class AlbumContentController extends GetxController {
     final selectedLocation = _locationAt(selectedIndex.value);
     final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
     final oldLastNavigationIndex = lastNavigationIndex.value;
-    final removedCount =
-        currentContent.where((item) => selected.contains(item.location)).length;
+    final removedCount = currentContent
+        .where((item) => selected.contains(item.location))
+        .length;
     currentContent.removeWhere((item) => selected.contains(item.location));
     clearPlaylistSelection();
 
     selectedIndex.value =
         selectedLocation == null || selected.contains(selectedLocation)
-            ? -1
-            : currentContent
-                .indexWhere((item) => item.location == selectedLocation);
+        ? -1
+        : currentContent.indexWhere(
+            (item) => item.location == selectedLocation,
+          );
     if (lastNavigationLocation == null) {
       lastNavigationIndex.value = -1;
     } else if (selected.contains(lastNavigationLocation)) {
@@ -225,8 +226,9 @@ class AlbumContentController extends GetxController {
           ? -1
           : oldLastNavigationIndex.clamp(0, currentContent.length - 1).toInt();
     } else {
-      lastNavigationIndex.value = currentContent
-          .indexWhere((item) => item.location == lastNavigationLocation);
+      lastNavigationIndex.value = currentContent.indexWhere(
+        (item) => item.location == lastNavigationLocation,
+      );
     }
     if (selectedIndex.value >= 0) _scrollToSelected();
     _syncInternalPlaylistSafely();
@@ -243,11 +245,10 @@ class AlbumContentController extends GetxController {
     final selectedLocation = _locationAt(selectedIndex.value);
     final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
     final originalLength = currentContent.length;
-    currentContent.removeWhere(
-      (item) => !selected.contains(item.location),
-    );
-    final remainingLocations =
-        currentContent.map((item) => item.location).toSet();
+    currentContent.removeWhere((item) => !selected.contains(item.location));
+    final remainingLocations = currentContent
+        .map((item) => item.location)
+        .toSet();
     selectedLocations.removeWhere(
       (location) => !remainingLocations.contains(location),
     );
@@ -273,11 +274,10 @@ class AlbumContentController extends GetxController {
     final lastNavigationLocation = _locationAt(lastNavigationIndex.value);
     final originalLength = currentContent.length;
     final seenLocations = <String>{};
-    currentContent.removeWhere(
-      (item) => !seenLocations.add(item.location),
-    );
-    final currentLocations =
-        currentContent.map((item) => item.location).toSet();
+    currentContent.removeWhere((item) => !seenLocations.add(item.location));
+    final currentLocations = currentContent
+        .map((item) => item.location)
+        .toSet();
     selectedLocations.removeWhere(
       (location) => !currentLocations.contains(location),
     );
@@ -301,8 +301,8 @@ class AlbumContentController extends GetxController {
 
     if (items.length != currentContent.length ||
         items.asMap().entries.any(
-              (entry) => currentContent[entry.key] != entry.value,
-            ) ||
+          (entry) => currentContent[entry.key] != entry.value,
+        ) ||
         missingLocations.isEmpty) {
       return 0;
     }
@@ -363,8 +363,10 @@ class AlbumContentController extends GetxController {
     _syncInternalPlaylistSafely();
   }
 
-  void addItemsToPlaylistContent(List<PlaylistItem> items,
-      {clearBefore = false}) {
+  void addItemsToPlaylistContent(
+    List<PlaylistItem> items, {
+    clearBefore = false,
+  }) {
     if (items.isEmpty) return;
     if (clearBefore) {
       currentContent.clear();
@@ -425,8 +427,9 @@ class AlbumContentController extends GetxController {
       if (RemotePlaylistController.to.currentAlbum != null) {
         await RemotePlaylistController.to.openRemoteItem(media);
       } else {
-        await VideoAndControlController.to
-            .loadVideoFromUrl(media.toVideoOrAudioItem());
+        await VideoAndControlController.to.loadVideoFromUrl(
+          media.toVideoOrAudioItem(),
+        );
       }
       return;
     }
@@ -436,8 +439,9 @@ class AlbumContentController extends GetxController {
     } else if (isPlayableItem(media)) {
       AlbumController.to.updateAlbumCurrentItemToPlay(media.location);
       await AlbumController.to.dumpAllAlbumsToStorage();
-      await VideoAndControlController.to
-          .loadVideoFromUrl(media.toVideoOrAudioItem());
+      await VideoAndControlController.to.loadVideoFromUrl(
+        media.toVideoOrAudioItem(),
+      );
     }
   }
 
@@ -446,7 +450,8 @@ class AlbumContentController extends GetxController {
     for (var item in currentContent) {
       if (item.location == url) {
         item.duration.value = RpDurationHelper.formatDurationAuto(
-            ControlsController.to.videoDuration.value);
+          ControlsController.to.videoDuration.value,
+        );
         break;
       }
     }
@@ -497,8 +502,9 @@ class AlbumContentController extends GetxController {
   int getIndexOfCurrentItemInPlaylist() {
     final currentVideo = VideoAndControlController.to.currentVideo.value;
     if (currentContent.isEmpty || currentVideo == null) return -1;
-    return currentContent
-        .indexWhere((item) => item.location == currentVideo.location);
+    return currentContent.indexWhere(
+      (item) => item.location == currentVideo.location,
+    );
   }
 
   String getPlaylistPlayingProgress() {
@@ -513,8 +519,9 @@ class AlbumContentController extends GetxController {
     if (currentVideoIndex == -1 || currentContent.isEmpty) return;
     if (currentVideoIndex + 1 == currentContent.length) return;
     final media = currentContent[currentVideoIndex + 1];
-    await VideoAndControlController.to
-        .loadVideoFromUrl(media.toVideoOrAudioItem());
+    await VideoAndControlController.to.loadVideoFromUrl(
+      media.toVideoOrAudioItem(),
+    );
     AlbumController.to.updateAlbumCurrentItemToPlay(media.location);
     await AlbumController.to.dumpAllAlbumsToStorage();
   }
@@ -561,14 +568,16 @@ class AlbumContentController extends GetxController {
     if (requestId != _sortRequestId ||
         items.length != currentContent.length ||
         items.asMap().entries.any(
-              (entry) => currentContent[entry.key] != entry.value,
-            )) {
+          (entry) => currentContent[entry.key] != entry.value,
+        )) {
       return;
     }
 
     final selectedLocation = _locationAt(selectedIndex.value, items: items);
-    final lastNavigationLocation =
-        _locationAt(lastNavigationIndex.value, items: items);
+    final lastNavigationLocation = _locationAt(
+      lastNavigationIndex.value,
+      items: items,
+    );
     final ordered = items.indexed.toList()
       ..sort((first, second) {
         final result = comparePlaylistItems(
@@ -620,13 +629,15 @@ class AlbumContentController extends GetxController {
     String? lastNavigationLocation,
   ) {
     if (selectedLocation != null) {
-      selectedIndex.value = currentContent
-          .indexWhere((item) => item.location == selectedLocation);
+      selectedIndex.value = currentContent.indexWhere(
+        (item) => item.location == selectedLocation,
+      );
       _scrollToSelected();
     }
     if (lastNavigationLocation != null) {
-      lastNavigationIndex.value = currentContent
-          .indexWhere((item) => item.location == lastNavigationLocation);
+      lastNavigationIndex.value = currentContent.indexWhere(
+        (item) => item.location == lastNavigationLocation,
+      );
     }
   }
 
@@ -648,8 +659,11 @@ class AlbumContentController extends GetxController {
     }
   }
 
-  Future<void> loadSimilarContentInDefaultAlbum(String filename, String dirPath,
-      {excludeCurrentFile = true}) async {
+  Future<void> loadSimilarContentInDefaultAlbum(
+    String filename,
+    String dirPath, {
+    excludeCurrentFile = true,
+  }) async {
     final List<PlaylistItem> mediaFiles =
         await RpMediaHelper.getMediaFilesInDirectory(dirPath);
     String fileNameWithoutExtension = filename.split('.').first;
@@ -657,8 +671,10 @@ class AlbumContentController extends GetxController {
     String substringToMatch;
     if (fileNameWithoutExtension.length > 3) {
       int lengthToTake = (fileNameWithoutExtension.length * 0.3).floor();
-      substringToMatch =
-          fileNameWithoutExtension.substring(3, 3 + lengthToTake);
+      substringToMatch = fileNameWithoutExtension.substring(
+        3,
+        3 + lengthToTake,
+      );
     } else {
       substringToMatch = fileNameWithoutExtension.substring(0, 1);
     }
@@ -684,7 +700,8 @@ class AlbumContentController extends GetxController {
     final normalizedDirectoryPath = path.normalize(directoryPath);
     final normalizedVideoPath = path.normalize(videoDirectoryPath);
 
-    final isInPath = normalizedVideoPath.startsWith(normalizedDirectoryPath) ||
+    final isInPath =
+        normalizedVideoPath.startsWith(normalizedDirectoryPath) ||
         normalizedVideoPath == normalizedDirectoryPath;
     return isInPath;
   }
@@ -704,7 +721,8 @@ class AlbumContentController extends GetxController {
     final normalizedDirectoryPath = path.normalize(directoryPath);
     final normalizedItemPath = path.normalize(itemDirectoryPath);
 
-    final isInPath = normalizedItemPath.startsWith(normalizedDirectoryPath) ||
+    final isInPath =
+        normalizedItemPath.startsWith(normalizedDirectoryPath) ||
         normalizedItemPath == normalizedDirectoryPath;
     return isInPath;
   }
@@ -737,8 +755,9 @@ class AlbumContentController extends GetxController {
     } else if (isMediaFile(item.location)) {
       AlbumController.to.updateAlbumCurrentItemToPlay(item.location);
       await AlbumController.to.dumpAllAlbumsToStorage();
-      await VideoAndControlController.to
-          .loadVideoFromUrl(item.toVideoOrAudioItem());
+      await VideoAndControlController.to.loadVideoFromUrl(
+        item.toVideoOrAudioItem(),
+      );
     }
   }
 
@@ -752,8 +771,10 @@ class AlbumContentController extends GetxController {
       final stat = await file.stat();
       final fileSize = stat.size;
       final modified = stat.modified;
-      final extension =
-          path.extension(item.location).toUpperCase().replaceAll('.', '');
+      final extension = path
+          .extension(item.location)
+          .toUpperCase()
+          .replaceAll('.', '');
 
       // Format file size
       String formatFileSize(int bytes) {
@@ -813,8 +834,9 @@ class AlbumContentController extends GetxController {
 
       if (hasNext) {
         final nextItem = currentContent[currentIndex + 1];
-        await VideoAndControlController.to
-            .loadVideoFromUrl(nextItem.toVideoOrAudioItem());
+        await VideoAndControlController.to.loadVideoFromUrl(
+          nextItem.toVideoOrAudioItem(),
+        );
         AlbumController.to.updateAlbumCurrentItemToPlay(nextItem.location);
         await AlbumController.to.dumpAllAlbumsToStorage();
       }
@@ -856,8 +878,9 @@ class AlbumContentController extends GetxController {
 
     // If no current selection, start from last known position
     if (selectedIndex.value == -1) {
-      selectedIndex.value =
-          lastNavigationIndex.value >= 0 ? lastNavigationIndex.value : 0;
+      selectedIndex.value = lastNavigationIndex.value >= 0
+          ? lastNavigationIndex.value
+          : 0;
     }
 
     if (selectedIndex.value < (currentContent.length - 1)) {
@@ -890,8 +913,9 @@ class AlbumContentController extends GetxController {
 
     // If no current selection, start from last known position
     if (selectedIndex.value == -1) {
-      selectedIndex.value =
-          lastNavigationIndex.value >= 0 ? lastNavigationIndex.value : 0;
+      selectedIndex.value = lastNavigationIndex.value >= 0
+          ? lastNavigationIndex.value
+          : 0;
     }
 
     if (selectedIndex.value > 0) {
@@ -925,8 +949,9 @@ class AlbumContentController extends GetxController {
     // Find and select the currently playing video
     final currentUrl = VideoAndControlController.to.currentVideoUrl.value;
     if (currentUrl.isNotEmpty) {
-      final index =
-          currentContent.indexWhere((item) => item.location == currentUrl);
+      final index = currentContent.indexWhere(
+        (item) => item.location == currentUrl,
+      );
       if (index >= 0) {
         selectedIndex.value = index;
         _scrollToSelected();
@@ -948,8 +973,9 @@ class AlbumContentController extends GetxController {
     // Find current playing video index
     final currentUrl = VideoAndControlController.to.currentVideoUrl.value;
     if (currentUrl.isNotEmpty) {
-      final index =
-          currentContent.indexWhere((item) => item.location == currentUrl);
+      final index = currentContent.indexWhere(
+        (item) => item.location == currentUrl,
+      );
       if (index >= 0) {
         lastNavigationIndex.value = index;
       } else if (currentContent.isNotEmpty) {

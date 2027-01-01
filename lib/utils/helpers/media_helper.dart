@@ -4,6 +4,7 @@ import 'package:rein_player/features/playback/models/video_audio_item.dart';
 
 import '../../features/playlist/models/playlist_item.dart';
 import '../../features/playlist/models/playlist_item_type.dart';
+
 import 'package:path/path.dart' as path;
 
 import '../constants/rp_extensions.dart';
@@ -56,7 +57,8 @@ class RpMediaHelper {
   }
 
   static Future<List<PlaylistItem>> getMediaFilesInDirectory(
-      String dirPath) async {
+    String dirPath,
+  ) async {
     final List<PlaylistItem> mediaFiles = [];
     final directory = Directory(dirPath);
     try {
@@ -66,12 +68,14 @@ class RpMediaHelper {
           continue;
         }
 
-        mediaFiles.add(PlaylistItem(
-          name: name,
-          location: entity.path,
-          isDirectory: entity is Directory,
-          type: RpMediaHelper.getPlaylistItemType(entity.path),
-        ));
+        mediaFiles.add(
+          PlaylistItem(
+            name: name,
+            location: entity.path,
+            isDirectory: entity is Directory,
+            type: RpMediaHelper.getPlaylistItemType(entity.path),
+          ),
+        );
       }
     } catch (e) {
       //do nothing
@@ -83,7 +87,7 @@ class RpMediaHelper {
     return mediaFiles;
   }
 
-  static int sortMediaFiles(a, b, {bool isDirectory = false}) {
+  static int sortMediaFiles(dynamic a, dynamic b, {bool isDirectory = false}) {
     late RegExpMatch? matchA;
     late RegExpMatch? matchB;
     RegExp numberPrefix = RegExp(r'^(\d+)[\.\-_\)\s]*?(.*)');

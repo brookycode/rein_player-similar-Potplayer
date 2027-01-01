@@ -1,8 +1,8 @@
 class AssSubtitleTextTranslation {
   AssSubtitleTextTranslation._({
     required this.text,
-    required Map<String, String> protectedTokens,
-  }) : _protectedTokens = protectedTokens;
+    required this._protectedTokens,
+  });
 
   static final _formattingPattern = RegExp(r'\{[^}]*\}|\\[Nnh]');
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_context_menu/flutter_context_menu.dart';
 import 'package:get/get.dart';
@@ -44,11 +44,7 @@ class AlbumContent extends StatelessWidget {
                       : Colors.transparent,
                   child: const Row(
                     children: [
-                      Icon(
-                        Icons.folder,
-                        color: Colors.amber,
-                        size: 15,
-                      ),
+                      Icon(Icons.folder, color: Colors.amber, size: 15),
                       SizedBox(width: 5),
                       Text("..."),
                     ],
@@ -73,55 +69,58 @@ class RpAlbumItems extends StatelessWidget {
     return ContextMenu(
       entries: <ContextMenuEntry>[
         MenuItem(
-          label: LocaleKeys.albumPlay.tr,
-          icon: Icons.play_arrow,
-          onSelected: () async {
+          label: Text(LocaleKeys.albumPlay.tr),
+          icon: const Icon(Icons.play_arrow),
+          onSelected: (_) async {
             await AlbumContentController.to.playItem(media);
           },
         ),
         const MenuDivider(),
         MenuItem(
-          label: RpDeviceUtils.isMacOS()
-              ? LocaleKeys.albumShowInFinder.tr
-              : LocaleKeys.albumShowInExplorer.tr,
-          icon: Icons.folder_open,
-          onSelected: () {
+          label: Text(
+            RpDeviceUtils.isMacOS()
+                ? LocaleKeys.albumShowInFinder.tr
+                : LocaleKeys.albumShowInExplorer.tr,
+          ),
+          icon: const Icon(Icons.folder_open),
+          onSelected: (_) {
             AlbumContentController.to.showInFileExplorer(media.location);
           },
         ),
         MenuItem(
-          label: LocaleKeys.albumCopyFilePath.tr,
-          icon: Icons.copy,
-          onSelected: () {
+          label: Text(LocaleKeys.albumCopyFilePath.tr),
+          icon: const Icon(Icons.copy),
+          onSelected: (_) {
             Clipboard.setData(ClipboardData(text: media.location));
             RpSnackbar.copied(item: LocaleKeys.albumFilePath.tr);
           },
         ),
         MenuItem(
-          label: LocaleKeys.albumFileProperties.tr,
-          icon: Icons.info_outline,
-          onSelected: () async {
+          label: Text(LocaleKeys.albumFileProperties.tr),
+          icon: const Icon(Icons.info_outline),
+          onSelected: (_) async {
             await _showFileProperties(context, media);
           },
         ),
         const MenuDivider(),
         MenuItem(
-          label: LocaleKeys.albumRemoveFromPlaylist.tr,
-          icon: Icons.playlist_remove,
-          onSelected: () {
+          label: Text(LocaleKeys.albumRemoveFromPlaylist.tr),
+          icon: const Icon(Icons.playlist_remove),
+          onSelected: (_) {
             AlbumContentController.to.removeItemFromPlaylist(media);
           },
         ),
         MenuItem(
-          label: LocaleKeys.albumDeleteFromDisk.tr,
-          icon: Icons.delete_forever,
-          onSelected: () async {
+          label: Text(LocaleKeys.albumDeleteFromDisk.tr),
+          icon: const Icon(Icons.delete_forever),
+          onSelected: (_) async {
             // Show confirmation dialog
             final confirmed = await RpDialog.showConfirmation(
               context: context,
               title: LocaleKeys.dialogDeleteFileTitle.tr,
-              message:
-                  LocaleKeys.dialogDeleteFileMessage.trArgsFmt([media.name]),
+              message: LocaleKeys.dialogDeleteFileMessage.trArgsFmt([
+                media.name,
+              ]),
               confirmText: LocaleKeys.delete.tr,
               confirmColor: Colors.red,
               titleIcon: const Icon(Icons.delete_forever, color: Colors.red),
@@ -135,11 +134,12 @@ class RpAlbumItems extends StatelessWidget {
 
               bool success;
               if (isCurrentlyPlaying) {
-                success =
-                    await AlbumContentController.to.deleteCurrentItemAndSkip();
+                success = await AlbumContentController.to
+                    .deleteCurrentItemAndSkip();
               } else {
-                success =
-                    await AlbumContentController.to.deleteItemFromDisk(media);
+                success = await AlbumContentController.to.deleteItemFromDisk(
+                  media,
+                );
               }
 
               if (!success) {
@@ -166,7 +166,9 @@ class RpAlbumItems extends StatelessWidget {
   }
 
   Future<void> _showFileProperties(
-      BuildContext context, PlaylistItem media) async {
+    BuildContext context,
+    PlaylistItem media,
+  ) async {
     final properties = await AlbumContentController.to.getFileProperties(media);
 
     if (!context.mounted) return;
@@ -191,11 +193,15 @@ class RpAlbumItems extends StatelessWidget {
           _buildPropertyRow(LocaleKeys.albumSize.tr, properties['size']),
           const SizedBox(height: 8),
           _buildPropertyRow(
-              LocaleKeys.albumModified.tr, properties['modified']),
+            LocaleKeys.albumModified.tr,
+            properties['modified'],
+          ),
           const SizedBox(height: 8),
           _buildPropertyRow(
-              LocaleKeys.albumLocation.tr, properties['directory'],
-              isPath: true),
+            LocaleKeys.albumLocation.tr,
+            properties['directory'],
+            isPath: true,
+          ),
         ],
       ),
     );
@@ -216,10 +222,7 @@ class RpAlbumItems extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           value ?? LocaleKeys.albumNa.tr,
-          style: const TextStyle(
-            color: RpColors.black_300,
-            fontSize: 12,
-          ),
+          style: const TextStyle(color: RpColors.black_300, fontSize: 12),
           maxLines: isPath ? 3 : 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -243,8 +246,9 @@ class RpAlbumItems extends StatelessWidget {
 
           return Obx(() {
             final isSelected = controller.selectedIndex.value == contentIndex;
-            final isBulkSelected =
-                controller.selectedLocations.contains(media.location);
+            final isBulkSelected = controller.selectedLocations.contains(
+              media.location,
+            );
 
             return ContextMenuRegion(
               contextMenu: _createItemContextMenu(media, context),
@@ -270,23 +274,32 @@ class RpAlbumItems extends StatelessWidget {
                   onExit: (_) => isHovered.value = false,
                   cursor: SystemMouseCursors.click,
                   child: Obx(() {
-                    final isCurrentPlayingMedia = VideoAndControlController
-                            .to.currentVideo.value?.location ==
+                    final isCurrentPlayingMedia =
+                        VideoAndControlController
+                            .to
+                            .currentVideo
+                            .value
+                            ?.location ==
                         media.location;
-                    final isAlbumCurrentItemToPlay = AlbumController
+                    final isAlbumCurrentItemToPlay =
+                        AlbumController
                             .to
                             .albums[AlbumController.to.selectedAlbumIndex.value]
                             .currentItemToPlay ==
                         media.location;
 
-                    final isDirectoryInVideoPath = media.isDirectory &&
-                        controller
-                            .isDirectoryInCurrentVideoPath(media.location);
+                    final isDirectoryInVideoPath =
+                        media.isDirectory &&
+                        controller.isDirectoryInCurrentVideoPath(
+                          media.location,
+                        );
 
                     // Also check if this directory contains the album's current item to play
-                    final isDirectoryContainsCurrentItem = media.isDirectory &&
+                    final isDirectoryContainsCurrentItem =
+                        media.isDirectory &&
                         controller.isDirectoryContainsAlbumCurrentItem(
-                            media.location);
+                          media.location,
+                        );
 
                     return Row(
                       children: [
@@ -294,12 +307,13 @@ class RpAlbumItems extends StatelessWidget {
                         Icon(
                           controller.isPlaylistSelectionMode.value
                               ? isBulkSelected
-                                  ? Icons.check_box
-                                  : Icons.check_box_outline_blank
+                                    ? Icons.check_box
+                                    : Icons.check_box_outline_blank
                               : media.isDirectory
-                                  ? Icons.folder
-                                  : Icons.video_file,
-                          color: (isBulkSelected ||
+                              ? Icons.folder
+                              : Icons.video_file,
+                          color:
+                              (isBulkSelected ||
                                   isCurrentPlayingMedia ||
                                   isHovered.value ||
                                   isSelected ||
@@ -317,18 +331,19 @@ class RpAlbumItems extends StatelessWidget {
                         Expanded(
                           child: Text(
                             "${index + 1}. ${media.name}",
-                            style:
-                                Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: (isCurrentPlayingMedia ||
-                                              isHovered.value ||
-                                              isSelected ||
-                                              isBulkSelected ||
-                                              isAlbumCurrentItemToPlay ||
-                                              isDirectoryInVideoPath ||
-                                              isDirectoryContainsCurrentItem)
-                                          ? RpColors.accent
-                                          : RpColors.black_300,
-                                    ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color:
+                                      (isCurrentPlayingMedia ||
+                                          isHovered.value ||
+                                          isSelected ||
+                                          isBulkSelected ||
+                                          isAlbumCurrentItemToPlay ||
+                                          isDirectoryInVideoPath ||
+                                          isDirectoryContainsCurrentItem)
+                                      ? RpColors.accent
+                                      : RpColors.black_300,
+                                ),
                             overflow: TextOverflow.ellipsis,
                             maxLines: 1,
                           ),
@@ -345,7 +360,8 @@ class RpAlbumItems extends StatelessWidget {
                             child: Text(
                               durationText,
                               style: TextStyle(
-                                color: (isCurrentPlayingMedia ||
+                                color:
+                                    (isCurrentPlayingMedia ||
                                         isHovered.value ||
                                         isAlbumCurrentItemToPlay ||
                                         isDirectoryInVideoPath ||

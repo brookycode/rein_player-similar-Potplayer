@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/core/playback_backend.dart';
 import 'package:rein_player/core/video_player.dart';
@@ -54,20 +54,15 @@ enum _NavigatorSection {
   final IconData icon;
 }
 
-enum _SceneCategory {
-  timeBased,
-  markerBased,
-  subtitleBased,
-  keyframeBased,
-}
+enum _SceneCategory { timeBased, markerBased, subtitleBased, keyframeBased }
 
 typedef NavigatorSubtitleLoadResult = ({
   String path,
   SubtitleDocument document,
 });
 
-typedef NavigatorSubtitleLoader = Future<NavigatorSubtitleLoadResult?>
-    Function();
+typedef NavigatorSubtitleLoader =
+    Future<NavigatorSubtitleLoadResult?> Function();
 
 class NavigatorChapter {
   const NavigatorChapter({
@@ -107,32 +102,32 @@ class _VideoThumbnailPreviewState extends State<_VideoThumbnailPreview> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Uint8List>(
-        future: _thumbnail,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Text(
-              LocaleKeys.navigatorThumbnailFailed.trParams({
-                'error': snapshot.error.toString(),
-              }),
-              style: TextStyle(color: Color(widget.secondaryTextColor)),
-            );
-          }
+    future: _thumbnail,
+    builder: (context, snapshot) {
+      if (snapshot.hasError) {
+        return Text(
+          LocaleKeys.navigatorThumbnailFailed.trParams({
+            'error': snapshot.error.toString(),
+          }),
+          style: TextStyle(color: Color(widget.secondaryTextColor)),
+        );
+      }
 
-          if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          return Image.memory(
-            snapshot.data!,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) => Text(
-              LocaleKeys.navigatorThumbnailFailed.trParams({
-                'error': error.toString(),
-              }),
-              style: TextStyle(color: Color(widget.secondaryTextColor)),
-            ),
-          );
-        },
+      if (!snapshot.hasData) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      return Image.memory(
+        snapshot.data!,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) => Text(
+          LocaleKeys.navigatorThumbnailFailed.trParams({
+            'error': error.toString(),
+          }),
+          style: TextStyle(color: Color(widget.secondaryTextColor)),
+        ),
       );
+    },
+  );
 }
 
 class NavigatorDialog extends StatefulWidget {
@@ -262,7 +257,7 @@ class NavigatorDialog extends StatefulWidget {
   final String fontFamily;
   final Future<List<FileSystemEntity>> Function(String path)? directoryLoader;
   final Future<Map<String, String>> Function(String homeDirectory)?
-      userDirectoryLoader;
+  userDirectoryLoader;
   final Future<List<LinuxMountedLocation>> Function()? mountedLocationsLoader;
   final Future<Uint8List> Function(String filePath)? videoThumbnailLoader;
   final Future<List<NavigatorChapter>> Function()? chapterLoader;
@@ -383,8 +378,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
 
   String get _systemHomeDirectory =>
       Platform.environment['HOME']?.trim().isNotEmpty == true
-          ? Platform.environment['HOME']!
-          : Directory.current.path;
+      ? Platform.environment['HOME']!
+      : Directory.current.path;
 
   Future<List<FileSystemEntity>> _loadDirectory(String directoryPath) async {
     final loadedEntities = widget.directoryLoader == null
@@ -460,8 +455,9 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
           .toList(),
     );
     RpSnackbar.success(
-      message: LocaleKeys.navigatorAddedFilesToPlaylist
-          .trParams({'count': files.length.toString()}),
+      message: LocaleKeys.navigatorAddedFilesToPlaylist.trParams({
+        'count': files.length.toString(),
+      }),
     );
   }
 
@@ -479,8 +475,9 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
       if (mounted) Navigator.of(context).pop();
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.navigatorCouldNotOpenUrl
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.navigatorCouldNotOpenUrl.trParams({
+          'error': error.toString(),
+        }),
       );
     }
   }
@@ -494,8 +491,9 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     final settings = SettingsController.to.settings;
     final configuredHome = settings.navigatorHomeDirectory;
     setState(() {
-      _homeDirectory =
-          configuredHome.isEmpty ? _systemHomeDirectory : configuredHome;
+      _homeDirectory = configuredHome.isEmpty
+          ? _systemHomeDirectory
+          : configuredHome;
       _sidebarWidth = settings.navigatorSidebarWidth;
       _opacityPercent = settings.navigatorOpacityPercent;
       _fontScalePercent = settings.navigatorFontScalePercent;
@@ -551,20 +549,22 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         _windowSizePreset == NavigatorWindowSizePreset.fullscreen;
     final targetSize = switch (_windowSizePreset) {
       NavigatorWindowSizePreset.automatic => Size(
-          (screenSize.width - 40).clamp(280.0, 1100.0),
-          (screenSize.height - 60).clamp(300.0, 720.0),
-        ),
+        (screenSize.width - 40).clamp(280.0, 1100.0),
+        (screenSize.height - 60).clamp(300.0, 720.0),
+      ),
       NavigatorWindowSizePreset.size640x480 => const Size(640, 480),
       NavigatorWindowSizePreset.size800x600 => const Size(800, 600),
       NavigatorWindowSizePreset.size1024x768 => const Size(1024, 768),
       NavigatorWindowSizePreset.size1280x1024 => const Size(1280, 1024),
       NavigatorWindowSizePreset.size1920x1080 => const Size(1920, 1080),
-      NavigatorWindowSizePreset.fullscreen =>
-        Size(screenSize.width, screenSize.height),
+      NavigatorWindowSizePreset.fullscreen => Size(
+        screenSize.width,
+        screenSize.height,
+      ),
       NavigatorWindowSizePreset.custom => Size(
-          screenSize.width * _customSizePercent / 100,
-          screenSize.height * _customSizePercent / 100,
-        ),
+        screenSize.width * _customSizePercent / 100,
+        screenSize.height * _customSizePercent / 100,
+      ),
     };
     final dialogWidth = automaticSize || fullscreen
         ? targetSize.width
@@ -581,10 +581,14 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
     final theme = Theme.of(context);
     return Theme(
       data: theme.copyWith(
-        textTheme: theme.textTheme
-            .apply(fontSizeFactor: textScale, fontFamily: fontFamily),
-        primaryTextTheme: theme.primaryTextTheme
-            .apply(fontSizeFactor: textScale, fontFamily: fontFamily),
+        textTheme: theme.textTheme.apply(
+          fontSizeFactor: textScale,
+          fontFamily: fontFamily,
+        ),
+        primaryTextTheme: theme.primaryTextTheme.apply(
+          fontSizeFactor: textScale,
+          fontFamily: fontFamily,
+        ),
       ),
       child: DefaultTextStyle.merge(
         style: TextStyle(
@@ -700,17 +704,17 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   }
 
   bool _isSectionVisible(_NavigatorSection section) => switch (section) {
-        _NavigatorSection.file => true,
-        _NavigatorSection.scenes => Platform.isLinux,
-        _NavigatorSection.subtitles => _showSubtitleSection,
-        _NavigatorSection.album => _showAlbumSection,
-        _NavigatorSection.url => _showUrlSection,
-        _NavigatorSection.remote => _showRemoteSection,
-        _NavigatorSection.bookmarks => _showBookmarkSection,
-        _NavigatorSection.currentFile => _showCurrentFileSection,
-        _NavigatorSection.chapters => _showChapterSection,
-        _NavigatorSection.menu => _showMenuSection,
-      };
+    _NavigatorSection.file => true,
+    _NavigatorSection.scenes => Platform.isLinux,
+    _NavigatorSection.subtitles => _showSubtitleSection,
+    _NavigatorSection.album => _showAlbumSection,
+    _NavigatorSection.url => _showUrlSection,
+    _NavigatorSection.remote => _showRemoteSection,
+    _NavigatorSection.bookmarks => _showBookmarkSection,
+    _NavigatorSection.currentFile => _showCurrentFileSection,
+    _NavigatorSection.chapters => _showChapterSection,
+    _NavigatorSection.menu => _showMenuSection,
+  };
 
   void _selectSection(_NavigatorSection section) {
     setState(() {
@@ -897,39 +901,39 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                   ),
                 )
               : filteredCues.isEmpty
-                  ? Center(
-                      child: Text(
-                        LocaleKeys.navigatorScenesNoSubtitleCues.tr,
+              ? Center(
+                  child: Text(
+                    LocaleKeys.navigatorScenesNoSubtitleCues.tr,
+                    style: TextStyle(color: Color(_secondaryTextColor)),
+                  ),
+                )
+              : ListView.builder(
+                  itemCount: filteredCues.length,
+                  itemBuilder: (context, index) {
+                    final cue = filteredCues[index];
+                    final timestamp = formatSubtitleCueTimestamp(
+                      cue.startMilliseconds,
+                    );
+                    return ListTile(
+                      key: ValueKey('navigator-scene-cue-$index'),
+                      dense: true,
+                      leading: const Icon(Icons.subtitles_outlined),
+                      title: Text(
+                        cue.text.replaceAll('\n', ' ').trim(),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: Color(_textColor)),
+                      ),
+                      subtitle: Text(
+                        timestamp,
                         style: TextStyle(color: Color(_secondaryTextColor)),
                       ),
-                    )
-                  : ListView.builder(
-                      itemCount: filteredCues.length,
-                      itemBuilder: (context, index) {
-                        final cue = filteredCues[index];
-                        final timestamp = formatSubtitleCueTimestamp(
-                          cue.startMilliseconds,
-                        );
-                        return ListTile(
-                          key: ValueKey('navigator-scene-cue-$index'),
-                          dense: true,
-                          leading: const Icon(Icons.subtitles_outlined),
-                          title: Text(
-                            cue.text.replaceAll('\n', ' ').trim(),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(color: Color(_textColor)),
-                          ),
-                          subtitle: Text(
-                            timestamp,
-                            style: TextStyle(color: Color(_secondaryTextColor)),
-                          ),
-                          onTap: () => _seekToScene(
-                            Duration(milliseconds: cue.startMilliseconds),
-                          ),
-                        );
-                      },
-                    ),
+                      onTap: () => _seekToScene(
+                        Duration(milliseconds: cue.startMilliseconds),
+                      ),
+                    );
+                  },
+                ),
         ),
       ],
     );
@@ -966,12 +970,11 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
   }
 
   Future<NavigatorSubtitleLoadResult?> _pickSceneSubtitle() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
-      allowMultiple: false,
     );
-    final subtitlePath = result?.files.single.path;
+    final subtitlePath = result.single.path;
     if (subtitlePath == null) return null;
     final document = SubtitleDocument.parse(
       await File(subtitlePath).readAsString(),
@@ -1096,10 +1099,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                 Icons.bookmark_outline,
                 color: Color(_secondaryTextColor),
               ),
-              title: Text(
-                title,
-                style: TextStyle(color: Color(_textColor)),
-              ),
+              title: Text(title, style: TextStyle(color: Color(_textColor))),
               subtitle: Text(
                 bookmark.formattedTimestamp,
                 style: TextStyle(color: Color(_secondaryTextColor)),
@@ -1300,8 +1300,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
           'Invalid chapter timestamp at index $index: $timeValue',
         );
       }
-      final titleValue =
-          (await player.getProperty('chapter-list/$index/title')).trim();
+      final titleValue = (await player.getProperty('chapter-list/$index/title'))
+          .trim();
       chapters.add(
         NavigatorChapter(
           index: index,
@@ -1502,8 +1502,12 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
               }
               final query = _searchController.text.trim().toLowerCase();
               final entities = (snapshot.data ?? const <FileSystemEntity>[])
-                  .where((entity) =>
-                      path.basename(entity.path).toLowerCase().contains(query))
+                  .where(
+                    (entity) => path
+                        .basename(entity.path)
+                        .toLowerCase()
+                        .contains(query),
+                  )
                   .toList();
               if (entities.isEmpty) {
                 return Center(
@@ -1539,9 +1543,9 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
                       padding: const EdgeInsets.all(8),
                       gridDelegate:
                           const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 180,
-                        childAspectRatio: 1.35,
-                      ),
+                            maxCrossAxisExtent: 180,
+                            childAspectRatio: 1.35,
+                          ),
                       itemCount: entities.length,
                       itemBuilder: (context, index) => _withMediaPreview(
                         entities[index],
@@ -1662,9 +1666,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
           child: Column(
             children: [
               Expanded(
-                child: SizedBox.expand(
-                  child: Center(child: thumbnail),
-                ),
+                child: SizedBox.expand(child: Center(child: thumbnail)),
               ),
               const SizedBox(height: 6),
               Text(
@@ -1690,8 +1692,8 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         final size = snapshot.hasData
             ? _formatFileSize(snapshot.data!.size)
             : snapshot.hasError
-                ? '--'
-                : '...';
+            ? '--'
+            : '...';
         final modified = snapshot.hasData
             ? _formatFileModified(snapshot.data!.modified)
             : '...';
@@ -1953,9 +1955,11 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         Expanded(
           child: Obx(() {
             final albums = AlbumController.to.albums
-                .where((album) =>
-                    album.type == AlbumType.remoteFileNavigator ||
-                    album.type == AlbumType.externalPlaylist)
+                .where(
+                  (album) =>
+                      album.type == AlbumType.remoteFileNavigator ||
+                      album.type == AlbumType.externalPlaylist,
+                )
                 .toList();
             if (albums.isEmpty) {
               return Center(
@@ -2007,9 +2011,7 @@ class _NavigatorDialogState extends State<NavigatorDialog> {
         .toList();
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      children: [
-        for (final item in menuItems) _buildMenuEntry(item),
-      ],
+      children: [for (final item in menuItems) _buildMenuEntry(item)],
     );
   }
 

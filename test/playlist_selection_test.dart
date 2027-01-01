@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
@@ -11,7 +11,6 @@ import 'package:rein_player/features/playlist/controller/album_content_controlle
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
 import 'package:rein_player/features/playlist/models/playlist_sort.dart';
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
-import 'package:rein_player/utils/localization/app_translations.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -19,13 +18,14 @@ void main() {
   late Directory temporaryDirectory;
 
   setUpAll(() async {
-    temporaryDirectory =
-        await Directory.systemTemp.createTemp('rein-player-playlist-tests-');
+    temporaryDirectory = await Directory.systemTemp.createTemp(
+      'rein-player-playlist-tests-',
+    );
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      (_) async => temporaryDirectory.path,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          (_) async => temporaryDirectory.path,
+        );
     await GetStorage.init();
   });
 
@@ -42,22 +42,22 @@ void main() {
     await temporaryDirectory.delete(recursive: true);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
-      const MethodChannel('plugins.flutter.io/path_provider'),
-      null,
-    );
+          const MethodChannel('plugins.flutter.io/path_provider'),
+          null,
+        );
   });
 
   PlaylistItem item(String name) => PlaylistItem(
-        name: name,
-        location: '${temporaryDirectory.path}/$name',
-        isDirectory: false,
-      );
+    name: name,
+    location: '${temporaryDirectory.path}/$name',
+    isDirectory: false,
+  );
 
   KeyDownEvent deleteKeyDownEvent() => const KeyDownEvent(
-        physicalKey: PhysicalKeyboardKey.delete,
-        logicalKey: LogicalKeyboardKey.delete,
-        timeStamp: Duration.zero,
-      );
+    physicalKey: PhysicalKeyboardKey.delete,
+    logicalKey: LogicalKeyboardKey.delete,
+    timeStamp: Duration.zero,
+  );
 
   void setLargeTestView(WidgetTester tester) {
     tester.view.physicalSize = const Size(1280, 800);
@@ -68,8 +68,9 @@ void main() {
 
   void registerPlaylistKeyboard() {
     final preferences = Get.put(KeyboardPreferencesController());
-    preferences.keyBindings
-        .addAll(KeyboardPreferencesController.defaultBindings);
+    preferences.keyBindings.addAll(
+      KeyboardPreferencesController.defaultBindings,
+    );
     Get.put(NavigationContextController()).switchToPlaylist();
     Get.put(KeyboardController());
   }
@@ -125,88 +126,98 @@ void main() {
     expect(await File(selected.location).exists(), isTrue);
   });
 
-  test('removing unselected entries keeps selected items and their files',
-      () async {
-    final controller = AlbumContentController.to;
-    final selected = item('selected-for-keep.mkv');
-    final unselected = item('unselected-for-removal.mkv');
-    await File(selected.location).writeAsBytes([1]);
-    await File(unselected.location).writeAsBytes([1]);
-    controller.currentContent.addAll([unselected, selected]);
-    controller.selectedLocations.add(selected.location);
-    controller.selectedIndex.value = 1;
-    controller.lastNavigationIndex.value = 0;
+  test(
+    'removing unselected entries keeps selected items and their files',
+    () async {
+      final controller = AlbumContentController.to;
+      final selected = item('selected-for-keep.mkv');
+      final unselected = item('unselected-for-removal.mkv');
+      await File(selected.location).writeAsBytes([1]);
+      await File(unselected.location).writeAsBytes([1]);
+      controller.currentContent.addAll([unselected, selected]);
+      controller.selectedLocations.add(selected.location);
+      controller.selectedIndex.value = 1;
+      controller.lastNavigationIndex.value = 0;
 
-    expect(controller.removeUnselectedFromCurrentList(), 1);
-    expect(controller.currentContent, [selected]);
-    expect(controller.selectedLocations, {selected.location});
-    expect(controller.selectedIndex.value, 0);
-    expect(controller.lastNavigationIndex.value, -1);
-    expect(await File(selected.location).exists(), isTrue);
-    expect(await File(unselected.location).exists(), isTrue);
-  });
+      expect(controller.removeUnselectedFromCurrentList(), 1);
+      expect(controller.currentContent, [selected]);
+      expect(controller.selectedLocations, {selected.location});
+      expect(controller.selectedIndex.value, 0);
+      expect(controller.lastNavigationIndex.value, -1);
+      expect(await File(selected.location).exists(), isTrue);
+      expect(await File(unselected.location).exists(), isTrue);
+    },
+  );
 
-  test('removing unselected entries is a no-op without a current selection',
-      () {
-    final controller = AlbumContentController.to;
-    final first = item('first.mkv');
-    final second = item('second.mkv');
-    controller.currentContent.addAll([first, second]);
+  test(
+    'removing unselected entries is a no-op without a current selection',
+    () {
+      final controller = AlbumContentController.to;
+      final first = item('first.mkv');
+      final second = item('second.mkv');
+      controller.currentContent.addAll([first, second]);
 
-    expect(controller.removeUnselectedFromCurrentList(), 0);
-    expect(controller.currentContent, [first, second]);
-  });
+      expect(controller.removeUnselectedFromCurrentList(), 0);
+      expect(controller.currentContent, [first, second]);
+    },
+  );
 
-  test('removing all entries clears only the current listing and selection',
-      () async {
-    final controller = AlbumContentController.to;
-    final first = item('clear-first.mkv');
-    final second = item('clear-second.mkv');
-    await File(first.location).writeAsBytes([1]);
-    await File(second.location).writeAsBytes([1]);
-    controller.currentContent.addAll([first, second]);
-    controller.selectedLocations.add(first.location);
-    controller.selectedIndex.value = 0;
-    controller.lastNavigationIndex.value = 1;
+  test(
+    'removing all entries clears only the current listing and selection',
+    () async {
+      final controller = AlbumContentController.to;
+      final first = item('clear-first.mkv');
+      final second = item('clear-second.mkv');
+      await File(first.location).writeAsBytes([1]);
+      await File(second.location).writeAsBytes([1]);
+      controller.currentContent.addAll([first, second]);
+      controller.selectedLocations.add(first.location);
+      controller.selectedIndex.value = 0;
+      controller.lastNavigationIndex.value = 1;
 
-    expect(controller.removeAllFromCurrentList(), 2);
-    expect(controller.currentContent, isEmpty);
-    expect(controller.selectedLocations, isEmpty);
-    expect(controller.selectedIndex.value, -1);
-    expect(controller.lastNavigationIndex.value, -1);
-    expect(await File(first.location).exists(), isTrue);
-    expect(await File(second.location).exists(), isTrue);
-    expect(controller.removeAllFromCurrentList(), 0);
-  });
+      expect(controller.removeAllFromCurrentList(), 2);
+      expect(controller.currentContent, isEmpty);
+      expect(controller.selectedLocations, isEmpty);
+      expect(controller.selectedIndex.value, -1);
+      expect(controller.lastNavigationIndex.value, -1);
+      expect(await File(first.location).exists(), isTrue);
+      expect(await File(second.location).exists(), isTrue);
+      expect(controller.removeAllFromCurrentList(), 0);
+    },
+  );
 
-  test('duplicate removal keeps the first entry without deleting its file',
-      () async {
-    final controller = AlbumContentController.to;
-    final duplicatePath = '${temporaryDirectory.path}/duplicate.mkv';
-    await File(duplicatePath).writeAsBytes([1]);
-    final firstEntry = PlaylistItem(
-      name: 'First label',
-      location: duplicatePath,
-      isDirectory: false,
-    );
-    final secondEntry = PlaylistItem(
-      name: 'Other item',
-      location: '${temporaryDirectory.path}/other.mkv',
-      isDirectory: false,
-    );
-    final duplicateEntry = PlaylistItem(
-      name: 'Second label',
-      location: duplicatePath,
-      isDirectory: false,
-    );
-    controller.currentContent.addAll(
-      [firstEntry, secondEntry, duplicateEntry],
-    );
+  test(
+    'duplicate removal keeps the first entry without deleting its file',
+    () async {
+      final controller = AlbumContentController.to;
+      final duplicatePath = '${temporaryDirectory.path}/duplicate.mkv';
+      await File(duplicatePath).writeAsBytes([1]);
+      final firstEntry = PlaylistItem(
+        name: 'First label',
+        location: duplicatePath,
+        isDirectory: false,
+      );
+      final secondEntry = PlaylistItem(
+        name: 'Other item',
+        location: '${temporaryDirectory.path}/other.mkv',
+        isDirectory: false,
+      );
+      final duplicateEntry = PlaylistItem(
+        name: 'Second label',
+        location: duplicatePath,
+        isDirectory: false,
+      );
+      controller.currentContent.addAll([
+        firstEntry,
+        secondEntry,
+        duplicateEntry,
+      ]);
 
-    expect(controller.removeDuplicateEntriesFromCurrentList(), 1);
-    expect(controller.currentContent, [firstEntry, secondEntry]);
-    expect(await File(duplicatePath).exists(), isTrue);
-  });
+      expect(controller.removeDuplicateEntriesFromCurrentList(), 1);
+      expect(controller.currentContent, [firstEntry, secondEntry]);
+      expect(await File(duplicatePath).exists(), isTrue);
+    },
+  );
 
   test('missing-item cleanup only removes unavailable local paths', () async {
     final controller = AlbumContentController.to;
@@ -242,14 +253,15 @@ void main() {
     expect(controller.selectedLocations, isEmpty);
   });
 
-  testWidgets('Ctrl+Delete removes unselected entries from the current list',
-      (tester) async {
+  testWidgets('Ctrl+Delete removes unselected entries from the current list', (
+    tester,
+  ) async {
     setLargeTestView(tester);
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('en', 'US'),
-        fallbackLocale: const Locale('en', 'US'),
         home: const Scaffold(body: Text('Playlist')),
       ),
     );
@@ -270,10 +282,11 @@ void main() {
     expect(controller.selectedLocations, {selected.location});
   });
 
-  testWidgets('Ctrl+5 selects extension sorting in playlist context',
-      (tester) async {
+  testWidgets('Ctrl+5 selects extension sorting in playlist context', (
+    tester,
+  ) async {
     await tester.pumpWidget(
-      const GetMaterialApp(home: Scaffold(body: Text('Playlist'))),
+      const MaterialApp(home: Scaffold(body: Text('Playlist'))),
     );
     registerPlaylistKeyboard();
     final controller = AlbumContentController.to;
@@ -293,9 +306,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.sortCriterion.value, PlaylistSortCriterion.extension);
-    expect(
-      controller.currentContent.map((entry) => entry.location),
-      [mkv.location, mp4.location],
-    );
+    expect(controller.currentContent.map((entry) => entry.location), [
+      mkv.location,
+      mp4.location,
+    ]);
   });
 }

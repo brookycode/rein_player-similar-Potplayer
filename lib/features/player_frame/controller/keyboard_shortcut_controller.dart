@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_dialog.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -83,9 +83,7 @@ class KeyboardController extends GetxController {
           isShiftPressed &&
           currentKey == keyBindings['increase_system_volume']) {
         if (!Platform.isLinux) {
-          RpSnackbar.warning(
-            message: LocaleKeys.kbdSystemVolumeLinuxOnly.tr,
-          );
+          RpSnackbar.warning(message: LocaleKeys.kbdSystemVolumeLinuxOnly.tr);
           return;
         }
         try {
@@ -485,34 +483,33 @@ class KeyboardController extends GetxController {
           Get.isRegistered<FrameSizeController>()) {
         final frameSizeActions =
             isCtrlPressed && !isAltPressed && !isShiftPressed
-                ? <String, Future<void> Function()>{
-                    'frame_size_move_right': () =>
-                        FrameSizeController.to.moveBy(dx: 0.05, dy: 0),
-                    'frame_size_move_left': () =>
-                        FrameSizeController.to.moveBy(dx: -0.05, dy: 0),
-                    'frame_size_move_up': () =>
-                        FrameSizeController.to.moveBy(dx: 0, dy: -0.05),
-                    'frame_size_move_down': () =>
-                        FrameSizeController.to.moveBy(dx: 0, dy: 0.05),
-                    'frame_size_actual_position':
-                        FrameSizeController.to.resetPosition,
-                  }
-                : !isCtrlPressed && !isAltPressed && !isShiftPressed
-                    ? <String, Future<void> Function()>{
-                        'cycle_frame_size_presets':
-                            FrameSizeController.to.cyclePresets,
-                        'frame_size_zoom_in': FrameSizeController.to.zoomIn,
-                        'frame_size_zoom_out': FrameSizeController.to.zoomOut,
-                        'frame_size_stretch_horizontal':
-                            FrameSizeController.to.stretchHorizontal,
-                        'frame_size_compress_horizontal':
-                            FrameSizeController.to.compressHorizontal,
-                        'frame_size_stretch_vertical':
-                            FrameSizeController.to.stretchVertical,
-                        'frame_size_compress_vertical':
-                            FrameSizeController.to.compressVertical,
-                      }
-                    : const <String, Future<void> Function()>{};
+            ? <String, Future<void> Function()>{
+                'frame_size_move_right': () =>
+                    FrameSizeController.to.moveBy(dx: 0.05, dy: 0),
+                'frame_size_move_left': () =>
+                    FrameSizeController.to.moveBy(dx: -0.05, dy: 0),
+                'frame_size_move_up': () =>
+                    FrameSizeController.to.moveBy(dx: 0, dy: -0.05),
+                'frame_size_move_down': () =>
+                    FrameSizeController.to.moveBy(dx: 0, dy: 0.05),
+                'frame_size_actual_position':
+                    FrameSizeController.to.resetPosition,
+              }
+            : !isCtrlPressed && !isAltPressed && !isShiftPressed
+            ? <String, Future<void> Function()>{
+                'cycle_frame_size_presets': FrameSizeController.to.cyclePresets,
+                'frame_size_zoom_in': FrameSizeController.to.zoomIn,
+                'frame_size_zoom_out': FrameSizeController.to.zoomOut,
+                'frame_size_stretch_horizontal':
+                    FrameSizeController.to.stretchHorizontal,
+                'frame_size_compress_horizontal':
+                    FrameSizeController.to.compressHorizontal,
+                'frame_size_stretch_vertical':
+                    FrameSizeController.to.stretchVertical,
+                'frame_size_compress_vertical':
+                    FrameSizeController.to.compressVertical,
+              }
+            : const <String, Future<void> Function()>{};
         for (final entry in frameSizeActions.entries) {
           if (currentKey == keyBindings[entry.key]) {
             await entry.value();
@@ -604,13 +601,13 @@ class KeyboardController extends GetxController {
           'increase_video_saturation': () => VideoProcessingController.to
               .adjustColor(VideoColorControl.saturation, 1),
           'decrease_video_hue': () => VideoProcessingController.to.adjustColor(
-                VideoColorControl.hue,
-                -1,
-              ),
+            VideoColorControl.hue,
+            -1,
+          ),
           'increase_video_hue': () => VideoProcessingController.to.adjustColor(
-                VideoColorControl.hue,
-                1,
-              ),
+            VideoColorControl.hue,
+            1,
+          ),
         };
         for (final entry in videoColorActions.entries) {
           if (currentKey == keyBindings[entry.key]) {
@@ -845,8 +842,8 @@ class KeyboardController extends GetxController {
 
       // Delete current item and skip to next (with Shift modifier)
       if (currentKey == keyBindings['delete_and_skip'] && isShiftPressed) {
-        final success =
-            await AlbumContentController.to.deleteCurrentItemAndSkip();
+        final success = await AlbumContentController.to
+            .deleteCurrentItemAndSkip();
         if (success) {
           RpSnackbar.success(
             title: LocaleKeys.snackDeleted.tr,

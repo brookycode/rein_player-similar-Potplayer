@@ -1,8 +1,9 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:math' as math;
 
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:rein_player/core/file_picker.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -110,12 +111,11 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
     SubtitleTranslationApi? api;
     try {
       await _saveSettings();
-      final selection = await FilePicker.platform.pickFiles(
+      final selection = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: const ['srt', 'vtt', 'ass', 'ssa'],
-        allowMultiple: false,
       );
-      final inputPath = selection?.files.single.path;
+      final inputPath = selection.single.path;
       if (inputPath == null) return;
       final format = SubtitleDocumentFormatFromPath.fromPath(inputPath);
       final document = SubtitleDocument.parse(
@@ -131,7 +131,8 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
         throw const FormatException('The selected subtitle has no text cues.');
       }
 
-      final isAss = format == SubtitleDocumentFormat.ass ||
+      final isAss =
+          format == SubtitleDocumentFormat.ass ||
           format == SubtitleDocumentFormat.ssa;
       final protectedAssTexts = <int, AssSubtitleTextTranslation>{};
       final translatableIndexes = <int>[];
@@ -152,7 +153,8 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
       }
       if (texts.isEmpty) {
         throw const FormatException(
-            'The selected subtitle has no translatable text.');
+          'The selected subtitle has no translatable text.',
+        );
       }
 
       api = SubtitleTranslationApi();
@@ -172,24 +174,24 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
         final cueIndex = translatableIndexes[index];
         cues[cueIndex].text =
             protectedAssTexts[cueIndex]?.restore(translated[index]) ??
-                translated[index];
+            translated[index];
       }
 
       final originalName = inputPath.split('/').last;
-      final savePath = await FilePicker.platform.saveFile(
+      final savePath = await FilePicker.saveFile(
         fileName: 'translated_$originalName',
+        bytes: Uint8List(0),
         type: FileType.custom,
         allowedExtensions: [format.extension],
       );
       if (savePath == null) return;
+      final selectedPath = savePath.toFilePath();
       final extension = format.extension;
-      final normalizedPath = savePath.toLowerCase().endsWith('.$extension')
-          ? savePath
-          : '$savePath.$extension';
-      await File(normalizedPath).writeAsString(
-        document.serialize(),
-        flush: true,
-      );
+      final normalizedPath = selectedPath.toLowerCase().endsWith('.$extension')
+          ? selectedPath
+          : '$selectedPath.$extension';
+      await File(normalizedPath)
+          .writeAsString(document.serialize(), flush: true);
       await SubtitleController.to.loadSubtitleFromPath(normalizedPath);
       if (mounted) {
         RpSnackbar.success(message: LocaleKeys.subtitleEditorSaved.tr);
@@ -211,10 +213,10 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
   }
 
   Future<void> _openManualSites() => showSubtitleManualSitesDialog(
-        context: context,
-        title: LocaleKeys.subtitleTranslationManualSites.tr,
-        sites: subtitleTranslationManualSites,
-      );
+    context: context,
+    title: LocaleKeys.subtitleTranslationManualSites.tr,
+    sites: subtitleTranslationManualSites,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -234,9 +236,8 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
                     children: [
                       Text(
                         LocaleKeys.subtitleTranslationTitle.tr,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: RpColors.white,
-                            ),
+                        style: Theme.of(context).textTheme.titleLarge
+                            ?.copyWith(color: RpColors.white),
                       ),
                       const SizedBox(height: 16),
                       DropdownButtonFormField<SubtitleTranslationProvider>(
@@ -325,7 +326,8 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
                             decoration: InputDecoration(
                               labelText:
                                   LocaleKeys.subtitleTranslationEndpoint.tr,
-                              hintText: _provider ==
+                              hintText:
+                                  _provider ==
                                       SubtitleTranslationProvider.lmStudio
                                   ? 'http://localhost:1234/v1'
                                   : 'https://your-service.example',
@@ -349,7 +351,8 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
                           child: TextField(
                             controller: _regionController,
                             decoration: InputDecoration(
-                              labelText: _provider ==
+                              labelText:
+                                  _provider ==
                                       SubtitleTranslationProvider.yandex
                                   ? LocaleKeys.subtitleTranslationFolderId.tr
                                   : LocaleKeys.subtitleTranslationRegion.tr,
@@ -363,8 +366,9 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
                               )
                             : const Icon(Icons.translate),
                         label: Text(LocaleKeys.subtitleTranslationTranslate.tr),
@@ -378,8 +382,9 @@ class _SubtitleTranslationDialogState extends State<SubtitleTranslationDialog> {
                       ),
                       const SizedBox(height: 8),
                       TextButton(
-                        onPressed:
-                            _working ? null : () => Navigator.pop(context),
+                        onPressed: _working
+                            ? null
+                            : () => Navigator.pop(context),
                         child: Text(LocaleKeys.close.tr),
                       ),
                     ],

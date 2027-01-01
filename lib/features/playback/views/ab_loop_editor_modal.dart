@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -13,11 +13,7 @@ class ABLoopEditorModal extends StatefulWidget {
   final ABLoopSegment? segment;
   final int? segmentIndex;
 
-  const ABLoopEditorModal({
-    super.key,
-    this.segment,
-    this.segmentIndex,
-  });
+  const ABLoopEditorModal({super.key, this.segment, this.segmentIndex});
 
   @override
   State<ABLoopEditorModal> createState() => _ABLoopEditorModalState();
@@ -40,22 +36,27 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
 
     if (_isEditing) {
       final segment = widget.segment!;
-      _startTimeController =
-          TextEditingController(text: segment.formattedStartTime);
+      _startTimeController = TextEditingController(
+        text: segment.formattedStartTime,
+      );
       // Show as seconds
       _durationController = TextEditingController(
-          text: (segment.durationMs / 1000).toStringAsFixed(1));
-      _loopCountController =
-          TextEditingController(text: segment.loopCount.toString());
-      _delayController =
-          TextEditingController(text: segment.repeatDelayMs.toString());
+        text: (segment.durationMs / 1000).toStringAsFixed(1),
+      );
+      _loopCountController = TextEditingController(
+        text: segment.loopCount.toString(),
+      );
+      _delayController = TextEditingController(
+        text: segment.repeatDelayMs.toString(),
+      );
       _titleController = TextEditingController(text: segment.title ?? '');
       _delayEnabled = segment.delayEnabled;
     } else {
       // Default values for new segment
       final currentPos = ControlsController.to.videoPosition.value;
       _startTimeController = TextEditingController(
-          text: currentPos != null ? _formatDuration(currentPos) : '00:00:00');
+        text: currentPos != null ? _formatDuration(currentPos) : '00:00:00',
+      );
       // 5 seconds as number
       _durationController = TextEditingController(text: '5');
       _loopCountController = TextEditingController(text: '1');
@@ -86,9 +87,7 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: RpColors.gray_900,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Container(
         width: 500,
         padding: const EdgeInsets.all(24),
@@ -201,9 +200,7 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
                 // Cancel button
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  style: TextButton.styleFrom(
-                    foregroundColor: Colors.white70,
-                  ),
+                  style: TextButton.styleFrom(foregroundColor: Colors.white70),
                   child: Text(LocaleKeys.cancel.tr),
                 ),
                 const SizedBox(width: 12),
@@ -277,8 +274,10 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
               borderRadius: BorderRadius.circular(6),
               borderSide: const BorderSide(color: RpColors.accent, width: 2),
             ),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
           ),
         ),
       ],
@@ -340,8 +339,9 @@ class _ABLoopEditorModalState extends State<ABLoopEditorModal> {
     } catch (e) {
       RpSnackbar.error(
         title: LocaleKeys.abLoopEditorInvalidInput.tr,
-        message:
-            LocaleKeys.abLoopEditorInvalidInputMsg.trArgsFmt([e.toString()]),
+        message: LocaleKeys.abLoopEditorInvalidInputMsg.trArgsFmt([
+          e.toString(),
+        ]),
       );
     }
   }

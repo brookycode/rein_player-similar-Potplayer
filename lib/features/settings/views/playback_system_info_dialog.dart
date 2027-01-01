@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -39,8 +39,9 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
   void _refreshMedia() {
     final media = VideoAndControlController.to.currentVideo.value;
     setState(() {
-      _mediaFuture =
-          media == null ? null : _systemInfo.probeMedia(media.location);
+      _mediaFuture = media == null
+          ? null
+          : _systemInfo.probeMedia(media.location);
     });
   }
 
@@ -88,8 +89,10 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
                         IconButton(
                           tooltip: 'Refresh',
                           onPressed: _refreshMedia,
-                          icon:
-                              const Icon(Icons.refresh, color: RpColors.white),
+                          icon: const Icon(
+                            Icons.refresh,
+                            color: RpColors.white,
+                          ),
                         ),
                         IconButton(
                           tooltip: 'Copy summary',
@@ -125,8 +128,8 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
                               value: currentVideo == null
                                   ? 'No media loaded'
                                   : isPlaying
-                                      ? 'Playing'
-                                      : 'Paused',
+                                  ? 'Playing'
+                                  : 'Paused',
                             ),
                             _InfoRow(
                               label: 'Media',
@@ -144,18 +147,19 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
                             _sectionLabel('System'),
                             _InfoRow(
                               label: 'Operating system',
-                              value: '${Platform.operatingSystem} '
+                              value:
+                                  '${Platform.operatingSystem} '
                                   '${Platform.operatingSystemVersion}',
                             ),
                             _InfoRow(
                               label: 'Application',
                               value: packageInfo == null
                                   ? packageSnapshot.hasError
-                                      ? 'Unavailable'
-                                      : 'Loading…'
+                                        ? 'Unavailable'
+                                        : 'Loading…'
                                   : '${packageInfo.appName} '
-                                      '${packageInfo.version} '
-                                      '(${packageInfo.buildNumber})',
+                                        '${packageInfo.version} '
+                                        '(${packageInfo.buildNumber})',
                             ),
                             _InfoRow(
                               label: 'Dart',
@@ -215,10 +219,7 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
 
   Widget _buildMediaInfo() {
     if (_mediaFuture == null) {
-      return const _InfoRow(
-        label: 'Metadata',
-        value: 'No local media loaded',
-      );
+      return const _InfoRow(label: 'Metadata', value: 'No local media loaded');
     }
     return FutureBuilder<LinuxMediaInfoSnapshot>(
       future: _mediaFuture,
@@ -244,10 +245,7 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
               label: 'Container',
               value: info.formatLongName ?? info.formatName ?? 'Unavailable',
             ),
-            _InfoRow(
-              label: 'Media duration',
-              value: info.formatDuration(),
-            ),
+            _InfoRow(label: 'Media duration', value: info.formatDuration()),
             _InfoRow(
               label: 'Bit rate',
               value: info.bitRate == null
@@ -279,7 +277,11 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
   ) async {
     final lines = <String>[
       'Playback backend: ${_backendName(backend)}',
-      'Status: ${media == null ? 'No media loaded' : isPlaying ? 'Playing' : 'Paused'}',
+      'Status: ${media == null
+          ? 'No media loaded'
+          : isPlaying
+          ? 'Playing'
+          : 'Paused'}',
       'Media: ${media?.location ?? '—'}',
       'Position / Duration: ${_formatDuration(position)} / ${_formatDuration(duration)}',
       'Operating system: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}',
@@ -300,9 +302,7 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
             'Container: ${info.formatLongName ?? info.formatName ?? 'Unavailable'}',
           )
           ..add('Media duration: ${info.formatDuration()}')
-          ..add(
-            'Streams: ${info.streamCount ?? info.streams.length}',
-          );
+          ..add('Streams: ${info.streamCount ?? info.streams.length}');
         for (final stream in info.streams) {
           lines.add(
             'Stream ${stream.index} ${stream.type}: ${_streamDescription(stream)}',
@@ -333,21 +333,21 @@ class _PlaybackSystemInfoDialogState extends State<PlaybackSystemInfoDialog> {
   }
 
   static Widget _sectionLabel(String label) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: Text(
-          label,
-          style: const TextStyle(
-            color: RpColors.accent,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: RpColors.accent,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  );
 
   static String _backendName(PlaybackBackendKind backend) => switch (backend) {
-        PlaybackBackendKind.mpv => 'mpv',
-        PlaybackBackendKind.gstreamer => 'GStreamer',
-        PlaybackBackendKind.vlc => 'VLC',
-      };
+    PlaybackBackendKind.mpv => 'mpv',
+    PlaybackBackendKind.gstreamer => 'GStreamer',
+    PlaybackBackendKind.vlc => 'VLC',
+  };
 
   static String _formatDuration(Duration? duration) {
     if (duration == null) return '—';
@@ -389,8 +389,10 @@ class _InfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 145,
-            child:
-                Text(label, style: const TextStyle(color: RpColors.white_300)),
+            child: Text(
+              label,
+              style: const TextStyle(color: RpColors.white_300),
+            ),
           ),
           Expanded(
             child: SelectableText(

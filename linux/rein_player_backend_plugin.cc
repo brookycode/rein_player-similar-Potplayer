@@ -4678,6 +4678,63 @@ void destroy_plugin(gpointer user_data) {
   delete plugin;
 }
 
+void respond_native_file_dialog(FlMethodCall* call,
+                                GtkFileChooserNative* dialog,
+                                bool allow_multiple,
+                                bool directory,
+                                const gchar* selected_name) {
+  if (directory) {
+    gtk_file_chooser_set_action(GTK_FILE_CHOOSER(dialog),
+                                GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER);
+  } else if (selected_name != nullptr) {
+    gtk_file_chooser_set_action(GTK_FILE_CHOOSER(dialog),
+                                GTK_FILE_CHOOSER_ACTION_SAVE);
+    gtk_file_chooser_set_do_overwrite_confirmation(
+        GTK_FILE_CHOOSER(dialog), TRUE);
+    gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog),
+                                      selected_name);
+  } else {
+    gtk_file_chooser_set_action(GTK_FILE_CHOOSER(dialog),
+                                GTK_FILE_CHOOSER_ACTION_OPEN);
+  }
+  gtk_file_chooser_set_select_multiple(
+      GTK_FILE_CHOOSER(dialog), allow_multiple);
+
+  gint response = gtk_native_dialog_run(GTK_NATIVE_DIALOG(dialog));
+  if (response != GTK_RESPONSE_ACCEPT) {
+    g_object_unref(dialog);
+    respond(call, fl_value_new_null());
+    return;
+  }
+
+  if (selected_name != nullptr || directory) {
+    g_autofree gchar* path =
+        gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
+    g_object_unref(dialog);
+    respond(call,
+            path == nullptr ? fl_value_new_null()
+                            : fl_value_new_string(path));
+    return;
+  }
+
+  g_autoptr(FlValue) result = fl_value_new_list();
+  GSList* filenames =
+      gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(dialog));
+  for (GSList* item = filenames; item != nullptr; item = item->next) {
+    gchar* filename = static_cast<gchar*>(item->data);
+    fl_value_append_take(result, fl_value_new_string(filename));
+  }
+  g_slist_free_full(filenames, g_free);
+  g_object_unref(dialog);
+  respond(call, fl_value_ref(result));
+}
+
+GtkWindow* native_plugin_window(Plugin* plugin) {
+  GtkWidget* top_level =
+      gtk_widget_get_toplevel(GTK_WIDGET(plugin->view));
+  return GTK_IS_WINDOW(top_level) ? GTK_WINDOW(top_level) : nullptr;
+}
+
 void on_method_call(FlMethodChannel* channel,
                     FlMethodCall* call,
                     gpointer user_data) {
@@ -4685,6 +4742,286 @@ void on_method_call(FlMethodChannel* channel,
   auto* plugin = static_cast<Plugin*>(user_data);
   const gchar* method = fl_method_call_get_name(call);
   FlValue* arguments = fl_method_call_get_args(call);
+
+  GtkWindow* window = native_plugin_window(plugin);
+  if (window != nullptr) {
+    if (g_strcmp0(method, "setWindowSize") == 0) {
+      const int width = static_cast<int>(get_number_argument(arguments, "width", 1280));
+      const int height = static_cast<int>(get_number_argument(arguments, "height", 720));
+      gtk_window_resize(window, width, height);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "setWindowMinimumSize") == 0) {
+      const int width = static_cast<int>(get_number_argument(arguments, "width", 320));
+      const int height = static_cast<int>(get_number_argument(arguments, "height", 240));
+      GdkGeometry geometry{};
+      geometry.min_width = width;
+      geometry.min_height = height;
+      gtk_window_set_geometry_hints(window, nullptr, &geometry,
+                                    GDK_HINT_MIN_SIZE);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "showWindow") == 0) {
+      gtk_widget_show(GTK_WIDGET(window));
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "hideWindow") == 0) {
+      gtk_widget_hide(GTK_WIDGET(window));
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "closeWindow") == 0) {
+      gtk_window_close(window);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "focusWindow") == 0) {
+      gtk_window_present(window);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "maximizeWindow") == 0) {
+      gtk_window_maximize(window);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "unmaximizeWindow") == 0) {
+      gtk_window_unmaximize(window);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "minimizeWindow") == 0) {
+      gtk_window_iconify(window);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "restoreWindow") == 0) {
+      gtk_window_deiconify(window);
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "setWindowFullScreen") == 0) {
+      if (get_bool_argument(arguments, "fullScreen")) {
+        gtk_window_fullscreen(window);
+      } else {
+        gtk_window_unfullscreen(window);
+      }
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "setWindowAlwaysOnTop") == 0) {
+      gtk_window_set_keep_above(
+          window, get_bool_argument(arguments, "alwaysOnTop"));
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "isWindowMaximized") == 0 ||
+        g_strcmp0(method, "isWindowMinimized") == 0 ||
+        g_strcmp0(method, "isWindowFullScreen") == 0) {
+      GdkWindow* gdk_window =
+          gtk_widget_get_window(GTK_WIDGET(window));
+      bool state = false;
+      if (gdk_window != nullptr) {
+        GdkWindowState window_state =
+            gdk_window_get_state(gdk_window);
+        if (g_strcmp0(method, "isWindowMaximized") == 0) {
+          state = (window_state & GDK_WINDOW_STATE_MAXIMIZED) != 0;
+        } else if (g_strcmp0(method, "isWindowMinimized") == 0) {
+          state = (window_state & GDK_WINDOW_STATE_ICONIFIED) != 0;
+        } else {
+          state = (window_state & GDK_WINDOW_STATE_FULLSCREEN) != 0;
+        }
+      }
+      respond(call, fl_value_new_bool(state));
+      return;
+    }
+    if (g_strcmp0(method, "setWindowPosition") == 0 ||
+        g_strcmp0(method, "setWindowBounds") == 0) {
+      const int x = static_cast<int>(get_number_argument(arguments, "x", 0));
+      const int y = static_cast<int>(get_number_argument(arguments, "y", 0));
+      gtk_window_move(window, x, y);
+      if (g_strcmp0(method, "setWindowBounds") == 0) {
+        const int width =
+            static_cast<int>(get_number_argument(arguments, "width", 1280));
+        const int height =
+            static_cast<int>(get_number_argument(arguments, "height", 720));
+        gtk_window_resize(window, width, height);
+      }
+      respond(call, fl_value_new_null());
+      return;
+    }
+    if (g_strcmp0(method, "getWindowSize") == 0 ||
+        g_strcmp0(method, "getWindowBounds") == 0) {
+      gint width = 0;
+      gint height = 0;
+      gint x = 0;
+      gint y = 0;
+      gtk_window_get_size(window, &width, &height);
+      gtk_window_get_position(window, &x, &y);
+      g_autoptr(FlValue) result = fl_value_new_map();
+      fl_value_set(result, fl_value_new_string("width"),
+                   fl_value_new_int(width));
+      fl_value_set(result, fl_value_new_string("height"),
+                   fl_value_new_int(height));
+      if (g_strcmp0(method, "getWindowBounds") == 0) {
+        fl_value_set(result, fl_value_new_string("x"),
+                     fl_value_new_int(x));
+        fl_value_set(result, fl_value_new_string("y"),
+                     fl_value_new_int(y));
+      }
+      respond(call, fl_value_ref(result));
+      return;
+    }
+    if (g_strcmp0(method, "getWorkArea") == 0 ||
+        g_strcmp0(method, "getDisplays") == 0) {
+      GdkScreen* screen = gtk_window_get_screen(window);
+      GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
+      GdkDisplay* display =
+          gdk_window == nullptr
+              ? gdk_screen_get_display(screen)
+              : gdk_window_get_display(gdk_window);
+      GdkMonitor* monitor =
+          gdk_window == nullptr
+              ? gdk_display_get_monitor(display, 0)
+              : gdk_display_get_monitor_at_window(display, gdk_window);
+      gint monitor_count =
+          gdk_display_get_n_monitors(display);
+      g_autoptr(FlValue) result =
+          g_strcmp0(method, "getDisplays") == 0
+              ? fl_value_new_list()
+              : fl_value_new_map();
+      if (g_strcmp0(method, "getDisplays") == 0) {
+        for (gint index = 0; index < monitor_count; ++index) {
+          GdkRectangle geometry{};
+          GdkRectangle work{};
+          GdkMonitor* current_monitor =
+              gdk_display_get_monitor(display, index);
+          gdk_monitor_get_geometry(current_monitor, &geometry);
+          gdk_monitor_get_workarea(current_monitor, &work);
+          g_autoptr(FlValue) display = fl_value_new_map();
+          fl_value_set(display, fl_value_new_string("x"),
+                       fl_value_new_int(work.x));
+          fl_value_set(display, fl_value_new_string("y"),
+                       fl_value_new_int(work.y));
+          fl_value_set(display, fl_value_new_string("width"),
+                       fl_value_new_int(work.width));
+          fl_value_set(display, fl_value_new_string("height"),
+                       fl_value_new_int(work.height));
+          fl_value_set(display, fl_value_new_string("workWidth"),
+                       fl_value_new_int(work.width));
+          fl_value_set(display, fl_value_new_string("workHeight"),
+                       fl_value_new_int(work.height));
+          fl_value_append_take(result, fl_value_ref(display));
+        }
+      } else {
+        GdkRectangle work{};
+        gdk_monitor_get_workarea(monitor, &work);
+        fl_value_set(result, fl_value_new_string("x"),
+                     fl_value_new_int(work.x));
+        fl_value_set(result, fl_value_new_string("y"),
+                     fl_value_new_int(work.y));
+        fl_value_set(result, fl_value_new_string("width"),
+                     fl_value_new_int(work.width));
+        fl_value_set(result, fl_value_new_string("height"),
+                     fl_value_new_int(work.height));
+      }
+      respond(call, fl_value_ref(result));
+      return;
+    }
+    if (g_strcmp0(method, "startWindowMove") == 0) {
+      GdkWindow* gdk_window =
+          gtk_widget_get_window(GTK_WIDGET(window));
+      if (gdk_window != nullptr) {
+        gdk_window_begin_move_drag(gdk_window,
+                                   GDK_BUTTON_PRIMARY,
+                                   0,
+                                   0,
+                                   GDK_CURRENT_TIME);
+      }
+      respond(call, fl_value_new_null());
+      return;
+    }
+  }
+
+  if (g_strcmp0(method, "pickFiles") == 0 ||
+      g_strcmp0(method, "pickDirectory") == 0 ||
+      g_strcmp0(method, "saveFile") == 0) {
+    GtkWidget* top_level =
+        gtk_widget_get_toplevel(GTK_WIDGET(plugin->view));
+    GtkWindow* parent =
+        GTK_IS_WINDOW(top_level) ? GTK_WINDOW(top_level) : nullptr;
+    const gchar* title =
+        get_string_argument(arguments, "dialogTitle");
+    const gboolean directory =
+        g_strcmp0(method, "pickDirectory") == 0;
+    const gchar* selected_name =
+        g_strcmp0(method, "saveFile") == 0
+            ? get_string_argument(arguments, "fileName")
+            : nullptr;
+    if (title == nullptr) {
+      title = directory ? "Select Directory"
+                        : selected_name != nullptr ? "Save File"
+                                                   : "Open File";
+    }
+
+    GtkFileChooserNative* dialog = gtk_file_chooser_native_new(
+        title,
+        parent,
+        selected_name != nullptr ? GTK_FILE_CHOOSER_ACTION_SAVE
+                                 : directory
+                                     ? GTK_FILE_CHOOSER_ACTION_SELECT_FOLDER
+                                     : GTK_FILE_CHOOSER_ACTION_OPEN,
+        "Open",
+        "Cancel");
+
+    const gchar* initial_directory =
+        get_string_argument(arguments, "initialDirectory");
+    if (initial_directory != nullptr && *initial_directory != '\0') {
+      gtk_file_chooser_set_current_folder(
+          GTK_FILE_CHOOSER(dialog), initial_directory);
+    }
+
+    if (selected_name != nullptr) {
+      gtk_file_chooser_set_current_name(
+          GTK_FILE_CHOOSER(dialog), selected_name);
+      gtk_file_chooser_set_do_overwrite_confirmation(
+          GTK_FILE_CHOOSER(dialog), TRUE);
+    }
+
+    FlValue* extensions =
+        arguments == nullptr
+            ? nullptr
+            : fl_value_lookup_string(arguments, "allowedExtensions");
+    if (extensions != nullptr &&
+        fl_value_get_type(extensions) == FL_VALUE_TYPE_LIST &&
+        fl_value_get_length(extensions) > 0) {
+      g_autoptr(GtkFileFilter) filter = gtk_file_filter_new();
+      gtk_file_filter_set_name(filter, "Selected file types");
+      for (size_t index = 0;
+           index < fl_value_get_length(extensions);
+           ++index) {
+        FlValue* extension =
+            fl_value_get_list_value(extensions, index);
+        if (fl_value_get_type(extension) == FL_VALUE_TYPE_STRING) {
+          g_autofree gchar* pattern =
+              g_strdup_printf("*.%s", fl_value_get_string(extension));
+          gtk_file_filter_add_pattern(filter, pattern);
+        }
+      }
+      gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(dialog), filter);
+    }
+
+    respond_native_file_dialog(
+        call,
+        dialog,
+        get_bool_argument(arguments, "allowMultiple"),
+        directory,
+        selected_name);
+    return;
+  }
 
   if (g_strcmp0(method, "initialize") == 0) {
     respond(call, fl_value_new_int(
@@ -5869,6 +6206,61 @@ void on_method_call(FlMethodChannel* channel,
 
 }  // namespace
 
+namespace {
+
+gboolean on_native_drag_motion(GtkWidget* widget,
+                               GdkDragContext* context,
+                               gint /*x*/,
+                               gint /*y*/,
+                               guint time,
+                               gpointer /*user_data*/) {
+  gdk_drag_status(context, GDK_ACTION_COPY, time);
+  gtk_drag_unhighlight(widget);
+  return TRUE;
+}
+
+void on_native_drag_leave(GtkWidget* widget,
+                          GdkDragContext* /*context*/,
+                          guint /*time*/,
+                          gpointer /*user_data*/) {
+  gtk_drag_unhighlight(widget);
+}
+
+void on_native_drag_data_received(GtkWidget* /*widget*/,
+                                  GdkDragContext* context,
+                                  gint /*x*/,
+                                  gint /*y*/,
+                                  GtkSelectionData* data,
+                                  guint /*info*/,
+                                  guint time,
+                                  gpointer user_data) {
+  auto* plugin = static_cast<Plugin*>(user_data);
+  g_autoptr(FlValue) paths = fl_value_new_list();
+  gchar** uris = gtk_selection_data_get_uris(data);
+  if (uris != nullptr) {
+    for (gchar** uri = uris; *uri != nullptr; ++uri) {
+      g_autofree gchar* path =
+          g_filename_from_uri(*uri, nullptr, nullptr);
+      if (path != nullptr) {
+        fl_value_append_take(
+            paths,
+            fl_value_new_string(path));
+      }
+    }
+    g_strfreev(uris);
+  }
+  fl_method_channel_invoke_method(
+      plugin->channel,
+      "onNativeDragDone",
+      paths,
+      nullptr,
+      nullptr,
+      nullptr);
+  gtk_drag_finish(context, TRUE, FALSE, time);
+}
+
+}  // namespace
+
 void rein_player_backend_plugin_register_with_registrar(
     FlPluginRegistrar* registrar) {
   auto* plugin = new Plugin();
@@ -5887,6 +6279,30 @@ void rein_player_backend_plugin_register_with_registrar(
       FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(plugin->channel, on_method_call,
                                             plugin, nullptr);
+  GtkWidget* top_level =
+      gtk_widget_get_toplevel(GTK_WIDGET(plugin->view));
+  if (GTK_IS_WINDOW(top_level)) {
+    static GtkTargetEntry drag_targets[] = {
+        {g_strdup("text/uri-list"), 0, 0},
+    };
+    gtk_drag_dest_set(top_level,
+                      GTK_DEST_DEFAULT_ALL,
+                      drag_targets,
+                      1,
+                      GDK_ACTION_COPY);
+    g_signal_connect(top_level,
+                     "drag-motion",
+                     G_CALLBACK(on_native_drag_motion),
+                     plugin);
+    g_signal_connect(top_level,
+                     "drag-leave",
+                     G_CALLBACK(on_native_drag_leave),
+                     plugin);
+    g_signal_connect(top_level,
+                     "drag-data-received",
+                     G_CALLBACK(on_native_drag_data_received),
+                     plugin);
+  }
   g_object_set_data_full(G_OBJECT(registrar), kPluginDataKey, plugin,
                          destroy_plugin);
 }

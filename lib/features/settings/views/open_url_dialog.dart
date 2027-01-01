@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -128,7 +128,8 @@ class OpenUrlDialog {
                                   urlController.text = url;
                                   urlController.selection =
                                       TextSelection.collapsed(
-                                          offset: url.length);
+                                        offset: url.length,
+                                      );
                                 });
                               },
                             ),
@@ -155,9 +156,7 @@ class OpenUrlDialog {
                                   RpSnackbar.error(
                                     message: LocaleKeys
                                         .openUrlCouldNotOpenLocation
-                                        .trParams({
-                                      'error': error.toString(),
-                                    }),
+                                        .trParams({'error': error.toString()}),
                                   );
                                 }
                               },
@@ -253,14 +252,14 @@ class OpenUrlDialog {
               onPressed: isOpening
                   ? null
                   : () => submit(
-                        context,
-                        formKey,
-                        urlController,
-                        () => isOpening,
-                        (value) => isOpening = value,
-                        () => processSubtitles,
-                        setState,
-                      ),
+                      context,
+                      formKey,
+                      urlController,
+                      () => isOpening,
+                      (value) => isOpening = value,
+                      () => processSubtitles,
+                      setState,
+                    ),
               child: Text(LocaleKeys.navigatorOpen.tr),
             ),
           ],
@@ -284,8 +283,9 @@ class OpenUrlDialog {
     setState(() {});
     try {
       if (getProcessSubtitles()) {
-        final loaded = await SubtitleController.to
-            .loadSubtitleFromUrl(urlController.text.trim());
+        final loaded = await SubtitleController.to.loadSubtitleFromUrl(
+          urlController.text.trim(),
+        );
         if (!loaded) {
           setIsOpening(false);
           if (context.mounted) setState(() {});
@@ -297,8 +297,9 @@ class OpenUrlDialog {
       if (context.mounted) Navigator.pop(context);
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.navigatorCouldNotOpenUrl
-            .trParams({'error': error.toString()}),
+        message: LocaleKeys.navigatorCouldNotOpenUrl.trParams({
+          'error': error.toString(),
+        }),
       );
       setIsOpening(false);
       if (context.mounted) setState(() {});

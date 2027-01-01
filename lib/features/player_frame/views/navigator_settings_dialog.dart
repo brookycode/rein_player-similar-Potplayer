@@ -1,6 +1,6 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:rein_player/core/file_picker.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -87,10 +87,10 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
     _fileView = settings.navigatorDetailsView
         ? NavigatorFileView.details
         : settings.navigatorThumbnailView
-            ? NavigatorFileView.thumbnails
-            : settings.navigatorTileView
-                ? NavigatorFileView.tiles
-                : NavigatorFileView.list;
+        ? NavigatorFileView.thumbnails
+        : settings.navigatorTileView
+        ? NavigatorFileView.tiles
+        : NavigatorFileView.list;
     _windowSizePreset = settings.navigatorWindowSizePreset;
     _customSizePercent = settings.navigatorCustomSizePercent;
     _backgroundColor = settings.navigatorBackgroundColor;
@@ -109,13 +109,13 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
 
   Future<void> _chooseHomeFolder() async {
     try {
-      final directory = await FilePicker.platform.getDirectoryPath();
+      final directory = await FilePicker.getDirectoryPath();
       if (directory != null) _homeDirectoryController.text = directory;
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.navigatorCouldNotChooseFolder.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.navigatorCouldNotChooseFolder.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -207,9 +207,9 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.navigatorSettingsSaveFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.navigatorSettingsSaveFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -370,9 +370,8 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
               _locationVisibilityToggle(
                 label: LocaleKeys.navigatorMountedLocations.tr,
                 value: _showMountedLocations,
-                onChanged: (value) => setState(
-                  () => _showMountedLocations = value ?? false,
-                ),
+                onChanged: (value) =>
+                    setState(() => _showMountedLocations = value ?? false),
               ),
               const Divider(),
               Align(
@@ -430,9 +429,8 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
               _locationVisibilityToggle(
                 label: LocaleKeys.navigatorAutoSkipMatchingChapters.tr,
                 value: _autoSkipMatchingChapters,
-                onChanged: (value) => setState(
-                  () => _autoSkipMatchingChapters = value ?? false,
-                ),
+                onChanged: (value) =>
+                    setState(() => _autoSkipMatchingChapters = value ?? false),
               ),
               TextField(
                 controller: _chapterSkipKeywordsController,
@@ -643,10 +641,7 @@ class _NavigatorSettingsDialogState extends State<NavigatorSettingsDialog> {
             style: const TextStyle(color: RpColors.white_300),
           ),
         ),
-        ElevatedButton(
-          onPressed: _save,
-          child: Text(LocaleKeys.save.tr),
-        ),
+        ElevatedButton(onPressed: _save, child: Text(LocaleKeys.save.tr)),
       ],
     );
   }

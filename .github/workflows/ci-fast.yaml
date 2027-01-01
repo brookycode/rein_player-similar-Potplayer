@@ -20,8 +20,8 @@ jobs:
       - name: Install Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
-          flutter-version: 3.50.4
+          channel: master
+          flutter-version: 3.52.0-0.2.pre
           cache: true
 
       - name: Check Flutter
@@ -57,7 +57,8 @@ jobs:
       - name: Install pinned Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.4
+          channel: master
+          flutter-version: 3.52.0-0.2.pre
           cache: true
 
       - name: Install Linux native build dependencies
@@ -123,38 +124,50 @@ jobs:
           tag: ${{ github.ref }}
           overwrite: true
 
-  # build-linux-appimage:
-  #   needs: build-linux
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Checkout code
-  #       uses: actions/checkout@v4
+  build-linux-appimage:
+    needs: build-linux
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-  #     - name: Install linux dependencies
-  #       run: sudo apt install -y libfuse2
+      - name: Install AppImage dependencies
+        run: sudo apt-get update && sudo apt-get install -y libfuse2 fuse
 
-  #     - name: Download app archive
-  #       uses: actions/download-artifact@v4.1.7
-  #       with:
-  #         name: reinplayer_linux_amd64_portable
+      - name: Download app archive
+        uses: actions/download-artifact@v4.1.7
+        with:
+          name: reinplayer_linux_amd64_portable
 
-  #     - name: uncompress app archive
-  #       run: |
-  #         mkdir -p build/linux/x64/release/bundle
-  #         tar -C build/linux/x64/release/bundle -xvf reinplayer_linux_amd64_portable.tar.gz
+      - name: Uncompress app archive
+        run: |
+          mkdir -p build/linux/x64/release/bundle
+          tar -C build/linux/x64/release/bundle -xvf reinplayer_linux_amd64_portable.tar.gz
 
-  #     - name: Create .AppImage package
-  #       run: ./dist/build.sh appimage
+      - name: Create .AppImage package
+        run: ./dist/build.sh appimage
 
-  #     - name: Upload debian package
-  #       uses: svenstaro/upload-release-action@v2
-  #       if: startsWith(github.ref, 'refs/tags/v')
-  #       with:
-  #         repo_token: ${{ secrets.GITHUB_TOKEN }}
-  #         file: build/ReinPlayer-x86_64.AppImage
-  #         asset_name: ReinPlayer-x86_64.AppImage
-  #         tag: ${{ github.ref }}
-  #         overwrite: true
+      - name: Get version
+        id: get_version
+        run: |
+          VERSION=$(sed -n 's/^version:[[:space:]]*//p' pubspec.yaml | sed 's/+.*//' | tr -d '"')
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reinplayer_linux_amd64_appimage
+          path: build/ReinPlayer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+
+      - name: Upload AppImage release asset
+        uses: svenstaro/upload-release-action@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: build/ReinPlayer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+          asset_name: ReinPlayer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+          tag: ${{ github.ref_name }}
+          overwrite: true
 
   build-linux-snap:
     needs: build-linux

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:rein_player/core/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:media_kit/media_kit.dart';
@@ -44,9 +44,9 @@ class SubtitleController extends GetxController {
   List<String> _activeExternalSubtitlePaths = const [];
   late final SubtitleFileAutoReloader _subtitleFileAutoReloader =
       SubtitleFileAutoReloader(
-    onFileChanged: _reloadActiveExternalSubtitles,
-    onError: _showSubtitleOperationError,
-  );
+        onFileChanged: _reloadActiveExternalSubtitles,
+        onError: _showSubtitleOperationError,
+      );
   StreamSubscription<Tracks>? _tracksSubscription;
   StreamSubscription<Track>? _trackSubscription;
   StreamSubscription<List<SubtitleTrack>>? _nativeTracksSubscription;
@@ -117,10 +117,8 @@ class SubtitleController extends GetxController {
       final nativeController = NativePlaybackBackendController.to;
       _updateNativeSubtitleTracks(nativeController.availableSubtitleTracks);
       _updateNativeSubtitleTrack(nativeController.currentSubtitleTrack.value);
-      _nativeTracksSubscription =
-          nativeController.availableSubtitleTracks.listen(
-        _updateNativeSubtitleTracks,
-      );
+      _nativeTracksSubscription = nativeController.availableSubtitleTracks
+          .listen(_updateNativeSubtitleTracks);
       _nativeTrackSubscription = nativeController.currentSubtitleTrack.listen(
         _updateNativeSubtitleTrack,
       );
@@ -191,7 +189,8 @@ class SubtitleController extends GetxController {
 
   Future<void> cycleSubtitleTrack() async {
     if (!_requireSubtitleControls()) return;
-    final isMpv = SettingsController.to.settings.playbackBackend ==
+    final isMpv =
+        SettingsController.to.settings.playbackBackend ==
         PlaybackBackendKind.mpv;
     final nextTrack = nextSubtitleTrack(
       availableTracks: availableSubtitleTracks,
@@ -233,10 +232,7 @@ class SubtitleController extends GetxController {
     if (isOpticalDisc) {
       _mpvAudioLanguagesBeforeDisc ??= await mpv.getProperty('alang');
       if (settings.discPreferredAudioLanguages.isNotEmpty) {
-        await mpv.setProperty(
-          'alang',
-          settings.discPreferredAudioLanguages,
-        );
+        await mpv.setProperty('alang', settings.discPreferredAudioLanguages);
         _discAudioLanguagesApplied = true;
       } else if (_discAudioLanguagesApplied) {
         await mpv.setProperty('alang', _mpvAudioLanguagesBeforeDisc!);
@@ -248,8 +244,9 @@ class SubtitleController extends GetxController {
       _discAudioLanguagesApplied = false;
     }
     if (isOpticalDisc && !settings.discSubtitlesEnabled) {
-      _mpvSubtitleVisibilityBeforeDisc ??=
-          await mpv.getProperty('sub-visibility');
+      _mpvSubtitleVisibilityBeforeDisc ??= await mpv.getProperty(
+        'sub-visibility',
+      );
       await mpv.setProperty('sub-visibility', 'no');
     } else if (_mpvSubtitleVisibilityBeforeDisc != null) {
       await mpv.setProperty(
@@ -260,8 +257,9 @@ class SubtitleController extends GetxController {
     }
     if (settings.subtitleSearchPaths.isNotEmpty &&
         _baseMpvSubtitleSearchPaths == null) {
-      _baseMpvSubtitleSearchPaths =
-          await VideoPlayer.getInstance.getProperty('sub-file-paths');
+      _baseMpvSubtitleSearchPaths = await VideoPlayer.getInstance.getProperty(
+        'sub-file-paths',
+      );
     }
     if (_baseMpvSubtitleSearchPaths != null ||
         settings.subtitleSearchPaths.isNotEmpty) {
@@ -411,14 +409,13 @@ class SubtitleController extends GetxController {
     try {
       final backend = SettingsController.to.settings.playbackBackend;
       final currentDelay = backend == PlaybackBackendKind.mpv
-          ? double.parse(
-              await VideoPlayer.getInstance.getProperty('sub-delay'),
-            )
+          ? double.parse(await VideoPlayer.getInstance.getProperty('sub-delay'))
           : NativePlaybackBackendController.to.subtitleDelaySeconds.value;
       final updatedDelay = currentDelay + adjustment;
       if (!updatedDelay.isFinite) {
         throw const FormatException(
-            'The playback backend returned a non-finite subtitle delay.');
+          'The playback backend returned a non-finite subtitle delay.',
+        );
       }
       if (backend == PlaybackBackendKind.mpv) {
         await VideoPlayer.getInstance.setProperty(
@@ -463,13 +460,12 @@ class SubtitleController extends GetxController {
 
   /// load subtitle from file system
   Future<void> loadSubtitle() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['srt', 'vtt', 'ass', 'ssa'],
-      allowMultiple: false,
     );
 
-    final filePath = result?.files.single.path;
+    final filePath = result.single.path;
     if (filePath == null) return;
     await loadSubtitleFromPath(filePath);
   }
@@ -517,9 +513,7 @@ class SubtitleController extends GetxController {
       return;
     }
     if (_lastLoadedSubtitlePath == null) {
-      RpSnackbar.info(
-        message: LocaleKeys.snackSubtitleReloadUnavailable.tr,
-      );
+      RpSnackbar.info(message: LocaleKeys.snackSubtitleReloadUnavailable.tr);
       return;
     }
     if (SettingsController.to.settings.playbackBackend ==
@@ -532,13 +526,11 @@ class SubtitleController extends GetxController {
 
   Future<void> combineSubtitles() async {
     if (!_requireMpvBackend()) return;
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['srt', 'vtt', 'ass', 'ssa'],
-      allowMultiple: true,
     );
-    final paths = result?.files.map((file) => file.path).whereType<String>();
-    if (paths == null) return;
+    final paths = result.map((file) => file.path).whereType<String>();
     final selectedPaths = paths.toList();
     if (selectedPaths.length < 2) {
       RpSnackbar.warning(message: LocaleKeys.subtitleCombineSelectTwo.tr);
@@ -632,8 +624,9 @@ class SubtitleController extends GetxController {
           PlaybackBackendKind.mpv) {
         await player.setSubtitleTrack(SubtitleTrack.no());
       } else {
-        await NativePlaybackBackendController.to
-            .setSubtitleTrack(SubtitleTrack.no());
+        await NativePlaybackBackendController.to.setSubtitleTrack(
+          SubtitleTrack.no(),
+        );
       }
       currentSubtitleTrack.value = SubtitleTrack.no();
       isSubtitleEnabled.value = false;

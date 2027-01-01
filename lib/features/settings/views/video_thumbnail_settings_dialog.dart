@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -64,9 +64,9 @@ class _VideoThumbnailSettingsDialogState
       if (mounted) Navigator.pop(context);
     } catch (error) {
       RpSnackbar.error(
-        message: LocaleKeys.videoThumbnailSettingsFailed.trParams(
-          {'error': '$error'},
-        ),
+        message: LocaleKeys.videoThumbnailSettingsFailed.trParams({
+          'error': '$error',
+        }),
       );
     }
   }
@@ -96,143 +96,137 @@ class _VideoThumbnailSettingsDialogState
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        backgroundColor: RpColors.gray_900,
-        title: Text(
-          LocaleKeys.videoThumbnailSettingsTitle.tr,
-          style: const TextStyle(color: RpColors.white),
-        ),
-        content: Form(
-          key: _formKey,
-          child: SizedBox(
-            width: 420,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: _widthController,
-                    keyboardType: TextInputType.number,
-                    style: const TextStyle(color: RpColors.white),
-                    decoration: InputDecoration(
-                      labelText: LocaleKeys.videoThumbnailSheetWidth.tr,
-                    ),
-                    validator: (value) => _validateInteger(
-                      value,
-                      min: Settings.minVideoThumbnailSheetWidth,
-                      max: Settings.maxVideoThumbnailSheetWidth,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _columnsController,
-                    keyboardType: TextInputType.number,
-                    style: const TextStyle(color: RpColors.white),
-                    decoration: InputDecoration(
-                      labelText: LocaleKeys.videoThumbnailSheetColumns.tr,
-                    ),
-                    validator: (value) => _validateInteger(
-                      value,
-                      min: Settings.minVideoThumbnailSheetColumns,
-                      max: Settings.maxVideoThumbnailSheetColumns,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _marginController,
-                    keyboardType: TextInputType.number,
-                    style: const TextStyle(color: RpColors.white),
-                    decoration: InputDecoration(
-                      labelText: LocaleKeys.videoThumbnailSheetMargin.tr,
-                    ),
-                    validator: (value) {
-                      final fieldError = _validateInteger(
-                        value,
-                        min: Settings.minVideoThumbnailSheetMargin,
-                        max: Settings.maxVideoThumbnailSheetMargin,
-                      );
-                      return fieldError ?? _validateLayout(value);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _fontSizeController,
-                    keyboardType: TextInputType.number,
-                    style: const TextStyle(color: RpColors.white),
-                    decoration: InputDecoration(
-                      labelText: LocaleKeys.videoThumbnailSheetLabelFontSize.tr,
-                    ),
-                    validator: (value) => _validateInteger(
-                      value,
-                      min: Settings.minVideoThumbnailSheetFontSize,
-                      max: Settings.maxVideoThumbnailSheetFontSize,
-                    ),
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _showTimestamps,
-                    title: Text(
-                      LocaleKeys.videoThumbnailSheetShowTimestamps.tr,
-                      style: const TextStyle(color: RpColors.white),
-                    ),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _showTimestamps = value);
-                      }
-                    },
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _showMediaName,
-                    title: Text(
-                      LocaleKeys.videoThumbnailSheetShowMediaName.tr,
-                      style: const TextStyle(color: RpColors.white),
-                    ),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _showMediaName = value);
-                      }
-                    },
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _boldLabels,
-                    title: Text(
-                      LocaleKeys.videoThumbnailSheetBoldLabels.tr,
-                      style: const TextStyle(color: RpColors.white),
-                    ),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _boldLabels = value);
-                      }
-                    },
-                  ),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: _showPlayerMark,
-                    title: Text(
-                      LocaleKeys.videoThumbnailSheetShowPlayerMark.tr,
-                      style: const TextStyle(color: RpColors.white),
-                    ),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setState(() => _showPlayerMark = value);
-                      }
-                    },
-                  ),
-                ],
+    backgroundColor: RpColors.gray_900,
+    title: Text(
+      LocaleKeys.videoThumbnailSettingsTitle.tr,
+      style: const TextStyle(color: RpColors.white),
+    ),
+    content: Form(
+      key: _formKey,
+      child: SizedBox(
+        width: 420,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _widthController,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: RpColors.white),
+                decoration: InputDecoration(
+                  labelText: LocaleKeys.videoThumbnailSheetWidth.tr,
+                ),
+                validator: (value) => _validateInteger(
+                  value,
+                  min: Settings.minVideoThumbnailSheetWidth,
+                  max: Settings.maxVideoThumbnailSheetWidth,
+                ),
               ),
-            ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _columnsController,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: RpColors.white),
+                decoration: InputDecoration(
+                  labelText: LocaleKeys.videoThumbnailSheetColumns.tr,
+                ),
+                validator: (value) => _validateInteger(
+                  value,
+                  min: Settings.minVideoThumbnailSheetColumns,
+                  max: Settings.maxVideoThumbnailSheetColumns,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _marginController,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: RpColors.white),
+                decoration: InputDecoration(
+                  labelText: LocaleKeys.videoThumbnailSheetMargin.tr,
+                ),
+                validator: (value) {
+                  final fieldError = _validateInteger(
+                    value,
+                    min: Settings.minVideoThumbnailSheetMargin,
+                    max: Settings.maxVideoThumbnailSheetMargin,
+                  );
+                  return fieldError ?? _validateLayout(value);
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _fontSizeController,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: RpColors.white),
+                decoration: InputDecoration(
+                  labelText: LocaleKeys.videoThumbnailSheetLabelFontSize.tr,
+                ),
+                validator: (value) => _validateInteger(
+                  value,
+                  min: Settings.minVideoThumbnailSheetFontSize,
+                  max: Settings.maxVideoThumbnailSheetFontSize,
+                ),
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _showTimestamps,
+                title: Text(
+                  LocaleKeys.videoThumbnailSheetShowTimestamps.tr,
+                  style: const TextStyle(color: RpColors.white),
+                ),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _showTimestamps = value);
+                  }
+                },
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _showMediaName,
+                title: Text(
+                  LocaleKeys.videoThumbnailSheetShowMediaName.tr,
+                  style: const TextStyle(color: RpColors.white),
+                ),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _showMediaName = value);
+                  }
+                },
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _boldLabels,
+                title: Text(
+                  LocaleKeys.videoThumbnailSheetBoldLabels.tr,
+                  style: const TextStyle(color: RpColors.white),
+                ),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _boldLabels = value);
+                  }
+                },
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _showPlayerMark,
+                title: Text(
+                  LocaleKeys.videoThumbnailSheetShowPlayerMark.tr,
+                  style: const TextStyle(color: RpColors.white),
+                ),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _showPlayerMark = value);
+                  }
+                },
+              ),
+            ],
           ),
         ),
-        actions: [
-          TextButton(
-            onPressed: Get.back,
-            child: Text(LocaleKeys.cancel.tr),
-          ),
-          ElevatedButton(
-            onPressed: _save,
-            child: Text(LocaleKeys.save.tr),
-          ),
-        ],
-      );
+      ),
+    ),
+    actions: [
+      TextButton(onPressed: Get.back, child: Text(LocaleKeys.cancel.tr)),
+      ElevatedButton(onPressed: _save, child: Text(LocaleKeys.save.tr)),
+    ],
+  );
 }

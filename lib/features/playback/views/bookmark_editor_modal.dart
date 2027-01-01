@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:path/path.dart' as path;
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -69,16 +69,17 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
             ? await _pbfStorage.read(location)
             : null;
         final storedValues = stored[location];
-        final locationBookmarks = pbfBookmarks ??
+        final locationBookmarks =
+            pbfBookmarks ??
             (storedValues is List
                 ? storedValues
-                    .whereType<Map>()
-                    .map(
-                      (value) => VideoBookmark.fromJson(
-                        Map<String, dynamic>.from(value),
-                      ),
-                    )
-                    .toList()
+                      .whereType<Map>()
+                      .map(
+                        (value) => VideoBookmark.fromJson(
+                          Map<String, dynamic>.from(value),
+                        ),
+                      )
+                      .toList()
                 : const <VideoBookmark>[]);
         for (final bookmark in locationBookmarks) {
           loaded.add(_BookmarkEntry(location, bookmark));
@@ -122,16 +123,18 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
       final allBookmarks =
           _storage.readData<Map>(RpKeysConstants.videoBookmarksKey) ?? {};
       for (final location in locations) {
-        final bookmarks = _entries
-            .where((entry) => entry.location == location)
-            .map((entry) => entry.bookmark)
-            .toList()
-          ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+        final bookmarks =
+            _entries
+                .where((entry) => entry.location == location)
+                .map((entry) => entry.bookmark)
+                .toList()
+              ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
         if (bookmarks.isEmpty) {
           allBookmarks.remove(location);
         } else {
-          allBookmarks[location] =
-              bookmarks.map((bookmark) => bookmark.toJson()).toList();
+          allBookmarks[location] = bookmarks
+              .map((bookmark) => bookmark.toJson())
+              .toList();
         }
         if (SettingsController.to.settings.bookmarkPbfStorage &&
             _pbfStorage.filePathForMedia(location) != null) {
@@ -146,8 +149,9 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
       }
     } catch (error) {
       RpSnackbar.error(
-        message:
-            LocaleKeys.bookmarkSaveFailed.trParams({'error': error.toString()}),
+        message: LocaleKeys.bookmarkSaveFailed.trParams({
+          'error': error.toString(),
+        }),
       );
       await _loadEntries();
     }
@@ -248,18 +252,21 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
       RpSnackbar.warning(message: LocaleKeys.bookmarkBatchOffsetInvalid.tr);
       return;
     }
-    final changedEntries = [
-      ..._entries.where((entry) => !_selectedEntries.contains(entry)),
-      ...selected,
-    ]..sort((a, b) {
-        final byLocation = a.location.compareTo(b.location);
-        return byLocation != 0
-            ? byLocation
-            : a.bookmark.sortOrder.compareTo(b.bookmark.sortOrder);
-      });
+    final changedEntries =
+        [
+          ..._entries.where((entry) => !_selectedEntries.contains(entry)),
+          ...selected,
+        ]..sort((a, b) {
+          final byLocation = a.location.compareTo(b.location);
+          return byLocation != 0
+              ? byLocation
+              : a.bookmark.sortOrder.compareTo(b.bookmark.sortOrder);
+        });
     final timestampKeys = changedEntries
-        .map((entry) =>
-            '${entry.location}\u0000${entry.bookmark.timestampMilliseconds}')
+        .map(
+          (entry) =>
+              '${entry.location}\u0000${entry.bookmark.timestampMilliseconds}',
+        )
         .toList();
     if (timestampKeys.toSet().length != timestampKeys.length) {
       RpSnackbar.warning(message: LocaleKeys.bookmarkTimeAlreadyExists.tr);
@@ -283,10 +290,13 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
   }
 
   Future<void> _moveEntry(_BookmarkEntry entry, int offset) async {
-    final siblings = _entries
-        .where((candidate) => candidate.location == entry.location)
-        .toList()
-      ..sort((a, b) => a.bookmark.sortOrder.compareTo(b.bookmark.sortOrder));
+    final siblings =
+        _entries
+            .where((candidate) => candidate.location == entry.location)
+            .toList()
+          ..sort(
+            (a, b) => a.bookmark.sortOrder.compareTo(b.bookmark.sortOrder),
+          );
     final index = siblings.indexOf(entry);
     final target = index + offset;
     if (index < 0 || target < 0 || target >= siblings.length) return;
@@ -315,7 +325,8 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
   }
 
   Future<Uint8List> _loadThumbnail(_BookmarkEntry entry) {
-    final key = '${entry.location}\u0000'
+    final key =
+        '${entry.location}\u0000'
         '${entry.bookmark.timestampMilliseconds}';
     return _thumbnailLoads.putIfAbsent(
       key,
@@ -341,8 +352,10 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return const Center(
-                      child:
-                          Icon(Icons.broken_image, color: RpColors.white_300),
+                      child: Icon(
+                        Icons.broken_image,
+                        color: RpColors.white_300,
+                      ),
                     );
                   }
                   if (!snapshot.hasData) {
@@ -465,8 +478,9 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
                     onPressed: () async {
                       final next = !_showThumbnailView;
                       setState(() => _showThumbnailView = next);
-                      await SettingsController.to
-                          .updateBookmarkThumbnailView(next);
+                      await SettingsController.to.updateBookmarkThumbnailView(
+                        next,
+                      );
                     },
                     icon: Icon(
                       _showThumbnailView ? Icons.view_list : Icons.grid_view,
@@ -514,7 +528,8 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
                 onChanged: (_) {
                   setState(() {
                     _selectedEntries.removeWhere(
-                        (entry) => !_visibleEntries.contains(entry));
+                      (entry) => !_visibleEntries.contains(entry),
+                    );
                   });
                 },
               ),
@@ -531,119 +546,111 @@ class _BookmarkEditorModalState extends State<BookmarkEditorModal> {
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
                     : visibleEntries.isEmpty
-                        ? Center(
-                            child: Text(
-                              LocaleKeys.bookmarkNoResults.tr,
+                    ? Center(
+                        child: Text(
+                          LocaleKeys.bookmarkNoResults.tr,
+                          style: const TextStyle(color: RpColors.white_300),
+                        ),
+                      )
+                    : _showThumbnailView
+                    ? GridView.builder(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              childAspectRatio: 1.4,
+                            ),
+                        itemCount: visibleEntries.length,
+                        itemBuilder: (context, index) =>
+                            _buildThumbnailCard(visibleEntries[index]),
+                      )
+                    : ListView.builder(
+                        itemCount: visibleEntries.length,
+                        itemBuilder: (context, index) {
+                          final entry = visibleEntries[index];
+                          final key =
+                              '${entry.location}\u0000${entry.bookmark.timestampMilliseconds}';
+                          return CheckboxListTile(
+                            value: _selectedEntries.any(
+                              (selected) =>
+                                  '${selected.location}\u0000${selected.bookmark.timestampMilliseconds}' ==
+                                  key,
+                            ),
+                            onChanged: (selected) {
+                              setState(() {
+                                if (selected == true) {
+                                  _selectedEntries.add(entry);
+                                } else {
+                                  _selectedEntries.removeWhere(
+                                    (candidate) =>
+                                        candidate.location == entry.location &&
+                                        candidate
+                                                .bookmark
+                                                .timestampMilliseconds ==
+                                            entry
+                                                .bookmark
+                                                .timestampMilliseconds,
+                                  );
+                                }
+                              });
+                            },
+                            title: Text(
+                              entry.bookmark.name.isEmpty
+                                  ? entry.bookmark.formattedTimestamp
+                                  : entry.bookmark.name,
+                              style: const TextStyle(color: RpColors.white),
+                            ),
+                            subtitle: Text(
+                              '${path.basename(entry.location)} · ${entry.bookmark.formattedTimestamp}',
                               style: const TextStyle(color: RpColors.white_300),
                             ),
-                          )
-                        : _showThumbnailView
-                            ? GridView.builder(
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  childAspectRatio: 1.4,
+                            secondary: PopupMenuButton<String>(
+                              onSelected: (action) async {
+                                switch (action) {
+                                  case 'name':
+                                    await _editName(entry);
+                                    break;
+                                  case 'time':
+                                    await _editTime(entry);
+                                    break;
+                                  case 'delete':
+                                    await _deleteEntry(entry);
+                                    break;
+                                  case 'up':
+                                    await _moveEntry(entry, -1);
+                                    break;
+                                  case 'down':
+                                    await _moveEntry(entry, 1);
+                                    break;
+                                }
+                              },
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  value: 'name',
+                                  child: Text(
+                                    LocaleKeys.bookmarkEditNameTooltip.tr,
+                                  ),
                                 ),
-                                itemCount: visibleEntries.length,
-                                itemBuilder: (context, index) =>
-                                    _buildThumbnailCard(visibleEntries[index]),
-                              )
-                            : ListView.builder(
-                                itemCount: visibleEntries.length,
-                                itemBuilder: (context, index) {
-                                  final entry = visibleEntries[index];
-                                  final key =
-                                      '${entry.location}\u0000${entry.bookmark.timestampMilliseconds}';
-                                  return CheckboxListTile(
-                                    value: _selectedEntries.any(
-                                      (selected) =>
-                                          '${selected.location}\u0000${selected.bookmark.timestampMilliseconds}' ==
-                                          key,
-                                    ),
-                                    onChanged: (selected) {
-                                      setState(() {
-                                        if (selected == true) {
-                                          _selectedEntries.add(entry);
-                                        } else {
-                                          _selectedEntries.removeWhere(
-                                            (candidate) =>
-                                                candidate.location ==
-                                                    entry.location &&
-                                                candidate.bookmark
-                                                        .timestampMilliseconds ==
-                                                    entry.bookmark
-                                                        .timestampMilliseconds,
-                                          );
-                                        }
-                                      });
-                                    },
-                                    title: Text(
-                                      entry.bookmark.name.isEmpty
-                                          ? entry.bookmark.formattedTimestamp
-                                          : entry.bookmark.name,
-                                      style: const TextStyle(
-                                          color: RpColors.white),
-                                    ),
-                                    subtitle: Text(
-                                      '${path.basename(entry.location)} · ${entry.bookmark.formattedTimestamp}',
-                                      style: const TextStyle(
-                                        color: RpColors.white_300,
-                                      ),
-                                    ),
-                                    secondary: PopupMenuButton<String>(
-                                      onSelected: (action) async {
-                                        switch (action) {
-                                          case 'name':
-                                            await _editName(entry);
-                                            break;
-                                          case 'time':
-                                            await _editTime(entry);
-                                            break;
-                                          case 'delete':
-                                            await _deleteEntry(entry);
-                                            break;
-                                          case 'up':
-                                            await _moveEntry(entry, -1);
-                                            break;
-                                          case 'down':
-                                            await _moveEntry(entry, 1);
-                                            break;
-                                        }
-                                      },
-                                      itemBuilder: (context) => [
-                                        PopupMenuItem(
-                                          value: 'name',
-                                          child: Text(
-                                            LocaleKeys
-                                                .bookmarkEditNameTooltip.tr,
-                                          ),
-                                        ),
-                                        PopupMenuItem(
-                                          value: 'time',
-                                          child: Text(
-                                            LocaleKeys.bookmarkEditTime.tr,
-                                          ),
-                                        ),
-                                        PopupMenuItem(
-                                          value: 'up',
-                                          child: Text(
-                                              LocaleKeys.bookmarkMoveUp.tr),
-                                        ),
-                                        PopupMenuItem(
-                                          value: 'down',
-                                          child: Text(
-                                            LocaleKeys.bookmarkMoveDown.tr,
-                                          ),
-                                        ),
-                                        PopupMenuItem(
-                                          value: 'delete',
-                                          child: Text(LocaleKeys.delete.tr),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
+                                PopupMenuItem(
+                                  value: 'time',
+                                  child: Text(LocaleKeys.bookmarkEditTime.tr),
+                                ),
+                                PopupMenuItem(
+                                  value: 'up',
+                                  child: Text(LocaleKeys.bookmarkMoveUp.tr),
+                                ),
+                                PopupMenuItem(
+                                  value: 'down',
+                                  child: Text(LocaleKeys.bookmarkMoveDown.tr),
+                                ),
+                                PopupMenuItem(
+                                  value: 'delete',
+                                  child: Text(LocaleKeys.delete.tr),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
               ),
               Align(
                 alignment: Alignment.centerRight,

@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/player_frame/helpers/linux_mounted_locations.dart';
 import 'package:rein_player/features/player_frame/helpers/linux_user_directories.dart';
 import 'package:rein_player/features/player_frame/views/navigator_dialog.dart';
-import 'package:rein_player/utils/helpers/subtitle_document.dart';
 import 'package:rein_player/utils/localization/app_translations.dart';
+import 'package:rein_player/utils/helpers/subtitle_document.dart';
 
 Future<void> _pumpNavigator(WidgetTester tester) async {
   await tester.pump();
@@ -22,6 +22,8 @@ void main() {
   late Directory directory;
 
   setUp(() async {
+    Get.addTranslations(AppTranslations().keys);
+    Get.locale = const Locale('id');
     directory = await Directory.systemTemp.createTemp('rein-navigator-test-');
     await Directory('${directory.path}/sample-folder').create();
     await File('${directory.path}/sample-video.mp4').writeAsBytes([]);
@@ -36,10 +38,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           backgroundColor: 0xFF123456,
@@ -81,10 +83,10 @@ void main() {
 
   testWidgets('hides file search when disabled', (tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           showSearch: false,
@@ -112,10 +114,10 @@ void main() {
     });
 
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
@@ -145,10 +147,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
@@ -168,10 +170,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
@@ -187,10 +189,10 @@ void main() {
 
   testWidgets('details view shows file type and size', (tester) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           mountedLocationsLoader: () async => const [],
@@ -201,8 +203,9 @@ void main() {
       ),
     );
     await _pumpNavigator(tester);
-    await tester
-        .runAsync(() => File('${directory.path}/sample-video.mp4').stat());
+    await tester.runAsync(
+      () => File('${directory.path}/sample-video.mp4').stat(),
+    );
     await _pumpNavigator(tester);
 
     expect(find.textContaining('MP4 | 0 B'), findsOneWidget);
@@ -216,20 +219,19 @@ void main() {
       () => File('${directory.path}/cover.png').writeAsBytes([]),
     );
 
-    Widget buildNavigator({required bool imagePreviewOnHover}) =>
-        GetMaterialApp(
-          translations: AppTranslations(),
-          locale: const Locale('id'),
-          fallbackLocale: const Locale('en', 'US'),
-          home: NavigatorDialog(
-            key: ValueKey(imagePreviewOnHover),
-            initialDirectory: directory.path,
-            mountedLocationsLoader: () async => const [],
-            imagePreviewOnHover: imagePreviewOnHover,
-            directoryLoader: (path) async =>
-                Directory(path).listSync(followLinks: false),
-          ),
-        );
+    Widget buildNavigator({required bool imagePreviewOnHover}) => MaterialApp(
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale("en", "US"), Locale("id")],
+      locale: const Locale('id'),
+      home: NavigatorDialog(
+        key: ValueKey(imagePreviewOnHover),
+        initialDirectory: directory.path,
+        mountedLocationsLoader: () async => const [],
+        imagePreviewOnHover: imagePreviewOnHover,
+        directoryLoader: (path) async =>
+            Directory(path).listSync(followLinks: false),
+      ),
+    );
 
     await tester.pumpWidget(buildNavigator(imagePreviewOnHover: true));
     await _pumpNavigator(tester);
@@ -237,10 +239,7 @@ void main() {
     expect(find.text('cover.png'), findsOneWidget);
     final videoFinder = find.text('sample-video.mp4');
     final tooltip = tester.widget<Tooltip>(
-      find.ancestor(
-        of: videoFinder,
-        matching: find.byType(Tooltip),
-      ),
+      find.ancestor(of: videoFinder, matching: find.byType(Tooltip)),
     );
     expect(tooltip.richMessage, isA<TextSpan>());
 
@@ -248,10 +247,7 @@ void main() {
     await _pumpNavigator(tester);
     expect(find.text('cover.png'), findsNothing);
     expect(
-      find.ancestor(
-        of: videoFinder,
-        matching: find.byType(Tooltip),
-      ),
+      find.ancestor(of: videoFinder, matching: find.byType(Tooltip)),
       findsNothing,
     );
   });
@@ -261,10 +257,10 @@ void main() {
   ) async {
     var thumbnailRequests = 0;
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           mountedLocationsLoader: () async => const [],
@@ -305,10 +301,10 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           homeDirectory: directory.path,
@@ -342,10 +338,10 @@ void main() {
   ) async {
     Duration? soughtPosition;
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           mountedLocationsLoader: () async => const [],
@@ -386,10 +382,10 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           initialDirectory: directory.path,
           mountedLocationsLoader: () async => const [],
@@ -421,21 +417,20 @@ void main() {
   testWidgets('mounted location visibility follows its setting', (
     tester,
   ) async {
-    Widget buildNavigator({required bool showMountedLocations}) =>
-        GetMaterialApp(
-          translations: AppTranslations(),
-          locale: const Locale('id'),
-          fallbackLocale: const Locale('en', 'US'),
-          home: NavigatorDialog(
-            key: ValueKey(showMountedLocations),
-            initialDirectory: directory.path,
-            homeDirectory: directory.path,
-            showMountedLocations: showMountedLocations,
-            mountedLocationsLoader: () async => [
-              const LinuxMountedLocation('/mnt/test-share'),
-            ],
-          ),
-        );
+    Widget buildNavigator({required bool showMountedLocations}) => MaterialApp(
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale("en", "US"), Locale("id")],
+      locale: const Locale('id'),
+      home: NavigatorDialog(
+        key: ValueKey(showMountedLocations),
+        initialDirectory: directory.path,
+        homeDirectory: directory.path,
+        showMountedLocations: showMountedLocations,
+        mountedLocationsLoader: () async => [
+          const LinuxMountedLocation('/mnt/test-share'),
+        ],
+      ),
+    );
 
     await tester.pumpWidget(buildNavigator(showMountedLocations: true));
     await _pumpNavigator(tester);
@@ -458,10 +453,10 @@ void main() {
     );
 
     await tester.pumpWidget(
-      GetMaterialApp(
-        translations: AppTranslations(),
+      MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale("en", "US"), Locale("id")],
         locale: const Locale('id'),
-        fallbackLocale: const Locale('en', 'US'),
         home: NavigatorDialog(
           openScenes: true,
           initialDirectory: directory.path,
@@ -470,10 +465,8 @@ void main() {
           directoryLoader: (path) async =>
               Directory(path).listSync(followLinks: false),
           chapterLoader: () async => const [],
-          sceneSubtitleLoader: () async => (
-            path: 'sample.srt',
-            document: document,
-          ),
+          sceneSubtitleLoader: () async =>
+              (path: 'sample.srt', document: document),
           sceneSubtitleSeeker: (position) async {
             soughtPosition = position;
           },

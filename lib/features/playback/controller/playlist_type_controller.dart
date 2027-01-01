@@ -1,4 +1,3 @@
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/player_frame/controller/window_controller.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
@@ -13,7 +12,7 @@ class PlaylistTypeController extends GetxController {
   final storage = RpLocalStorage();
 
   Rx<PlaylistType> playlistType = PlaylistType.defaultPlaylistType.obs;
-  RxList<DropItem?> dropItems = <DropItem?>[].obs;
+  RxList<String> dropItems = <String>[].obs;
 
   @override
   void onInit() async {
@@ -31,9 +30,8 @@ class PlaylistTypeController extends GetxController {
 
     /// if playlist type changed midway then it should handle the new change
     if (dropItems.isNotEmpty) {
-      final nonNullItems = dropItems.whereType<DropItem>().toList();
-      if (nonNullItems.isNotEmpty) {
-        WindowController.to.onWindowDrop(nonNullItems);
+      if (dropItems.isNotEmpty) {
+        WindowController.to.onWindowDrop(dropItems.toList());
       }
     }
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
 import 'package:rein_player/features/playlist/models/album.dart';
@@ -8,10 +8,7 @@ import 'package:rein_player/utils/localization/locale_keys.dart';
 import 'package:rein_player/utils/constants/rp_sizes.dart';
 
 class RpAddPlaylistModal extends StatelessWidget {
-  const RpAddPlaylistModal({
-    super.key,
-    this.openRemoteNavigator = false,
-  });
+  const RpAddPlaylistModal({super.key, this.openRemoteNavigator = false});
 
   final bool openRemoteNavigator;
 
@@ -19,9 +16,7 @@ class RpAddPlaylistModal extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.grey[900],
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       child: Container(
         width: 400,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -60,16 +55,19 @@ class RpAddPlaylistModal extends StatelessWidget {
                 child: TextField(
                   controller: PlaylistController.to.playlistNameController,
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.normal),
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.normal,
+                  ),
                   focusNode: PlaylistController.to.playlistNameFocusNode,
                   decoration: InputDecoration(
                     labelText: openRemoteNavigator
                         ? LocaleKeys.remoteConnectionName.tr
                         : LocaleKeys.playlistName.tr,
                     labelStyle: const TextStyle(
-                        color: RpColors.black_600, fontSize: 12),
+                      color: RpColors.black_600,
+                      fontSize: 12,
+                    ),
                     enabledBorder: const OutlineInputBorder(
                       borderSide: BorderSide(color: RpColors.black_500),
                     ),
@@ -84,50 +82,52 @@ class RpAddPlaylistModal extends StatelessWidget {
 
             /// Album type
             if (!openRemoteNavigator)
-              Obx(() => RadioGroup<AlbumType>(
-                    groupValue: PlaylistController.to.selectedAlbumType.value,
-                    onChanged: (value) {
-                      if (value != null) {
-                        PlaylistController.to.selectedAlbumType.value = value;
-                      }
-                    },
-                    child: const Column(
-                      children: [
-                        RadioListTile<AlbumType>(
-                          value: AlbumType.internalPlaylist,
-                          activeColor: RpColors.accent,
-                          title: Text(
-                            'Internal Playlist',
-                            style: TextStyle(color: RpColors.white),
-                          ),
+              Obx(
+                () => RadioGroup<AlbumType>(
+                  groupValue: PlaylistController.to.selectedAlbumType.value,
+                  onChanged: (value) {
+                    if (value != null) {
+                      PlaylistController.to.selectedAlbumType.value = value;
+                    }
+                  },
+                  child: const Column(
+                    children: [
+                      RadioListTile<AlbumType>(
+                        value: AlbumType.internalPlaylist,
+                        activeColor: RpColors.accent,
+                        title: Text(
+                          'Internal Playlist',
+                          style: TextStyle(color: RpColors.white),
                         ),
-                        RadioListTile<AlbumType>(
-                          value: AlbumType.localFileNavigator,
-                          activeColor: RpColors.accent,
-                          title: Text(
-                            'Local File Navigator',
-                            style: TextStyle(color: RpColors.white),
-                          ),
+                      ),
+                      RadioListTile<AlbumType>(
+                        value: AlbumType.localFileNavigator,
+                        activeColor: RpColors.accent,
+                        title: Text(
+                          'Local File Navigator',
+                          style: TextStyle(color: RpColors.white),
                         ),
-                        RadioListTile<AlbumType>(
-                          value: AlbumType.remoteFileNavigator,
-                          activeColor: RpColors.accent,
-                          title: Text(
-                            'Remote File Navigator',
-                            style: TextStyle(color: RpColors.white),
-                          ),
+                      ),
+                      RadioListTile<AlbumType>(
+                        value: AlbumType.remoteFileNavigator,
+                        activeColor: RpColors.accent,
+                        title: Text(
+                          'Remote File Navigator',
+                          style: TextStyle(color: RpColors.white),
                         ),
-                        RadioListTile<AlbumType>(
-                          value: AlbumType.externalPlaylist,
-                          activeColor: RpColors.accent,
-                          title: Text(
-                            'External Playlist (read-only)',
-                            style: TextStyle(color: RpColors.white),
-                          ),
+                      ),
+                      RadioListTile<AlbumType>(
+                        value: AlbumType.externalPlaylist,
+                        activeColor: RpColors.accent,
+                        title: Text(
+                          'External Playlist (read-only)',
+                          style: TextStyle(color: RpColors.white),
                         ),
-                      ],
-                    ),
-                  )),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             const SizedBox(height: 12),
 
             /// Source settings
@@ -175,9 +175,7 @@ class RpAddPlaylistModal extends StatelessWidget {
                     openRemoteNavigator
                         ? LocaleKeys.menuConnect.tr
                         : LocaleKeys.playlistCreatePlaylist.tr,
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelLarge!
+                    style: Theme.of(context).textTheme.labelLarge!
                         .copyWith(color: Colors.black),
                   ),
                 ),
@@ -200,21 +198,23 @@ class _LocalFolderFields extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Obx(() => Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: RpColors.black_500),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      PlaylistController.to.selectedFolderPath.value.isEmpty
-                          ? LocaleKeys.playlistNoFolderSelected.tr
-                          : PlaylistController.to.selectedFolderPath.value,
-                      style: Theme.of(context).textTheme.labelMedium,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  )),
+              child: Obx(
+                () => Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: RpColors.black_500),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    PlaylistController.to.selectedFolderPath.value.isEmpty
+                        ? LocaleKeys.playlistNoFolderSelected.tr
+                        : PlaylistController.to.selectedFolderPath.value,
+                    style: Theme.of(context).textTheme.labelMedium,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
             ),
             const SizedBox(width: 8),
             ElevatedButton.icon(
@@ -355,9 +355,7 @@ class _RemoteFields extends StatelessWidget {
               controller: controller.remotePortController,
               keyboardType: TextInputType.number,
               style: const TextStyle(color: RpColors.white),
-              decoration: InputDecoration(
-                labelText: LocaleKeys.remotePort.tr,
-              ),
+              decoration: InputDecoration(labelText: LocaleKeys.remotePort.tr),
             ),
             TextField(
               controller: controller.remotePasswordController,
@@ -398,52 +396,56 @@ class _ExternalPlaylistFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() => Column(
-          children: [
-            RadioGroup<ExternalSourceMode>(
-              groupValue: PlaylistController.to.externalSourceMode.value,
-              onChanged: (value) {
-                if (value != null) {
-                  PlaylistController.to.externalSourceMode.value = value;
-                }
-              },
-              child: Column(
-                children: [
-                  for (final mode in ExternalSourceMode.values)
-                    RadioListTile<ExternalSourceMode>(
-                      value: mode,
-                      activeColor: RpColors.accent,
-                      title: Text(
-                        _externalModeName(mode),
-                        style: const TextStyle(color: RpColors.white),
-                      ),
+    return Obx(
+      () => Column(
+        children: [
+          RadioGroup<ExternalSourceMode>(
+            groupValue: PlaylistController.to.externalSourceMode.value,
+            onChanged: (value) {
+              if (value != null) {
+                PlaylistController.to.externalSourceMode.value = value;
+              }
+            },
+            child: Column(
+              children: [
+                for (final mode in ExternalSourceMode.values)
+                  RadioListTile<ExternalSourceMode>(
+                    value: mode,
+                    activeColor: RpColors.accent,
+                    title: Text(
+                      _externalModeName(mode),
+                      style: const TextStyle(color: RpColors.white),
                     ),
-                ],
+                  ),
+              ],
+            ),
+          ),
+          if (PlaylistController.to.externalSourceMode.value ==
+                  ExternalSourceMode.fileSelection ||
+              PlaylistController.to.externalSourceMode.value ==
+                  ExternalSourceMode.addressInput)
+            TextField(
+              controller: PlaylistController.to.externalSourceController,
+              style: const TextStyle(color: RpColors.white),
+              decoration: InputDecoration(
+                labelText:
+                    PlaylistController.to.externalSourceMode.value ==
+                        ExternalSourceMode.fileSelection
+                    ? 'Playlist file'
+                    : 'Playlist address',
+                suffixIcon:
+                    PlaylistController.to.externalSourceMode.value ==
+                        ExternalSourceMode.fileSelection
+                    ? IconButton(
+                        onPressed: PlaylistController.to.pickExternalPlaylist,
+                        icon: const Icon(Icons.folder_open),
+                      )
+                    : null,
               ),
             ),
-            if (PlaylistController.to.externalSourceMode.value ==
-                    ExternalSourceMode.fileSelection ||
-                PlaylistController.to.externalSourceMode.value ==
-                    ExternalSourceMode.addressInput)
-              TextField(
-                controller: PlaylistController.to.externalSourceController,
-                style: const TextStyle(color: RpColors.white),
-                decoration: InputDecoration(
-                  labelText: PlaylistController.to.externalSourceMode.value ==
-                          ExternalSourceMode.fileSelection
-                      ? 'Playlist file'
-                      : 'Playlist address',
-                  suffixIcon: PlaylistController.to.externalSourceMode.value ==
-                          ExternalSourceMode.fileSelection
-                      ? IconButton(
-                          onPressed: PlaylistController.to.pickExternalPlaylist,
-                          icon: const Icon(Icons.folder_open),
-                        )
-                      : null,
-                ),
-              ),
-          ],
-        ));
+        ],
+      ),
+    );
   }
 
   String _externalModeName(ExternalSourceMode mode) {

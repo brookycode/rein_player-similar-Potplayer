@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/features/playback/controller/video_processing_controller.dart';
 import 'package:rein_player/features/playback/controller/native_playback_backend_controller.dart';
@@ -29,23 +29,20 @@ class NativeBackendVideo extends StatelessWidget {
               final scale = MediaQuery.devicePixelRatioOf(videoContext);
               controller
                   .setVideoOutputRect(
-                x: (origin.dx * scale).round(),
-                y: (origin.dy * scale).round(),
-                width: (constraints.maxWidth * scale).round(),
-                height: (constraints.maxHeight * scale).round(),
-              )
+                    x: (origin.dx * scale).round(),
+                    y: (origin.dy * scale).round(),
+                    width: (constraints.maxWidth * scale).round(),
+                    height: (constraints.maxHeight * scale).round(),
+                  )
                   .catchError((Object error) {
-                controller.lastError.value =
-                    'Could not position the GStreamer video sink: $error';
-              });
+                    controller.lastError.value =
+                        'Could not position the GStreamer video sink: $error';
+                  });
             });
             if (controller.externalVideoSinkActive.value) {
               return const SizedBox.expand();
             }
-            return Texture(
-              textureId: textureId,
-              filterQuality: filterQuality,
-            );
+            return Texture(textureId: textureId, filterQuality: filterQuality);
           },
         ),
       );

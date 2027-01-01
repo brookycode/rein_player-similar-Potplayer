@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:desktop_drop/desktop_drop.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
 import 'package:rein_player/core/playback_backend.dart';
@@ -19,11 +18,12 @@ import 'package:rein_player/utils/constants/rp_sizes.dart';
 import 'package:rein_player/utils/extensions/media_extensions.dart';
 import 'package:rein_player/utils/local_storage/rp_local_storage.dart';
 import 'package:rein_player/utils/localization/locale_keys.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:rein_player/core/native_window_manager.dart';
 import 'package:rein_player/utils/helpers/media_helper.dart';
 import 'package:rein_player/features/playlist/models/playlist_item.dart';
+import 'package:path/path.dart' as p;
 
-class WindowController extends GetxController with WindowListener {
+class WindowController extends GetxController {
   static WindowController get to => Get.find();
 
   final storage = RpLocalStorage();
@@ -33,14 +33,26 @@ class WindowController extends GetxController with WindowListener {
   RxBool isDraggingOnWindow = false.obs;
   bool _pausedForWindowState = false;
   Timer? _windowStateSaveTimer;
+  static const MethodChannel _nativeChannel = MethodChannel(
+    'rein_player/native_playback',
+  );
 
   @override
   void onInit() {
-    windowManager.addListener(this);
+    _nativeChannel.setMethodCallHandler((call) async {
+      if (call.method == 'onNativeDragDone') {
+        final paths = (call.arguments as List<dynamic>? ?? const [])
+            .whereType<String>()
+            .toList();
+        if (paths.isNotEmpty) {
+          await onWindowDrop(paths);
+        }
+      }
+    });
     super.onInit();
   }
 
-  Future<void> onWindowDrop(List<DropItem> files) async {
+  Future<void> onWindowDrop(List<String> files) async {
     try {
       PlaylistTypeController.to.dropItems.value = files;
       List<PlaylistItem> mediaFiles = [];
@@ -48,45 +60,57 @@ class WindowController extends GetxController with WindowListener {
       final PlaylistType playlistType =
           PlaylistTypeController.to.playlistType.value;
 
-      for (var file in files) {
-        if (!RpMediaHelper.isPlaylistItemSupportedAndNotSubtitle(file.path)) {
+      for (final path in files) {
+        if (!RpMediaHelper.isPlaylistItemSupportedAndNotSubtitle(path)) {
           continue;
         }
-        final bool isDir = await FileSystemEntity.isDirectory(file.path);
+        final bool isDir = await FileSystemEntity.isDirectory(path);
 
         if (playlistType == PlaylistType.potPlayerPlaylistType && isDir) {
           final List<PlaylistItem> flattenPlaylistItem =
-              await RpMediaHelper.flattenDropItemsFromDirectory(file.path);
+              await RpMediaHelper.flattenDropItemsFromDirectory(path);
           mediaFiles.addAll(flattenPlaylistItem);
         } else {
-          mediaFiles.add(PlaylistItem(
-            name: file.name,
-            location: file.path,
-            isDirectory: await FileSystemEntity.isDirectory(file.path),
-            type: RpMediaHelper.getPlaylistItemType(file.path),
-          ));
+          mediaFiles.add(
+            PlaylistItem(
+              name: p.basename(path),
+              location: path,
+              isDirectory: isDir,
+              type: RpMediaHelper.getPlaylistItemType(path),
+            ),
+          );
         }
       }
 
-      final shouldClear = SettingsController.to.settings.playlistLoadBehavior ==
+      final shouldClear =
+          SettingsController.to.settings.playlistLoadBehavior ==
           PlaylistLoadBehavior.clearAndReplace;
-      AlbumContentController.to
-          .addItemsToPlaylistContent(mediaFiles, clearBefore: shouldClear);
+      AlbumContentController.to.addItemsToPlaylistContent(
+        mediaFiles,
+        clearBefore: shouldClear,
+      );
 
       /// load the first video
-      final firstVideo =
-          mediaFiles.firstWhereOrNull((media) => !media.isDirectory);
-      final directory =
-          mediaFiles.firstWhereOrNull((media) => media.isDirectory);
+      final firstVideo = mediaFiles.firstWhereOrNull(
+        (media) => !media.isDirectory,
+      );
+      final directory = mediaFiles.firstWhereOrNull(
+        (media) => media.isDirectory,
+      );
       if (firstVideo != null) {
-        await VideoAndControlController.to
-            .loadVideoFromUrl(firstVideo.toVideoOrAudioItem());
-        await AlbumController.to.setDefaultAlbum(firstVideo.location,
-            currentItemToPlay: firstVideo.location);
+        await VideoAndControlController.to.loadVideoFromUrl(
+          firstVideo.toVideoOrAudioItem(),
+        );
+        await AlbumController.to.setDefaultAlbum(
+          firstVideo.location,
+          currentItemToPlay: firstVideo.location,
+        );
         // WindowActionsController.to.maximizeWindow();
       } else if (directory != null) {
-        await AlbumController.to
-            .setDefaultAlbum(directory.location, makeDirectoryPath: false);
+        await AlbumController.to.setDefaultAlbum(
+          directory.location,
+          makeDirectoryPath: false,
+        );
         await AlbumContentController.to.loadDirectory(directory.location);
       }
     } catch (e) {
@@ -94,24 +118,19 @@ class WindowController extends GetxController with WindowListener {
     }
   }
 
-  @override
   void onWindowResize() async {
-    super.onWindowResize();
     await checkIfWindowIsLoaded();
     _scheduleWindowStateSave();
   }
 
-  @override
   void onWindowMaximize() {
     _scheduleWindowStateSave();
   }
 
-  @override
   void onWindowUnmaximize() {
     _scheduleWindowStateSave();
   }
 
-  @override
   void onWindowClose() {
     if (Platform.isLinux && SettingsController.to.settings.trayIconEnabled) {
       unawaited(windowManager.hide());
@@ -187,7 +206,6 @@ class WindowController extends GetxController with WindowListener {
     }
   }
 
-  @override
   void onWindowMinimize() {
     unawaited(
       _pauseForWindowState(
@@ -196,7 +214,6 @@ class WindowController extends GetxController with WindowListener {
     );
   }
 
-  @override
   void onWindowBlur() {
     unawaited(
       _pauseForWindowState(
@@ -205,12 +222,10 @@ class WindowController extends GetxController with WindowListener {
     );
   }
 
-  @override
   void onWindowRestore() {
     _pausedForWindowState = false;
   }
 
-  @override
   void onWindowFocus() {
     _pausedForWindowState = false;
   }
@@ -218,19 +233,14 @@ class WindowController extends GetxController with WindowListener {
   @override
   void onClose() {
     _windowStateSaveTimer?.cancel();
-    windowManager.removeListener(this);
     super.onClose();
   }
 
-  @override
   void onWindowEnterFullScreen() {
     WindowActionsController.to.isFullScreenMode.value = true;
-    super.onWindowEnterFullScreen();
   }
 
-  @override
   void onWindowLeaveFullScreen() {
     WindowActionsController.to.isFullScreenMode.value = false;
-    super.onWindowLeaveFullScreen();
   }
 }

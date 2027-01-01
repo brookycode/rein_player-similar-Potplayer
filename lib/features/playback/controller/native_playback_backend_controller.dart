@@ -13,10 +13,7 @@ import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/utils/helpers/linux_media_input_locations.dart';
 
 class LinuxAudioCaptureDevice {
-  const LinuxAudioCaptureDevice({
-    required this.id,
-    required this.name,
-  });
+  const LinuxAudioCaptureDevice({required this.id, required this.name});
 
   final String id;
   final String name;
@@ -35,10 +32,7 @@ class LinuxAudioCaptureDevice {
 }
 
 class LinuxAudioOutputDevice {
-  const LinuxAudioOutputDevice({
-    required this.id,
-    required this.name,
-  });
+  const LinuxAudioOutputDevice({required this.id, required this.name});
 
   final String id;
   final String name;
@@ -59,8 +53,9 @@ class LinuxAudioOutputDevice {
 class NativePlaybackBackendController extends GetxController {
   static NativePlaybackBackendController get to => Get.find();
 
-  static const MethodChannel _channel =
-      MethodChannel('rein_player/native_playback');
+  static const MethodChannel _channel = MethodChannel(
+    'rein_player/native_playback',
+  );
   static const Duration _statePollInterval = Duration(milliseconds: 200);
 
   final isPlaying = false.obs;
@@ -126,13 +121,10 @@ class NativePlaybackBackendController extends GetxController {
       };
       if (backend == PlaybackBackendKind.mpv) {
         if (Platform.isLinux && _initialization != null) {
-          await _channel.invokeMethod<void>(
-            'setBackend',
-            {
-              'backend': backend.name,
-              'audioOutputDevice': audioOutputDevice,
-            },
-          );
+          await _channel.invokeMethod<void>('setBackend', {
+            'backend': backend.name,
+            'audioOutputDevice': audioOutputDevice,
+          });
         }
         _backend = backend;
         gstreamerVideoSink.value = GStreamerVideoSink.flutterTexture;
@@ -146,22 +138,18 @@ class NativePlaybackBackendController extends GetxController {
           ? videoSink
           : GStreamerVideoSink.flutterTexture;
       if (backend == PlaybackBackendKind.gstreamer) {
-        await _channel.invokeMethod<void>(
-          'setVideoOutputSink',
-          {'sink': selectedSink.name},
-        );
+        await _channel.invokeMethod<void>('setVideoOutputSink', {
+          'sink': selectedSink.name,
+        });
         if (Get.isRegistered<SettingsController>()) {
           await _applyConfiguredGStreamerShader();
           await _applyConfiguredGStreamerPostResizeShaderStack();
         }
       }
-      await _channel.invokeMethod<void>(
-        'setBackend',
-        {
-          'backend': backend.name,
-          'audioOutputDevice': audioOutputDevice,
-        },
-      );
+      await _channel.invokeMethod<void>('setBackend', {
+        'backend': backend.name,
+        'audioOutputDevice': audioOutputDevice,
+      });
       _backend = backend;
       gstreamerVideoSink.value = selectedSink;
       externalVideoSinkActive.value = false;
@@ -207,11 +195,13 @@ class NativePlaybackBackendController extends GetxController {
 
   Future<List<LinuxAudioCaptureDevice>> listAudioCaptureDevices() async {
     await _ensureInitialized();
-    final devices =
-        await _channel.invokeMethod<List<Object?>>('listAudioCaptureDevices');
+    final devices = await _channel.invokeMethod<List<Object?>>(
+      'listAudioCaptureDevices',
+    );
     if (devices == null) {
       throw StateError(
-          'The native audio capture device list was not returned.');
+        'The native audio capture device list was not returned.',
+      );
     }
     return devices
         .map(LinuxAudioCaptureDevice.fromPlatformValue)
@@ -252,10 +242,10 @@ class NativePlaybackBackendController extends GetxController {
       throw ArgumentError.value(deviceId, 'deviceId', 'Device ID is too long.');
     }
     await _ensureInitialized();
-    await _channel.invokeMethod<void>(
-      'setAudioOutputDevice',
-      {'backend': backend.name, 'deviceId': deviceId},
-    );
+    await _channel.invokeMethod<void>('setAudioOutputDevice', {
+      'backend': backend.name,
+      'deviceId': deviceId,
+    });
   }
 
   Future<void> setAudioEqualizer({
@@ -264,18 +254,22 @@ class NativePlaybackBackendController extends GetxController {
   }) async {
     if (!Platform.isLinux) {
       throw UnsupportedError(
-          'Native audio equalizers are available on Linux only.');
+        'Native audio equalizers are available on Linux only.',
+      );
     }
     if (gains.length != 10 ||
         gains.any((gain) => !gain.isFinite || gain < -20 || gain > 20)) {
       throw ArgumentError.value(
-          gains, 'gains', 'Expected 10 gains from -20 to 20 dB.');
+        gains,
+        'gains',
+        'Expected 10 gains from -20 to 20 dB.',
+      );
     }
     await _ensureInitialized();
-    await _channel.invokeMethod<void>(
-      'setAudioEqualizer',
-      {'enabled': enabled, 'gains': gains},
-    );
+    await _channel.invokeMethod<void>('setAudioEqualizer', {
+      'enabled': enabled,
+      'gains': gains,
+    });
   }
 
   Future<int> findBluRayMainPlaylist({
@@ -284,7 +278,8 @@ class NativePlaybackBackendController extends GetxController {
   }) async {
     if (!Platform.isLinux) {
       throw UnsupportedError(
-          'Blu-ray playlist selection is supported on Linux only.');
+        'Blu-ray playlist selection is supported on Linux only.',
+      );
     }
     if (!devicePath.startsWith('/') ||
         minimumTitleLengthSeconds < 0 ||
@@ -341,14 +336,10 @@ class NativePlaybackBackendController extends GetxController {
       throw UnsupportedError('V4L2 timeshift is supported on Linux only.');
     }
     await _ensureInitialized();
-    final playlist = await _channel.invokeMethod<String>(
-      'startV4l2Timeshift',
-      {
-        'devicePath': devicePath,
-        if (audioCaptureDevice != null)
-          'audioCaptureDevice': audioCaptureDevice,
-      },
-    );
+    final playlist = await _channel.invokeMethod<String>('startV4l2Timeshift', {
+      'devicePath': devicePath,
+      'audioCaptureDevice': ?audioCaptureDevice,
+    });
     if (playlist == null || Uri.tryParse(playlist)?.scheme != 'file') {
       throw StateError('The V4L2 timeshift playlist was not returned.');
     }
@@ -372,27 +363,28 @@ class NativePlaybackBackendController extends GetxController {
   }) async {
     try {
       await _ensureInitialized();
-      final isLiveScreenCapture = sourceDevice ==
+      final isLiveScreenCapture =
+          sourceDevice ==
           LinuxMediaInputLocations.liveScreenCaptureSourceDevice;
       final isLivePipCapture =
           isLiveScreenCapture && location == 'screen-capture://desktop-pip';
       final captureSettings =
           isLiveScreenCapture && Get.isRegistered<SettingsController>()
-              ? SettingsController.to.settings
-              : null;
+          ? SettingsController.to.settings
+          : null;
       await _channel.invokeMethod<void>('open', {
         'location': location,
-        if (sourceDevice != null) 'sourceDevice': sourceDevice,
-        if (audioCaptureDevice != null)
-          'audioCaptureDevice': audioCaptureDevice,
+        'sourceDevice': ?sourceDevice,
+        'audioCaptureDevice': ?audioCaptureDevice,
         if (isLiveScreenCapture)
-          'captureFrameRate': captureSettings?.liveScreenCaptureFrameRate ??
+          'captureFrameRate':
+              captureSettings?.liveScreenCaptureFrameRate ??
               Settings.defaultLiveScreenCaptureFrameRate,
         if (isLiveScreenCapture)
           'captureSmoothingSigma':
               captureSettings?.liveScreenCaptureSmoothingEnabled == true
-                  ? 1.5
-                  : 0.0,
+              ? 1.5
+              : 0.0,
         if (isLiveScreenCapture)
           'captureIncludeCursor':
               captureSettings?.liveScreenCaptureIncludeCursor ?? true,
@@ -431,10 +423,10 @@ class NativePlaybackBackendController extends GetxController {
       hasLiveAudioCapture = audioCaptureDevice != null;
       externalVideoSinkActive.value =
           _backend == PlaybackBackendKind.gstreamer &&
-              gstreamerVideoSink.value != GStreamerVideoSink.flutterTexture &&
-              sourceDevice !=
-                  LinuxMediaInputLocations.liveScreenCaptureSourceDevice &&
-              audioCaptureDevice == null;
+          gstreamerVideoSink.value != GStreamerVideoSink.flutterTexture &&
+          sourceDevice !=
+              LinuxMediaInputLocations.liveScreenCaptureSourceDevice &&
+          audioCaptureDevice == null;
       await _applyVideoOutputRect();
       completed.value = false;
       lastError.value = '';
@@ -470,21 +462,20 @@ class NativePlaybackBackendController extends GetxController {
   }
 
   Future<void> setSubtitleTrack(SubtitleTrack track) async {
-    final trackId =
-        track.id == SubtitleTrack.no().id ? -1 : int.tryParse(track.id);
+    final trackId = track.id == SubtitleTrack.no().id
+        ? -1
+        : int.tryParse(track.id);
     if (trackId == null) {
       throw ArgumentError.value(track.id, 'track.id', 'Invalid subtitle ID.');
     }
-    await _invokePlayerCommand(
-      'setSubtitleTrack',
-      {'trackId': trackId},
-    );
+    await _invokePlayerCommand('setSubtitleTrack', {'trackId': trackId});
   }
 
   Future<void> loadExternalSubtitle(String filePath) async {
     if (!Platform.isLinux) {
       throw UnsupportedError(
-          'External native subtitles are supported on Linux.');
+        'External native subtitles are supported on Linux.',
+      );
     }
     if (_backend == null || _backend == PlaybackBackendKind.mpv) {
       throw StateError('Select the GStreamer or VLC backend first.');
@@ -494,12 +485,14 @@ class NativePlaybackBackendController extends GetxController {
     }
     if (filePath.trim().isEmpty || !await File(filePath).exists()) {
       throw ArgumentError.value(
-          filePath, 'filePath', 'Subtitle file not found.');
+        filePath,
+        'filePath',
+        'Subtitle file not found.',
+      );
     }
-    final loaded = await _channel.invokeMethod<bool>(
-      'loadExternalSubtitle',
-      {'path': File(filePath).absolute.path},
-    );
+    final loaded = await _channel.invokeMethod<bool>('loadExternalSubtitle', {
+      'path': File(filePath).absolute.path,
+    });
     if (loaded != true) {
       throw StateError('The native backend could not load the subtitle.');
     }
@@ -509,10 +502,7 @@ class NativePlaybackBackendController extends GetxController {
     if (!seconds.isFinite || seconds.abs() > 3600) {
       throw RangeError.range(seconds, -3600, 3600, 'seconds');
     }
-    await _invokePlayerCommand(
-      'setSubtitleDelay',
-      {'delaySeconds': seconds},
-    );
+    await _invokePlayerCommand('setSubtitleDelay', {'delaySeconds': seconds});
     subtitleDelaySeconds.value = seconds;
   }
 
@@ -520,10 +510,7 @@ class NativePlaybackBackendController extends GetxController {
     if (!Platform.isLinux) {
       throw UnsupportedError('DVB playback is supported on Linux only.');
     }
-    await _channel.invokeMethod<void>(
-      'setDvbChannelsFile',
-      {'path': filePath},
-    );
+    await _channel.invokeMethod<void>('setDvbChannelsFile', {'path': filePath});
   }
 
   Future<void> selectGStreamerVideoSink(GStreamerVideoSink sink) async {
@@ -533,10 +520,9 @@ class NativePlaybackBackendController extends GetxController {
     if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
       throw StateError('Stop GStreamer playback before changing its sink.');
     }
-    await _channel.invokeMethod<void>(
-      'setVideoOutputSink',
-      {'sink': sink.name},
-    );
+    await _channel.invokeMethod<void>('setVideoOutputSink', {
+      'sink': sink.name,
+    });
     gstreamerVideoSink.value = sink;
   }
 
@@ -550,18 +536,15 @@ class NativePlaybackBackendController extends GetxController {
     if (_backend == PlaybackBackendKind.gstreamer && hasOpenedMedia) {
       throw StateError('Stop GStreamer playback before changing its shader.');
     }
-    await _channel.invokeMethod<void>(
-      'setVideoShader',
-      {'shader': shader.name},
-    );
+    await _channel.invokeMethod<void>('setVideoShader', {
+      'shader': shader.name,
+    });
   }
 
   Future<void> selectGStreamerShaderStack(List<String> fragments) =>
       _selectGStreamerShaderStack(fragments, postResize: false);
 
-  Future<void> selectGStreamerPostResizeShaderStack(
-    List<String> fragments,
-  ) =>
+  Future<void> selectGStreamerPostResizeShaderStack(List<String> fragments) =>
       _selectGStreamerShaderStack(fragments, postResize: true);
 
   Future<void> _selectGStreamerShaderStack(
@@ -575,7 +558,7 @@ class NativePlaybackBackendController extends GetxController {
       throw StateError(
         postResize
             ? 'Stop GStreamer playback before changing its post-resize shader '
-                'stack.'
+                  'stack.'
             : 'Stop GStreamer playback before changing its shader stack.',
       );
     }
@@ -597,18 +580,16 @@ class NativePlaybackBackendController extends GetxController {
         throw ArgumentError(
           postResize
               ? 'Post-resize shader fragments must be nonempty, at most '
-                  '256 KiB each, and at most 4 MiB total.'
+                    '256 KiB each, and at most 4 MiB total.'
               : 'Shader fragments must be nonempty, at most 256 KiB each, '
-                  'and at most 4 MiB total.',
+                    'and at most 4 MiB total.',
         );
       }
       totalBytes += byteLength;
     }
     final arguments = <String, Object>{'fragments': fragments};
     if (postResize) arguments['stage'] = 'postResize';
-    await _channel.invokeMethod<void>('setVideoShaderStack', {
-      ...arguments,
-    });
+    await _channel.invokeMethod<void>('setVideoShaderStack', {...arguments});
   }
 
   Future<void> reloadGStreamerShaderStack() async {
@@ -621,8 +602,7 @@ class NativePlaybackBackendController extends GetxController {
 
   Future<void> selectGStreamerPostResizeShaderStackFromPaths(
     List<String> paths,
-  ) =>
-      _selectGStreamerShaderStackFromPaths(paths, postResize: true);
+  ) => _selectGStreamerShaderStackFromPaths(paths, postResize: true);
 
   Future<void> selectGStreamerShaderStackFromPaths(List<String> paths) =>
       _selectGStreamerShaderStackFromPaths(paths, postResize: false);
@@ -660,9 +640,9 @@ class NativePlaybackBackendController extends GetxController {
         throw StateError(
           postResize
               ? 'Post-resize shader files must be nonempty, at most 256 KiB '
-                  'each, and at most 4 MiB total.'
+                    'each, and at most 4 MiB total.'
               : 'Shader files must be nonempty, at most 256 KiB each, and '
-                  'at most 4 MiB total.',
+                    'at most 4 MiB total.',
         );
       }
       final fragment = await shaderFile.readAsString();
@@ -750,10 +730,9 @@ class NativePlaybackBackendController extends GetxController {
         'Screen saver inhibition is available on Linux only.',
       );
     }
-    await _channel.invokeMethod<void>(
-      'setScreenSaverInhibited',
-      {'inhibited': inhibited},
-    );
+    await _channel.invokeMethod<void>('setScreenSaverInhibited', {
+      'inhibited': inhibited,
+    });
   }
 
   Future<void> stop() async {
@@ -787,7 +766,8 @@ class NativePlaybackBackendController extends GetxController {
   Future<void> moveToTrash(String location) async {
     if (!Platform.isLinux) {
       throw UnsupportedError(
-          'Moving files to Trash is supported on Linux only.');
+        'Moving files to Trash is supported on Linux only.',
+      );
     }
     try {
       await _channel.invokeMethod<void>('moveToTrash', {'location': location});
@@ -884,18 +864,10 @@ class NativePlaybackBackendController extends GetxController {
       throw UnsupportedError('Video effects currently require GStreamer.');
     }
     if (!gamma.isFinite || gamma < 0.1 || gamma > 4.0) {
-      throw ArgumentError.value(
-        gamma,
-        'gamma',
-        'Must be between 0.1 and 4.0.',
-      );
+      throw ArgumentError.value(gamma, 'gamma', 'Must be between 0.1 and 4.0.');
     }
     if (!sigma.isFinite || sigma < -20.0 || sigma > 20.0) {
-      throw ArgumentError.value(
-        sigma,
-        'sigma',
-        'Must be between -20 and 20.',
-      );
+      throw ArgumentError.value(sigma, 'sigma', 'Must be between -20 and 20.');
     }
     await _channel.invokeMethod<void>('setVideoEffects', {
       'gamma': gamma,
@@ -923,10 +895,9 @@ class NativePlaybackBackendController extends GetxController {
     if (_backend == null || _backend == PlaybackBackendKind.mpv) {
       throw StateError('The native video capture backend is not selected.');
     }
-    final savedPath = await _channel.invokeMethod<String>(
-      'captureVideoFrame',
-      {'outputPath': outputPath},
-    );
+    final savedPath = await _channel.invokeMethod<String>('captureVideoFrame', {
+      'outputPath': outputPath,
+    });
     if (savedPath != outputPath) {
       throw StateError('The native playback backend did not save the frame.');
     }
@@ -1008,11 +979,13 @@ class NativePlaybackBackendController extends GetxController {
       if (entry is! Map || entry['id'] is! num) continue;
       final id = (entry['id'] as num).toInt().toString();
       final title = entry['title'];
-      tracks.add(SubtitleTrack(
-        id,
-        title is String && title.isNotEmpty ? title : null,
-        null,
-      ));
+      tracks.add(
+        SubtitleTrack(
+          id,
+          title is String && title.isNotEmpty ? title : null,
+          null,
+        ),
+      );
     }
 
     var tracksChanged = tracks.length != availableSubtitleTracks.length;
@@ -1024,8 +997,9 @@ class NativePlaybackBackendController extends GetxController {
     if (tracksChanged) availableSubtitleTracks.assignAll(tracks);
 
     final rawCurrentTrack = state['subtitleTrack'];
-    final currentTrackId =
-        rawCurrentTrack is num ? rawCurrentTrack.toInt().toString() : null;
+    final currentTrackId = rawCurrentTrack is num
+        ? rawCurrentTrack.toInt().toString()
+        : null;
     SubtitleTrack? currentTrack;
     if (currentTrackId == null || currentTrackId == '-1') {
       currentTrack = SubtitleTrack.no();
