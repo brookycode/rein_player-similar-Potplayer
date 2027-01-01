@@ -1018,6 +1018,16 @@ class LocaleKeys {
   static const menuSubtitleSettings = 'menu.subtitleSettings';
   static const menuAudio = 'menu.audio';
   static const menuPreferences = 'menu.preferences';
+  static const preferencesOpen = 'preferences.open';
+  static const preferencesGeneral = 'preferences.general';
+  static const preferencesKeyboard = 'preferences.keyboard';
+  static const preferencesPlayback = 'preferences.playback';
+  static const preferencesSubtitles = 'preferences.subtitles';
+  static const preferencesVideo = 'preferences.video';
+  static const preferencesAudio = 'preferences.audio';
+  static const preferencesWindow = 'preferences.window';
+  static const preferencesDevices = 'preferences.devices';
+  static const preferencesAdvanced = 'preferences.advanced';
   static const menuKeyboardBindings = 'menu.keyboardBindings';
   static const menuDoubleClickAction = 'menu.doubleClickAction';
   static const menuMaximizeMinimizeWindow = 'menu.maximizeMinimizeWindow';
@@ -1565,6 +1575,7 @@ class LocaleKeys {
   static const kbdOpenScreenCapture = 'kbd.openScreenCapture';
   static const kbdBrowserWindow = 'kbd.browserWindow';
   static const kbdOpenControlPanel = 'kbd.openControlPanel';
+  static const kbdOpenPreferences = 'kbd.openPreferences';
   static const kbdToggleAudioEqualizer = 'kbd.toggleAudioEqualizer';
   static const kbdIncreaseSystemVolume = 'kbd.increaseSystemVolume';
   static const kbdOpenMenuNavigator = 'kbd.openMenuNavigator';

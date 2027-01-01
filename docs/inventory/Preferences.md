@@ -107,6 +107,16 @@ duplicating working features or changing them for visual parity.
 
 ### Dependencies and scope
 
+Rein Player now has a Linux-capable Preferences hub opened by **F5** or the
+Preferences menu entry. General settings reuse the existing persisted language,
+double-click, default-open-action, playback-backend, and Linux stay-on-top
+settings; the other sections link to existing keyboard, playback, subtitle,
+frame-size, audio, window/navigation, Linux device, capture, and preset dialogs.
+The hub is an index and convenience surface, not a port of all 742 captured
+PotPlayer pages. The existing **Ctrl+F5** aspect-ratio shortcut is preserved.
+Options tied to Windows APIs or unsupported by current Linux backends remain
+gaps rather than being represented as available controls.
+
 No dependency is introduced, and this documentation does not ask users to
 install packages. Existing Linux code/build evidence includes `gtk+-3.0`,
 GStreamer, VLC, libsecret, libbluray, and WebKitGTK pkg-config modules in

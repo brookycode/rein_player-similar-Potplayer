@@ -85,6 +85,7 @@ class KeyboardPreferencesController extends GetxController {
     'toggle_playlist_window': LogicalKeyboardKey.f6,
     'open_about': LogicalKeyboardKey.f1,
     'open_playback_system_info': LogicalKeyboardKey.f1,
+    'open_preferences': LogicalKeyboardKey.f5,
     'open_screen_capture_settings': LogicalKeyboardKey.f5, // With Ctrl+Alt
     'open_menu_navigator': LogicalKeyboardKey.f12, // With Ctrl
     'open_subtitle_navigator': LogicalKeyboardKey.keyS, // With Ctrl+Shift
@@ -215,6 +216,7 @@ class KeyboardPreferencesController extends GetxController {
         'toggle_playlist_window': LocaleKeys.menuPlaylist.tr,
         'open_about': LocaleKeys.menuAbout.tr,
         'open_playback_system_info': LocaleKeys.menuPlaybackSystemInfo.tr,
+        'open_preferences': LocaleKeys.kbdOpenPreferences.tr,
         'open_screen_capture_settings': LocaleKeys.kbdScreenCaptureSettings.tr,
         'open_menu_navigator': LocaleKeys.kbdOpenMenuNavigator.tr,
         'open_subtitle_navigator': LocaleKeys.kbdOpenSubtitleNavigator.tr,

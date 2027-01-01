@@ -33,6 +33,7 @@ import 'package:rein_player/features/settings/views/control_panel_modal.dart';
 import 'package:rein_player/features/settings/views/keyboard_bindings_modal.dart';
 import 'package:rein_player/features/settings/views/open_url_dialog.dart';
 import 'package:rein_player/features/settings/views/playback_system_info_dialog.dart';
+import 'package:rein_player/features/settings/views/preferences_dialog.dart';
 import 'package:rein_player/features/settings/views/playback_jump_time_dialog.dart';
 import 'package:rein_player/features/settings/views/screen_capture_settings_modal.dart';
 import 'package:rein_player/features/settings/views/linux_media_input_dialog.dart';
@@ -116,6 +117,12 @@ class KeyboardController extends GetxController {
       if (!isTextInputFocused && !isAltPressed && !isShiftPressed) {
         if (!isCtrlPressed && currentKey == keyBindings['close_playback']) {
           await ControlsController.to.stop();
+          return;
+        }
+        if (!isCtrlPressed && currentKey == keyBindings['open_preferences']) {
+          if (Get.isDialogOpen != true) {
+            Get.dialog(const PreferencesDialog());
+          }
           return;
         }
         if (!isCtrlPressed &&

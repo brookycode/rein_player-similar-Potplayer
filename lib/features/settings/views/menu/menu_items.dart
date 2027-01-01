@@ -69,6 +69,7 @@ import 'package:rein_player/features/settings/views/frame_size_preset_manager_di
 import 'package:rein_player/features/settings/views/aspect_ratio_settings_dialog.dart';
 import 'package:rein_player/features/settings/views/custom_window_size_dialog.dart';
 import 'package:rein_player/features/settings/views/window_size_settings_dialog.dart';
+import 'package:rein_player/features/settings/views/preferences_dialog.dart';
 import 'package:rein_player/features/settings/views/video_thumbnail_settings_dialog.dart';
 import 'package:rein_player/features/tools/controller/tools_controller.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
@@ -2830,6 +2831,12 @@ List<RpMenuItem> get defaultMenuData {
       text: LocaleKeys.menuPreferences.tr,
       icon: Icons.settings,
       subMenuItems: [
+        RpMenuItem(
+          icon: Icons.settings,
+          text: LocaleKeys.preferencesOpen.tr,
+          shortcut: videoShortcut('open_preferences'),
+          onTap: () => Get.dialog(const PreferencesDialog()),
+        ),
         RpMenuItem(
           icon: Icons.keyboard,
           text: LocaleKeys.menuKeyboardBindings.tr,
