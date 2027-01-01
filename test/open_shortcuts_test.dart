@@ -999,6 +999,14 @@ void main() {
       'Kecepatan pemutaran',
     );
     expect(
+      translations['en_US']![LocaleKeys.controlPanelMoveSubtitleUp],
+      'Move subtitle up',
+    );
+    expect(
+      translations['id']![LocaleKeys.controlPanelMoveSubtitleRight],
+      'Geser subtitle ke kanan',
+    );
+    expect(
       translations['en_US']![LocaleKeys.menuCopyVideoFrameToClipboard],
       'Copy Video Frame to Clipboard',
     );

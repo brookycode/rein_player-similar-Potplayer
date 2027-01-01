@@ -732,6 +732,10 @@ class EnTranslations {
     LocaleKeys.controlPanelHue: 'Hue',
     LocaleKeys.controlPanelReset: 'Reset',
     LocaleKeys.controlPanelPlaybackSpeed: 'Playback speed',
+    LocaleKeys.controlPanelMoveSubtitleUp: 'Move subtitle up',
+    LocaleKeys.controlPanelMoveSubtitleDown: 'Move subtitle down',
+    LocaleKeys.controlPanelMoveSubtitleLeft: 'Move subtitle left',
+    LocaleKeys.controlPanelMoveSubtitleRight: 'Move subtitle right',
     LocaleKeys.menuVideo: 'Video',
     LocaleKeys.menuMpvHardwareDecoding:
         'Hardware decoding (mpv; restart required)',

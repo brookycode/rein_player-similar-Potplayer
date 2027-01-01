@@ -19,6 +19,7 @@ import 'package:rein_player/features/playback/controller/video_processing_contro
 import 'package:rein_player/features/playback/controller/volume_controller.dart';
 import 'package:rein_player/features/playback/models/audio_equalizer_preset.dart';
 import 'package:rein_player/features/settings/controller/settings_controller.dart';
+import 'package:rein_player/features/settings/controller/subtitle_styling_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/settings/views/subtitle_settings_modal.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -904,6 +905,9 @@ class _SubtitleTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final subtitleController = SubtitleController.to;
+    final stylingController = Get.isRegistered<SubtitleStylingController>()
+        ? SubtitleStylingController.to
+        : Get.put(SubtitleStylingController());
     final isMpv = SettingsController.to.settings.playbackBackend ==
         PlaybackBackendKind.mpv;
 
@@ -966,6 +970,26 @@ class _SubtitleTab extends StatelessWidget {
           alignment: WrapAlignment.center,
           spacing: 4,
           children: [
+            IconButton(
+              tooltip: LocaleKeys.controlPanelMoveSubtitleUp.tr,
+              onPressed: stylingController.moveUp,
+              icon: const Icon(Icons.keyboard_arrow_up),
+            ),
+            IconButton(
+              tooltip: LocaleKeys.controlPanelMoveSubtitleDown.tr,
+              onPressed: stylingController.moveDown,
+              icon: const Icon(Icons.keyboard_arrow_down),
+            ),
+            IconButton(
+              tooltip: LocaleKeys.controlPanelMoveSubtitleLeft.tr,
+              onPressed: stylingController.moveLeft,
+              icon: const Icon(Icons.keyboard_arrow_left),
+            ),
+            IconButton(
+              tooltip: LocaleKeys.controlPanelMoveSubtitleRight.tr,
+              onPressed: stylingController.moveRight,
+              icon: const Icon(Icons.keyboard_arrow_right),
+            ),
             IconButton(
               tooltip: LocaleKeys.menuSubtitleSyncEarlier.tr,
               onPressed: subtitleController.showSubtitleEarlier,
@@ -1066,6 +1090,11 @@ class _PlaybackTab extends StatelessWidget {
                 tooltip: LocaleKeys.kbdIncreaseSpeed.tr,
                 onPressed: speedController.increaseSpeed,
                 icon: const Icon(Icons.add),
+              ),
+              IconButton(
+                tooltip: LocaleKeys.controlPanelReset.tr,
+                onPressed: () => speedController.updateSpeed(1.0),
+                icon: const Icon(Icons.replay),
               ),
             ],
           ),

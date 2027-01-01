@@ -672,6 +672,10 @@ class LocaleKeys {
   static const controlPanelHue = 'controlPanel.hue';
   static const controlPanelReset = 'controlPanel.reset';
   static const controlPanelPlaybackSpeed = 'controlPanel.playbackSpeed';
+  static const controlPanelMoveSubtitleUp = 'controlPanel.moveSubtitleUp';
+  static const controlPanelMoveSubtitleDown = 'controlPanel.moveSubtitleDown';
+  static const controlPanelMoveSubtitleLeft = 'controlPanel.moveSubtitleLeft';
+  static const controlPanelMoveSubtitleRight = 'controlPanel.moveSubtitleRight';
   static const menuVideo = 'menu.video';
   static const menuEnableCustomMpvVideoFilter =
       'menu.enableCustomMpvVideoFilter';
