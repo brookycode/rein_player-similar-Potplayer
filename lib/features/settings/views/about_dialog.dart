@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rein_player/common/widgets/rp_snackbar.dart';
@@ -16,8 +19,9 @@ class RpAboutDialog extends StatefulWidget {
 }
 
 class _RpAboutDialogState extends State<RpAboutDialog> {
-   String _version = AppInfo.version;
-   String _buildNumber = AppInfo.buildNumber;
+  String _version = AppInfo.version;
+  String _buildNumber = AppInfo.buildNumber;
+  String _packageAppName = AppInfo.appName;
   final String _description = AppInfo.description;
 
   @override
@@ -32,6 +36,7 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
       setState(() {
         _version = packageInfo.version;
         _buildNumber = packageInfo.buildNumber;
+        _packageAppName = packageInfo.appName;
       });
     } catch (e) {
       // do nothing
@@ -42,8 +47,45 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
     try {
       await launchUrl(Uri.parse(AppInfo.repository));
     } catch (e) {
-      RpSnackbar.error(message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([e]));
+      RpSnackbar.error(
+          message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([e]));
     }
+  }
+
+  Future<void> _openLicense() async {
+    final licenseUri =
+        Uri.parse('${AppInfo.repository.replaceFirst(RegExp(r'/$'), '')}'
+            '/blob/main/LICENSE');
+    try {
+      final opened = await launchUrl(
+        licenseUri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened) {
+        RpSnackbar.error(
+            message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([
+          licenseUri.toString(),
+        ]));
+      }
+    } catch (error) {
+      RpSnackbar.error(
+        message: LocaleKeys.snackErrorLaunchingUrl.trArgsFmt([error]),
+      );
+    }
+  }
+
+  Future<void> _copyAppInfo() async {
+    final fullVersion =
+        '$_version${_buildNumber.isNotEmpty ? '+$_buildNumber' : ''}';
+    final summary = <String>[
+      '$_packageAppName $fullVersion',
+      'Platform: ${Platform.operatingSystem} '
+          '${Platform.operatingSystemVersion}',
+      'Dart: ${Platform.version.split(' ').first}',
+      'Repository: ${AppInfo.repository}',
+      'License: GPL-3.0',
+    ];
+    await Clipboard.setData(ClipboardData(text: summary.join('\n')));
   }
 
   @override
@@ -119,15 +161,47 @@ class _RpAboutDialogState extends State<RpAboutDialog> {
               ),
               const SizedBox(height: 16),
 
-              // GitHub Link
-              InkWell(
-                onTap: _openGitHub,
-                child: Text(
-                  LocaleKeys.aboutViewOnGitHub.tr,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.blue.shade400,
-                      ),
-                ),
+              Text(
+                '${LocaleKeys.aboutPlatform.tr}: '
+                '${Platform.operatingSystem} '
+                '${Platform.operatingSystemVersion}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: RpColors.white_300,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${LocaleKeys.aboutDartRuntime.tr}: '
+                '${Platform.version.split(' ').first}',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: RpColors.white_300,
+                    ),
+              ),
+              const SizedBox(height: 16),
+
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  TextButton.icon(
+                    onPressed: _openGitHub,
+                    icon: const Icon(Icons.code, size: 16),
+                    label: Text(LocaleKeys.aboutViewOnGitHub.tr),
+                  ),
+                  TextButton.icon(
+                    onPressed: _openLicense,
+                    icon: const Icon(Icons.gavel, size: 16),
+                    label: Text(LocaleKeys.aboutViewLicense.tr),
+                  ),
+                  TextButton.icon(
+                    onPressed: _copyAppInfo,
+                    icon: const Icon(Icons.copy, size: 16),
+                    label: Text(LocaleKeys.aboutCopyInfo.tr),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
 

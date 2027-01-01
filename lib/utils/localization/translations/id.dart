@@ -1683,5 +1683,11 @@ class IdTranslations {
           'Atur jarak tambahan antarhuruf dalam piksel logis.',
       LocaleKeys.subtitleStyleBackendHelp:
           'Gaya berlaku untuk subtitle mpv dan teks langsung hasil transkripsi. Subtitle bawaan backend lain mungkin tidak menerapkan pengaturan ini.',
+      LocaleKeys.aboutViewOnGitHub: 'Lihat di GitHub',
+      LocaleKeys.aboutVersion: 'Versi %s',
+      LocaleKeys.aboutPlatform: 'Platform',
+      LocaleKeys.aboutDartRuntime: 'Runtime Dart',
+      LocaleKeys.aboutViewLicense: 'Lisensi',
+      LocaleKeys.aboutCopyInfo: 'Salin info aplikasi',
     });
 }

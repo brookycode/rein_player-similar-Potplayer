@@ -1798,6 +1798,10 @@ class LocaleKeys {
   // About
   static const aboutViewOnGitHub = 'about.viewOnGitHub';
   static const aboutVersion = 'about.version';
+  static const aboutPlatform = 'about.platform';
+  static const aboutDartRuntime = 'about.dartRuntime';
+  static const aboutViewLicense = 'about.viewLicense';
+  static const aboutCopyInfo = 'about.copyInfo';
 
   // Developer log
   static const devLogTitle = 'devLog.title';

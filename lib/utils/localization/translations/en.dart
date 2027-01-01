@@ -1936,6 +1936,10 @@ class EnTranslations {
     // About
     LocaleKeys.aboutViewOnGitHub: 'View on GitHub',
     LocaleKeys.aboutVersion: 'Version %s',
+    LocaleKeys.aboutPlatform: 'Platform',
+    LocaleKeys.aboutDartRuntime: 'Dart runtime',
+    LocaleKeys.aboutViewLicense: 'License',
+    LocaleKeys.aboutCopyInfo: 'Copy app info',
 
     // Developer log
     LocaleKeys.devLogTitle: 'Developer Logs',

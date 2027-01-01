@@ -7,6 +7,7 @@ import 'package:rein_player/features/settings/controller/settings_controller.dar
 import 'package:rein_player/features/settings/controller/keyboard_preferences_controller.dart';
 import 'package:rein_player/features/settings/models/settings.dart';
 import 'package:rein_player/features/playlist/controller/playlist_controller.dart';
+import 'package:rein_player/utils/constants/app_info.dart';
 import 'package:rein_player/utils/constants/rp_enums.dart';
 import 'package:rein_player/utils/constants/rp_keys.dart';
 import 'package:rein_player/utils/localization/app_translations.dart';
@@ -977,6 +978,21 @@ void main() {
     controller.remotePortController.text = '8443';
     controller.updateRemoteUseSsl(false);
     expect(controller.remotePort.value, 8443);
+  });
+
+  test('About dialog exposes application metadata and localized actions', () {
+    final translations = AppTranslations().keys;
+    expect(AppInfo.appName, 'ReinPlayer');
+    expect(AppInfo.version, '1.1.0');
+    expect(AppInfo.repository, startsWith('https://github.com/'));
+    expect(
+      translations['en_US']![LocaleKeys.aboutViewLicense],
+      'License',
+    );
+    expect(
+      translations['id']![LocaleKeys.aboutCopyInfo],
+      'Salin info aplikasi',
+    );
   });
 
   test('Open, Tools, and Control Panel labels are localized', () {
