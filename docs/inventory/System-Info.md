@@ -32,6 +32,13 @@ Pages 18–24 show CPU identification and Direct3D capability tables, including 
 ## Linux `.deb` status and safe adaptation
 
 - **Current status:** The app already implements a compact **Playback / System Information** dialog in `lib/features/settings/views/playback_system_info_dialog.dart`. It reports the selected playback backend (mpv, GStreamer, or VLC), playback status, media location, position/duration, operating system/version, app version/build, and Dart version. It is not a Windows hardware/process monitor or full codec inspector.
+- **Expanded Linux status:** The dialog now probes local media with `ffprobe`,
+  lists container, duration, bitrate, stream type/codec/profile, resolution,
+  audio sample rate/channel layout/language/title, and reports Linux
+  `/proc` processor/memory totals when available. It refreshes and copies a
+  selectable diagnostic summary. Remote/live/non-file sources are labeled
+  unavailable rather than guessed. No ffprobe apt package is added: it uses
+  the existing `ffmpeg` `.deb` dependency.
 - **Safe plan:** Retain the current backend-aware dialog as the Linux baseline. Add media metadata only from the active playback/probe path and label it as media-derived; keep sensitive paths selectable/copyable only by deliberate user action. For host diagnostics, use documented Linux APIs and show unavailable fields honestly. Do not attempt to enumerate Windows processes, query Direct3D caps, or map those values to Linux GPU capability claims. Keep the existing `Ctrl+F1` behavior where supported, and make any new system shortcut configurable rather than replacing the shortcut framework.
 - **Windows-only/inapplicable:** Direct3D/DXGI tables, Windows process names, Windows memory categories, registry/copyright details, and Windows command-line switches do not translate directly to Linux. Treat the captured codec/sample data as an example, not a tested guarantee for every backend.
 - **Complexity / priority:** Medium for media-file metadata and basic Linux OS/app details (the latter already exists); high for full cross-backend host diagnostics. Low-to-medium priority beyond the current dialog.
