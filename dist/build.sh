@@ -100,17 +100,22 @@ function build_appimage_package() {
     fi
     rm -rf "${PACKAGE_DIR}"
     cp -fr "${CURRENT_DIR}/appimage/." "${PACKAGE_DIR}"
+    rm -f "${PACKAGE_DIR}/org.brookycode.reinplayer.appdata.xml"
     cp -fr "${PROJECT_DIR}/build/linux/x64/release/bundle/." "${PACKAGE_DIR}"
     mv -f "${PACKAGE_DIR}/rein_player" "${PACKAGE_DIR}/reinplayer"
     install -m 0755 "${CURRENT_DIR}/appimage/AppRun" "${PACKAGE_DIR}/AppRun"
-    install -m 0644 "${CURRENT_DIR}/appimage/reinplayer.desktop" \
-      "${PACKAGE_DIR}/reinplayer.desktop"
+    mkdir -p "${PACKAGE_DIR}/usr/share/applications"
+    install -m 0644 "${CURRENT_DIR}/appimage/org.brookycode.reinplayer.desktop" \
+      "${PACKAGE_DIR}/usr/share/applications/org.brookycode.reinplayer.desktop"
     install -m 0644 "${CURRENT_DIR}/appimage/reinplayer_256.png" \
       "${PACKAGE_DIR}/reinplayer.png"
+    mkdir -p "${PACKAGE_DIR}/usr/share/icons/hicolor/256x256/apps"
+    install -m 0644 "${CURRENT_DIR}/appimage/reinplayer_256.png" \
+      "${PACKAGE_DIR}/usr/share/icons/hicolor/256x256/apps/reinplayer.png"
     ln -sfn reinplayer.png "${PACKAGE_DIR}/.DirIcon"
     mkdir -p "${PACKAGE_DIR}/usr/share/metainfo"
-    install -m 0644 "${CURRENT_DIR}/appimage/reinplayer.appdata.xml" \
-      "${PACKAGE_DIR}/usr/share/metainfo/reinplayer.appdata.xml"
+    install -m 0644 "${CURRENT_DIR}/appimage/org.brookycode.reinplayer.appdata.xml" \
+      "${PACKAGE_DIR}/usr/share/metainfo/org.brookycode.reinplayer.appdata.xml"
     for library in "${PACKAGE_DIR}/lib/"*.so; do
         strip "$library"
     done

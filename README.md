@@ -267,7 +267,7 @@ sudo apt install -y \
   libmpv-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
   libvlc-dev libgdk-pixbuf-2.0-dev libcurl4-openssl-dev \
   libsecret-1-dev libwebkit2gtk-4.1-dev libbluray-dev \
-  fuse libfuse2t64 squashfs-tools
+  fuse libfuse2t64 squashfs-tools appstream desktop-file-utils
 ```
 
 For Ubuntu/Debian releases that still provide `libfuse2` instead of

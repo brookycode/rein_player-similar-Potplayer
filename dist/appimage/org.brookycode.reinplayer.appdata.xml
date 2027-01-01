@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.brookycode.reinplayer</id>
+  <name>ReinPlayer</name>
+  <summary>Linux video player inspired by PotPlayer</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <developer id="io.github.brookycode">
+    <name>brookycode</name>
+  </developer>
+  <url type="homepage">https://github.com/brookycode/rein_player-similar-Potplayer</url>
+  <url type="bugtracker">https://github.com/brookycode/rein_player-similar-Potplayer/issues</url>
+  <url type="vcs-browser">https://github.com/brookycode/rein_player-similar-Potplayer</url>
+  <description>
+    <p>ReinPlayer is a Flutter/Dart Linux video player with mpv, GStreamer,
+    VLC, playlist, subtitle, and Linux desktop integration features.</p>
+  </description>
+  <launchable type="desktop-id">org.brookycode.reinplayer.desktop</launchable>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+    <category>Player</category>
+  </categories>
+  <provides>
+    <mediatype>video/mp4</mediatype>
+    <mediatype>video/x-matroska</mediatype>
+    <mediatype>video/webm</mediatype>
+    <mediatype>video/x-msvideo</mediatype>
+    <mediatype>audio/mpeg</mediatype>
+    <mediatype>audio/flac</mediatype>
+    <mediatype>audio/x-vorbis+ogg</mediatype>
+  </provides>
+  <content_rating type="oars-1.1"/>
+</component>
